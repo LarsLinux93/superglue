@@ -1,12 +1,15 @@
 // Connects a Seqtrak to SuperCollider's MIDI. The caller chooses the output and has initialised MIDIClient.
+// It sends to the SEQTRAK only, even if other devices are connected to the same output.
 SeqtrakMIDI {
-	var <seqtrak, <out, functions, sources;
+	var <seqtrak, <out, functions, sources, searched = -10;
 
 	*new { |seqtrak, out| ^super.newCopyArgs(seqtrak, out).init }
 
 	init {
 		sources = IdentityDictionary.new;
+		this.find;
 		seqtrak.send = { |bytes| out.sysex(bytes) };
+		seqtrak.onSilence = seqtrak.onSilence.addFunc({ this.find });
 		// SysEx names its device, controls and programs don't: other controllers may share the input.
 		functions = (
 			sysex: { |source, bytes| seqtrak.sysex(bytes) },
@@ -15,6 +18,16 @@ SeqtrakMIDI {
 		);
 		functions.keysValuesDo { |type, f| MIDIIn.addFuncTo(type, f) };
 		seqtrak.read(seqtrak.table.under("/seqtrak/live"));    // to notice later when the project changes
+	}
+
+	// Its number can change when it is plugged in again.
+	find {
+		if(Main.elapsedTime - searched > 2) {
+			searched = Main.elapsedTime;
+			MIDIClient.list;
+			sources.clear;
+			MIDIClient.destinations.detect { |d| d.device.containsi("seqtrak") } !? { |d| out.uid = d.uid }
+		}
 	}
 
 	isSeqtrak { |source|
