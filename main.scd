@@ -2,12 +2,14 @@
 // It has already opened MIDI: input 0 hears every device, and each layer sends to its own device through output 0.
 (
 ~seqtrak = Seqtrak.new;
-SeqtrakMIDI(~seqtrak, MIDIOut(0));
+~seqtrakMIDI = SeqtrakMIDI(~seqtrak, MIDIOut(0));
 SeqtrakOSC(~seqtrak);
 
 ~apc64 = APC64.new;
 APC64MIDI(~apc64);
 APC64OSC(~apc64);
+
+VisualizerMIDI(~seqtrakMIDI);    // notes and master effects, on the port "Midi Through"
 
 "superglue: % SEQTRAK addresses".format(~seqtrak.table.params.size).postln;
 )

@@ -19,6 +19,7 @@ These are tools I'm building for my own use, with a lot of help from Claude, Ant
 |---|---|---|
 | [`seqtrak/`](seqtrak/README.md) | Every documented SEQTRAK parameter over OSC, and its current state | works |
 | [`apc64/`](apc64/README.md) | Every APC64 control, light and display line over OSC, in DAW mode | works |
+| `visualizer/` | The SEQTRAK's notes and master effect CCs (102 to 106) for a visualizer, on the MIDI port "Midi Through" | works |
 | `touchosc/` | TouchOSC pages | planned |
 | `mother/` | The "mother patch": sequencer, state and mixer | planned |
 
