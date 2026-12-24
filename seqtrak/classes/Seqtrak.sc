@@ -1,0 +1,220 @@
+// The SEQTRAK: the current value of its parameters, and the only place that sends to it.
+// The device holds the truth. A value that is set here is read back shortly after.
+//
+// Dependants get: update(seqtrak, \value, param, raw, source). source is whatever was given to set,
+// or \device. Changes of an effect type also announce its parameters again, as their meaning changes.
+Seqtrak {
+	classvar <>gap = 0.004, <>timeout = 0.5, <>settle = 0.3;
+	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false;
+	var <>onSilence;    // called when a parameter doesn't answer twice
+
+	// send: a function that sends an Int8Array to the device
+	*new { |table, send| ^super.new.init(table ?? { SeqtrakTable.new }, send) }
+
+	init { |argTable, argSend|
+		table = argTable; send = argSend;
+		values = IdentityDictionary.new; written = IdentityDictionary.new; waiting = IdentityDictionary.new; texts = IdentityDictionary.new;
+		writes = List.new; reads = List.new; readSet = IdentitySet.new;
+	}
+
+	param { |p| ^if(p.isKindOf(SeqtrakParam)) { p } { table.at(p) } }
+	get { |p| ^values[this.param(p)] }
+
+	// The description that applies now. nil: an effect parameter without a known use.
+	valueOf { |p| ^if(p.effectNumber == 0) { p.value } { table.effectValue(p, values[p.typeParam]) } }
+
+	norm { |p|
+		var raw = values[p], v, types;
+		if(raw.isNil or: { p.isText }) { ^nil };
+		if(p.isEffectType) {
+			types = table.slotTypes[p.slot];
+			^(types.indexOf(raw) ? 0) / (types.size - 1).max(1)
+		};
+		v = this.valueOf(p);
+		^v !? { v.norm(raw) }
+	}
+
+	text { |p|
+		var raw = values[p];
+		if(raw.isNil) { ^nil };
+		if(p.isText) { ^raw };
+		if(p.isEffectType) { ^table.effectName(raw) };
+		^this.valueOf(p) !? { |v| v.text(raw) } ? ""
+	}
+
+	// The name of an effect parameter, which depends on the type.
+	name { |p| ^this.valueOf(p) !? { |v| v.name } ? "" }
+
+	// Returns the value that was used, or nil if this can't be set.
+	set { |p, raw, source|
+		p = this.param(p);
+		if(p.isNil or: { p.writable.not }) { ^nil };
+		if(p.isText) {
+			if(raw.isKindOf(String).not and: { raw.isKindOf(Symbol).not }) { ^nil };
+			raw = raw.asString.select { |c| c.ascii.inclusivelyBetween(32, 126) }.keep(p.maxChars)
+		} {
+			if(raw.isNumber.not or: { raw.isNaN }) { ^nil };
+			if(p.isEffectType) {
+				raw = raw.clip(0, 16383).round.asInteger;
+				if(table.slotTypes[p.slot].includes(raw).not) { ^nil }
+			} {
+				var v = this.valueOf(p);
+				if(v.isNil) { ^nil };
+				raw = v.clip(raw)
+			}
+		};
+		if(values[p] == raw) { ^raw };
+		if(writes.includes(p).not) { writes.add(p) };
+		written[p] = (written[p] ? 0) + 1;    // until it is read back, the device's answers are out of date
+		this.store(p, raw, source);
+		this.run;
+		^raw
+	}
+
+	setNorm { |p, norm, source|
+		var v, types;
+		p = this.param(p);
+		if(p.isNil or: { p.isText } or: { norm.isNumber.not } or: { norm.isNaN }) { ^nil };
+		if(p.isEffectType) {
+			types = table.slotTypes[p.slot];
+			^this.set(p, types[(norm.clip(0.0, 1.0) * (types.size - 1)).round.asInteger], source)
+		};
+		v = this.valueOf(p);
+		^v !? { this.set(p, v.unnorm(norm), source) }
+	}
+
+	// Ask the device. The answers arrive as updates. Effect types come first, as the rest needs them.
+	read { |list|
+		list = list.asArray.reject { |p| readSet.includes(p) };
+		(list.select(_.isEffectType) ++ list.reject(_.isEffectType)).do { |p| readSet.add(p); reads.add([p, 0]) };
+		this.run
+	}
+
+	cancelReads { |keep| // keep: a function that says which parameters are still wanted
+		reads = List.newFrom(reads.select { |r| var k = keep.(r[0]); if(k.not) { readSet.remove(r[0]) }; k })
+	}
+
+	forget { |list| list.do { |p| if(writes.includes(p).not) { values.removeAt(p) } } }
+	pending { ^writes.size + reads.size + waiting.size }
+
+	run {
+		if(running.not) {
+			running = true;
+			SystemClock.sched(0, { if(this.step) { gap } { running = false; nil } })
+		}
+	}
+
+	step {
+		var now = Main.elapsedTime, item;
+		if(writes.notEmpty) {
+			item = writes.removeAt(0);
+			if(item.isText) {
+				// Names are only accepted one byte per message. All of it, so nothing of an older name remains.
+				item.encode(values[item]).do { |b, i|
+					SystemClock.sched(i * gap, { this.sendParam(16r10, item, [b], i); nil })
+				}
+			} {
+				this.sendParam(16r10, item, item.encode(values[item]))
+			};
+			this.readBack(item);
+			^true
+		};
+		// Keep a limited number of questions open, so a silent device isn't flooded.
+		if(reads.notEmpty and: { waiting.size < 16 }) {
+			item = reads.removeAt(0);
+			waiting[item[0]] = [now, item[1]];
+			if(item[0].isText) { texts[item[0].address] = [item[0], List.new] };
+			this.sendParam(16r30, item[0], []);
+			^true
+		};
+		waiting.keys.do { |p|
+			var w = waiting[p];
+			if(now - w[0] > timeout) {
+				waiting.removeAt(p);
+				if(w[1] == 0) { reads.add([p, 1]) } { readSet.remove(p); onSilence.value(p) }
+			}
+		};
+		^(reads.notEmpty or: { waiting.notEmpty })
+	}
+
+	readBack { |p|
+		var count = written[p];
+		SystemClock.sched(settle + if(p.isText) { p.size * gap } { 0 }, {
+			// Only after the last of a series of changes.
+			if(written[p] == count) {
+				written.removeAt(p);
+				if(p.isEffectType) { this.forget(p.siblings); this.read(p.siblings) };
+				this.read([p])
+			};
+			nil
+		})
+	}
+
+	sendParam { |command, p, data, byte = 0|
+		send.value(Int8Array.newFrom([16rF0, 16r43, command, 16r7F, 16r1C, 16r0C] ++ (p.addressBytes + [0, 0, byte]) ++ data ++ [16rF7]))
+	}
+
+	// The device answers a request for a text with a single byte, so ask for one after the other up to its end.
+	textByte { |address, byte|
+		var p = texts[address][0], bytes = texts[address][1], w = waiting[p];
+		texts.removeAt(address);
+		if(w.isNil) { ^this };
+		bytes.add(byte);
+		if(bytes.size < p.size and: { p.endsText(bytes).not }) {
+			waiting[p] = [Main.elapsedTime, w[1]];
+			texts[p.address + bytes.size] = [p, bytes];
+			this.sendParam(16r30, p, [], bytes.size)
+		} { this.answer(p, bytes.asArray) }
+	}
+
+	store { |p, raw, source|
+		var old = values[p];
+		if(old == raw) { ^this };
+		values[p] = raw;
+		this.changed(\value, p, raw, source);
+		if(p.isEffectType) {
+			// Changed on the device: it also loaded new parameter values.
+			if(old.notNil and: { source == \device }) { this.forget(p.siblings); this.read(p.siblings) };
+			p.siblings.do { |s| values[s] !? { |v| this.changed(\value, s, v, \device) } }
+		}
+	}
+
+	// --- from the device ---
+
+	sysex { |bytes|
+		var p, data, address;
+		bytes = Array.newFrom(bytes).collect { |b| b & 255 };
+		if(bytes.size < 11 or: { bytes.keep(6) != [16rF0, 16r43, 16r10, 16r7F, 16r1C, 16r0C] }) { ^this };
+		address = bytes[6] << 16 | (bytes[7] << 8) | bytes[8];
+		data = bytes.copyRange(9, bytes.size - 2);
+		if(data.size == 1 and: { texts[address].notNil }) { ^this.textByte(address, data[0]) };
+		p = table.atAddress(address);
+		if(p.isNil or: { data.size != p.size }) { ^this };
+		this.answer(p, data)
+	}
+
+	answer { |p, data|
+		var old = values[p];
+		if(waiting.removeAt(p).notNil) { readSet.remove(p) };
+		// Our own newer value is still on its way: this one is out of date.
+		if(written[p].notNil) { ^this };
+		this.store(p, p.decode(data), \device);
+		// Another project: everything else is out of date.
+		if(p.path == '/seqtrak/live/project' and: { old.notNil } and: { old != values[p] }) { this.reload("/seqtrak") }
+	}
+
+	control { |channel, number, value|
+		var c = table.control(channel, number), p;
+		if(c.isNil) { ^this };
+		if(c[0]) {
+			p = table.at(c[1]);
+			if(p.notNil and: { written[p].isNil }) { this.store(p, p.value.clip(value), \device) }
+		} { this.reload(c[1]) }
+	}
+
+	// A new sound on one track.
+	program { |channel| if(channel < 11) { this.reload("/seqtrak/track/" ++ (channel + 1)) } }
+
+	// These values may be out of date. Whoever shows them should read them again.
+	reload { |path| this.changed(\reload, path) }
+}

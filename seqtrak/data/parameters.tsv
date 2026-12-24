@@ -1,0 +1,1000 @@
+# path high mid vars(name,step,shown offset,values) low size encoding access slot effect-parameter min max kind scale offset unit table labels allowed
+/seqtrak/system/speaker_master_volume	0	0		0	1	u7	r		0	0	127	number	1	0				
+/seqtrak/system/headphone_master_volume	0	0		1	1	u7	r		0	0	127	number	1	0				
+/seqtrak/system/master_tune	0	0		2	4	u16_nibbles	r		0	0	2047	number	0.1	-102.4	cent			
+/seqtrak/system/local_switch	0	0		6	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/receive_transmit_bank_select	0	0		7	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/receive_transmit_program_change	0	0		8	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/legacy_midi_in_out	0	0		9	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/legacy_midi_transmit_channel_message	0	0		10	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/legacy_midi	0	0		11	1	bitfield7	r		0	0	112	raw	1	0				
+/seqtrak/system/legacy_midi_transmit_system_exclusive_message	0	0		12	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/usb_midi_in_out	0	0		13	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/usb_midi_transmit_channel_message	0	0		14	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/usb_midi	0	0		15	1	bitfield7	r		0	0	112	raw	1	0				
+/seqtrak/system/usb_midi_transmit_system_exclusive_message	0	0		16	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/bluetooth_midi_in_out	0	0		17	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/bluetooth_midi_transmit_channel_message	0	0		18	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/bluetooth_midi	0	0		19	1	bitfield7	r		0	0	112	raw	1	0				
+/seqtrak/system/bluetooth_midi_transmit_system_exclusive_message	0	0		20	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/usb_audio_output_gain	0	0		21	1	u7	r		0	0	3	enum	1	0			0=-6dB|1=+0dB|2=+6dB|3=+12dB	
+/seqtrak/system/wireless_lan	0	0		22	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/usb_role	0	0		23	1	u7	r		0	0	1	enum	1	0			0=To Host|1=To Device	
+/seqtrak/system/analog_audio_output_gain	0	0		24	1	u7	r		0	0	3	enum	1	0			0=-6dB|1=+0dB|2=+6dB|3=+12dB	
+/seqtrak/system/sampling_source	0	0		25	1	u7	r		0	0	2	enum	1	0			0=Resampling|1=Mic/Line In|2=USB Audio In	
+/seqtrak/system/sampling_count_in	0	0		27	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/auto_normalize	0	0		28	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/project_resume_switch	0	0		29	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/project_resume_auto_trigger	0	0		30	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/record_quantize_value	0	0		31	1	u7	r		0	0	5	enum	1	0			0=Off|1=60|2=80|3=120|4=160|5=240	
+/seqtrak/system/pad_velocity	0	0		32	1	u7	r		0	1	127	number	1	0				
+/seqtrak/system/sound_design_mode	0	0		33	1	u7	r		0	0	1	enum	1	0			0=Normal|1=Advanced	
+/seqtrak/system/legacy_midi_thru	0	0		34	1	u7	r		0	0	3	enum	1	0			0=Off|1=Channel|2=Realtime|3=Both	
+/seqtrak/system/usb_to_host_midi_thru	0	0		35	1	u7	r		0	0	3	enum	1	0			0=Off|1=Channel|2=Realtime|3=Both	
+/seqtrak/system/bluetooth_midi_thru	0	0		36	1	u7	r		0	0	3	enum	1	0			0=Off|1=Channel|2=Realtime|3=Both	
+/seqtrak/system/click_switch	0	0		37	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/click_type	0	0		38	1	u7	r		0	0	9	number	1	1				
+/seqtrak/system/click_volume	0	0		39	1	u7	r		0	0	127	number	1	0				
+/seqtrak/system/midi_sync	0	0		42	1	u7	r		0	0	1	enum	1	0			0=Internal|1=MIDI(Auto)	
+/seqtrak/system/transmit_sequencer_control	0	0		43	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/midi_clock_out	0	0		45	1	u7	r		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/system/sink_current_setting	0	0		46	1	u7	r		0	0	2	enum	1	0			0=Auto|1=Fixed 0A|2=Forbidden 500mA	
+/seqtrak/system/pattern_select_sensitivity	0	0		47	1	u7	r		0	1	3	number	1	0				
+/seqtrak/project/project_name	48	64		0	88	packed_8to7	rw		0	0	127	string	1	0				
+/seqtrak/project/sampler_element_mute	48	64		99	1	bitfield7	rw		0	0	127	raw	1	0				
+/seqtrak/project/pan	48	64		101	1	u7	rw		0	1	127	pan	1	0				
+/seqtrak/project/volume	48	64		102	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/project/solo_track	48	64		104	1	u7	rw		0	0	11	enum	1	0			0=Off|1=Track 1|2=Track 2|3=Track 3|4=Track 4|5=Track 5|6=Track 6|7=Track 7|8=Track 8|9=Track 9|10=Track 10|11=Track 11	
+/seqtrak/project/arp_synchro_quantize_value	48	64		117	1	u7	rw		0	5	5	enum	1	0			5=240	
+/seqtrak/project/tempo	48	64		118	2	u14_7bit	rw		0	5	300	number	1	0	BPM			
+/seqtrak/project/pattern_select_mode	48	64		121	1	u7	rw		0	0	1	enum	1	0			0=normal|1=advanced	
+/seqtrak/project/pattern_master_step	48	64		122	2	u14_7bit	rw		0	1	128	number	1	0	steps			
+/seqtrak/project/swing_offset	48	64		124	2	u14_7bit	rw		0	70	186	number	1	-128				
+/seqtrak/project/scale	48	64		126	1	u7	rw		0	0	7	enum	1	0			0=Scale 1|1=Scale 2|2=Scale 3|3=Scale 4|4=Scale 5|5=Scale 6|6=Scale 7|7=Scale 8	
+/seqtrak/project/key	48	64		127	1	u7	rw		0	64	75	number	1	-64				
+/seqtrak/reverb/type	48	65		0	2	pair_msb_lsb	rw	send	0	0	16383	effect_type	1	0				
+/seqtrak/reverb/template_number	48	65		2	1	u7	rw	send	0	0	127	raw	1	0				
+/seqtrak/reverb/parameter/1	48	65		3	2	u14_7bit	rw	send	1	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/2	48	65		5	2	u14_7bit	rw	send	2	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/3	48	65		7	2	u14_7bit	rw	send	3	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/4	48	65		9	2	u14_7bit	rw	send	4	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/5	48	65		11	2	u14_7bit	rw	send	5	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/6	48	65		13	2	u14_7bit	rw	send	6	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/7	48	65		15	2	u14_7bit	rw	send	7	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/8	48	65		17	2	u14_7bit	rw	send	8	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/9	48	65		19	2	u14_7bit	rw	send	9	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/10	48	65		21	2	u14_7bit	rw	send	10	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/11	48	65		23	2	u14_7bit	rw	send	11	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/12	48	65		25	2	u14_7bit	rw	send	12	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/13	48	65		27	2	u14_7bit	rw	send	13	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/14	48	65		29	2	u14_7bit	rw	send	14	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/15	48	65		31	2	u14_7bit	rw	send	15	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/16	48	65		33	2	u14_7bit	rw	send	16	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/17	48	65		35	2	u14_7bit	rw	send	17	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/18	48	65		37	2	u14_7bit	rw	send	18	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/19	48	65		39	2	u14_7bit	rw	send	19	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/20	48	65		41	2	u14_7bit	rw	send	20	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/21	48	65		43	2	u14_7bit	rw	send	21	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/22	48	65		45	2	u14_7bit	rw	send	22	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/23	48	65		47	2	u14_7bit	rw	send	23	0	16383	effect_param	1	0				
+/seqtrak/reverb/parameter/24	48	65		49	2	u14_7bit	rw	send	24	0	16383	effect_param	1	0				
+/seqtrak/reverb/return	48	65		68	1	u7	rw	send	0	0	127	number	1	0				
+/seqtrak/reverb/pan	48	65		69	1	u7	rw	send	0	1	127	pan	1	0				
+/seqtrak/reverb/on_off	48	65		70	1	u7	rw	send	0	0	127	enum	1	0			0=Off|1=On	
+/seqtrak/delay/type	48	66		0	2	pair_msb_lsb	rw	send	0	0	16383	effect_type	1	0				
+/seqtrak/delay/template_number	48	66		2	1	u7	rw	send	0	0	127	raw	1	0				
+/seqtrak/delay/parameter/1	48	66		3	2	u14_7bit	rw	send	1	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/2	48	66		5	2	u14_7bit	rw	send	2	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/3	48	66		7	2	u14_7bit	rw	send	3	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/4	48	66		9	2	u14_7bit	rw	send	4	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/5	48	66		11	2	u14_7bit	rw	send	5	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/6	48	66		13	2	u14_7bit	rw	send	6	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/7	48	66		15	2	u14_7bit	rw	send	7	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/8	48	66		17	2	u14_7bit	rw	send	8	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/9	48	66		19	2	u14_7bit	rw	send	9	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/10	48	66		21	2	u14_7bit	rw	send	10	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/11	48	66		23	2	u14_7bit	rw	send	11	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/12	48	66		25	2	u14_7bit	rw	send	12	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/13	48	66		27	2	u14_7bit	rw	send	13	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/14	48	66		29	2	u14_7bit	rw	send	14	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/15	48	66		31	2	u14_7bit	rw	send	15	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/16	48	66		33	2	u14_7bit	rw	send	16	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/17	48	66		35	2	u14_7bit	rw	send	17	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/18	48	66		37	2	u14_7bit	rw	send	18	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/19	48	66		39	2	u14_7bit	rw	send	19	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/20	48	66		41	2	u14_7bit	rw	send	20	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/21	48	66		43	2	u14_7bit	rw	send	21	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/22	48	66		45	2	u14_7bit	rw	send	22	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/23	48	66		47	2	u14_7bit	rw	send	23	0	16383	effect_param	1	0				
+/seqtrak/delay/parameter/24	48	66		49	2	u14_7bit	rw	send	24	0	16383	effect_param	1	0				
+/seqtrak/delay/return	48	66		68	1	u7	rw	send	0	0	127	number	1	0				
+/seqtrak/delay/pan	48	66		69	1	u7	rw	send	0	1	127	pan	1	0				
+/seqtrak/delay/send_variation_to_reverb	48	66		70	1	u7	rw	send	0	0	127	number	1	0				
+/seqtrak/delay/on_off	48	66		71	1	u7	rw	send	0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/master_effect/{n}/type	48	64	n,1,-2,3;4;5;6	0	2	pair_msb_lsb	rw	master	0	0	16383	effect_type	1	0				
+/seqtrak/master_effect/{n}/template_number	48	64	n,1,-2,3;4;5;6	2	1	u7	rw	master	0	0	127	raw	1	0				
+/seqtrak/master_effect/{n}/parameter/1	48	64	n,1,-2,3;4;5;6	3	2	u14_7bit	rw	master	1	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/2	48	64	n,1,-2,3;4;5;6	5	2	u14_7bit	rw	master	2	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/3	48	64	n,1,-2,3;4;5;6	7	2	u14_7bit	rw	master	3	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/4	48	64	n,1,-2,3;4;5;6	9	2	u14_7bit	rw	master	4	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/5	48	64	n,1,-2,3;4;5;6	11	2	u14_7bit	rw	master	5	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/6	48	64	n,1,-2,3;4;5;6	13	2	u14_7bit	rw	master	6	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/7	48	64	n,1,-2,3;4;5;6	15	2	u14_7bit	rw	master	7	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/8	48	64	n,1,-2,3;4;5;6	17	2	u14_7bit	rw	master	8	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/9	48	64	n,1,-2,3;4;5;6	19	2	u14_7bit	rw	master	9	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/10	48	64	n,1,-2,3;4;5;6	21	2	u14_7bit	rw	master	10	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/11	48	64	n,1,-2,3;4;5;6	23	2	u14_7bit	rw	master	11	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/12	48	64	n,1,-2,3;4;5;6	25	2	u14_7bit	rw	master	12	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/13	48	64	n,1,-2,3;4;5;6	27	2	u14_7bit	rw	master	13	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/14	48	64	n,1,-2,3;4;5;6	29	2	u14_7bit	rw	master	14	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/15	48	64	n,1,-2,3;4;5;6	31	2	u14_7bit	rw	master	15	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/16	48	64	n,1,-2,3;4;5;6	33	2	u14_7bit	rw	master	16	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/17	48	64	n,1,-2,3;4;5;6	35	2	u14_7bit	rw	master	17	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/18	48	64	n,1,-2,3;4;5;6	37	2	u14_7bit	rw	master	18	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/19	48	64	n,1,-2,3;4;5;6	39	2	u14_7bit	rw	master	19	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/20	48	64	n,1,-2,3;4;5;6	41	2	u14_7bit	rw	master	20	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/21	48	64	n,1,-2,3;4;5;6	43	2	u14_7bit	rw	master	21	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/22	48	64	n,1,-2,3;4;5;6	45	2	u14_7bit	rw	master	22	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/23	48	64	n,1,-2,3;4;5;6	47	2	u14_7bit	rw	master	23	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/parameter/24	48	64	n,1,-2,3;4;5;6	49	2	u14_7bit	rw	master	24	0	16383	effect_param	1	0				
+/seqtrak/master_effect/{n}/side_chain_part	48	64	n,1,-2,3;4;5;6	67	1	u7	rw	master	0	0	127	enum	1	0			0=Part 1|1=Part 2|2=Part 3|3=Part 4|4=Part 5|5=Part 6|6=Part 7|7=Part 8|8=Part 9|9=Part 10|10=Part 11|16=A/D|17=Master|127=Off	0-10|16-16|17-17|127-127
+/seqtrak/master_effect/{n}/on_off	48	64	n,1,-2,3;4;5;6	71	1	u7	rw	master	0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/master_eq/gain_1	48	71		0	1	u7	rw		0	52	76	number	1	-64	dB			
+/seqtrak/master_eq/frequency_1	48	71		1	1	u7	rw		0	4	40	table	1	0		effect_data_assign/3		
+/seqtrak/master_eq/q_1	48	71		2	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/master_eq/shape_1	48	71		3	1	u7	rw		0	0	1	enum	1	0			0=Shelf|1=Peak	
+/seqtrak/master_eq/gain_2	48	71		4	1	u7	rw		0	52	76	number	1	-64	dB			
+/seqtrak/master_eq/frequency_2	48	71		5	1	u7	rw		0	14	54	table	1	0		effect_data_assign/3		
+/seqtrak/master_eq/q_2	48	71		6	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/master_eq/gain_3	48	71		8	1	u7	rw		0	52	76	number	1	-64	dB			
+/seqtrak/master_eq/frequency_3	48	71		9	1	u7	rw		0	14	54	table	1	0		effect_data_assign/3		
+/seqtrak/master_eq/q_3	48	71		10	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/master_eq/gain_4	48	71		12	1	u7	rw		0	52	76	number	1	-64	dB			
+/seqtrak/master_eq/frequency_4	48	71		13	1	u7	rw		0	14	54	table	1	0		effect_data_assign/3		
+/seqtrak/master_eq/q_4	48	71		14	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/master_eq/gain_5	48	71		16	1	u7	rw		0	52	76	number	1	-64	dB			
+/seqtrak/master_eq/frequency_5	48	71		17	1	u7	rw		0	28	58	table	1	0		effect_data_assign/3		
+/seqtrak/master_eq/q_5	48	71		18	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/master_eq/shape_5	48	71		19	1	u7	rw		0	0	1	enum	1	0			0=Shelf|1=Peak	
+/seqtrak/master_eq/master_eq_on_off	48	71		20	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/audio_in/insertion_a/type	48	73		0	2	pair_msb_lsb	rw	single	0	0	16383	effect_type	1	0				
+/seqtrak/audio_in/insertion_a/template_number	48	73		2	1	u7	rw	single	0	0	127	raw	1	0				
+/seqtrak/audio_in/insertion_a/parameter/1	48	73		3	2	u14_7bit	rw	single	1	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/2	48	73		5	2	u14_7bit	rw	single	2	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/3	48	73		7	2	u14_7bit	rw	single	3	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/4	48	73		9	2	u14_7bit	rw	single	4	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/5	48	73		11	2	u14_7bit	rw	single	5	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/6	48	73		13	2	u14_7bit	rw	single	6	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/7	48	73		15	2	u14_7bit	rw	single	7	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/8	48	73		17	2	u14_7bit	rw	single	8	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/9	48	73		19	2	u14_7bit	rw	single	9	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/10	48	73		21	2	u14_7bit	rw	single	10	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/11	48	73		23	2	u14_7bit	rw	single	11	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/12	48	73		25	2	u14_7bit	rw	single	12	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/13	48	73		27	2	u14_7bit	rw	single	13	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/14	48	73		29	2	u14_7bit	rw	single	14	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/15	48	73		31	2	u14_7bit	rw	single	15	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/16	48	73		33	2	u14_7bit	rw	single	16	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/17	48	73		35	2	u14_7bit	rw	single	17	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/18	48	73		37	2	u14_7bit	rw	single	18	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/19	48	73		39	2	u14_7bit	rw	single	19	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/20	48	73		41	2	u14_7bit	rw	single	20	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/21	48	73		43	2	u14_7bit	rw	single	21	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/22	48	73		45	2	u14_7bit	rw	single	22	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/23	48	73		47	2	u14_7bit	rw	single	23	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/parameter/24	48	73		49	2	u14_7bit	rw	single	24	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_a/side_chain_part	48	73		67	1	u7	rw	single	0	0	127	enum	1	0			0=Part 1|1=Part 2|2=Part 3|3=Part 4|4=Part 5|5=Part 6|6=Part 7|7=Part 8|8=Part 9|9=Part 10|10=Part 11|16=A/D|17=Master|127=Off	0-17|127-127
+/seqtrak/audio_in/insertion_b/type	48	74		0	2	pair_msb_lsb	rw	single	0	0	16383	effect_type	1	0				
+/seqtrak/audio_in/insertion_b/template_number	48	74		2	1	u7	rw	single	0	0	127	raw	1	0				
+/seqtrak/audio_in/insertion_b/parameter/1	48	74		3	2	u14_7bit	rw	single	1	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/2	48	74		5	2	u14_7bit	rw	single	2	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/3	48	74		7	2	u14_7bit	rw	single	3	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/4	48	74		9	2	u14_7bit	rw	single	4	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/5	48	74		11	2	u14_7bit	rw	single	5	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/6	48	74		13	2	u14_7bit	rw	single	6	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/7	48	74		15	2	u14_7bit	rw	single	7	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/8	48	74		17	2	u14_7bit	rw	single	8	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/9	48	74		19	2	u14_7bit	rw	single	9	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/10	48	74		21	2	u14_7bit	rw	single	10	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/11	48	74		23	2	u14_7bit	rw	single	11	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/12	48	74		25	2	u14_7bit	rw	single	12	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/13	48	74		27	2	u14_7bit	rw	single	13	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/14	48	74		29	2	u14_7bit	rw	single	14	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/15	48	74		31	2	u14_7bit	rw	single	15	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/16	48	74		33	2	u14_7bit	rw	single	16	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/17	48	74		35	2	u14_7bit	rw	single	17	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/18	48	74		37	2	u14_7bit	rw	single	18	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/19	48	74		39	2	u14_7bit	rw	single	19	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/20	48	74		41	2	u14_7bit	rw	single	20	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/21	48	74		43	2	u14_7bit	rw	single	21	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/22	48	74		45	2	u14_7bit	rw	single	22	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/23	48	74		47	2	u14_7bit	rw	single	23	0	16383	effect_param	1	0				
+/seqtrak/audio_in/insertion_b/parameter/24	48	74		49	2	u14_7bit	rw	single	24	0	16383	effect_param	1	0				
+/seqtrak/audio_in/input_mode	48	75		0	1	u7	rw		0	0	3	enum	1	0			0=L Mono|1=R Mono|2=L+R Mono|3=Stereo	
+/seqtrak/audio_in/volume	48	75		1	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/audio_in/pan	48	75		2	1	u7	rw		0	1	127	pan	1	0				
+/seqtrak/audio_in/reverb_send	48	75		3	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/audio_in/variation_send	48	75		4	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/audio_in/insertion_connect_type	48	75		5	1	u7	rw		0	1	1	enum	1	0			1=Ins A->B	
+/seqtrak/audio_in/insertion_fx_switch	48	75		6	1	u7	rw		0	2	3	raw	1	0				
+/seqtrak/audio_in/dry_level	48	75		7	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/audio_in/2bandeq_low_type	48	75		11	1	u7	rw		0	0	5	enum	1	0			0=Thru|1=LPF|2=HPF|3=Low Shelf|4=Hi Shelf|5=Peak/Dip	
+/seqtrak/audio_in/2bandeq_low_frequency	48	75		12	2	u14_7bit	rw		0	0	255	table	1	0		eq2band_freq		
+/seqtrak/audio_in/2bandeq_low_gain	48	75		14	1	u7	rw		0	40	88	number	0.5	-32	dB			
+/seqtrak/audio_in/2bandeq_low_q	48	75		15	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/audio_in/2bandeq_high_type	48	75		16	1	u7	rw		0	0	5	enum	1	0			0=Thru|1=LPF|2=HPF|3=Low Shelf|4=Hi Shelf|5=Peak/Dip	
+/seqtrak/audio_in/2bandeq_high_frequency	48	75		17	2	u14_7bit	rw		0	0	255	table	1	0		eq2band_freq		
+/seqtrak/audio_in/2bandeq_high_gain	48	75		19	1	u7	rw		0	40	88	number	0.5	-32	dB			
+/seqtrak/audio_in/2bandeq_high_q	48	75		20	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/audio_in/2bandeq_output_gain	48	75		21	1	u7	rw		0	40	88	number	0.5	-32	dB			
+/seqtrak/audio_in/output_select	48	75		22	1	u7	rw		0	0	125	enum	1	0			0=Main L&R|1=Direct Out|125=Off	0-1|125-125
+/seqtrak/usb_in/input_mode	48	76		0	1	u7	rw		0	0	3	enum	1	0			0=L Mono|1=R Mono|2=L+R Mono|3=Stereo	
+/seqtrak/usb_in/volume	48	76		1	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/usb_in/pan	48	76		2	1	u7	rw		0	1	127	pan	1	0				
+/seqtrak/usb_in/reverb_send	48	76		3	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/usb_in/variation_send	48	76		4	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/usb_in/dry_level	48	76		7	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/usb_in/output_select	48	76		22	1	u7	rw		0	0	125	enum	1	0			0=Main L&R|1=Direct Out|125=Off	0-1|125-125
+/seqtrak/scale/scale_1_note_of_pad_1	48	77		0	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_1_note_of_pad_2	48	77		1	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_1_note_of_pad_3	48	77		2	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_1_note_of_pad_4	48	77		3	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_1_note_of_pad_5	48	77		4	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_1_note_of_pad_6	48	77		5	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_1_note_of_pad_7	48	77		6	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_2_note_of_pad_1	48	77		16	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_2_note_of_pad_2	48	77		17	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_2_note_of_pad_3	48	77		18	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_2_note_of_pad_4	48	77		19	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_2_note_of_pad_5	48	77		20	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_2_note_of_pad_6	48	77		21	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_2_note_of_pad_7	48	77		22	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_3_note_of_pad_1	48	77		32	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_3_note_of_pad_2	48	77		33	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_3_note_of_pad_3	48	77		34	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_3_note_of_pad_4	48	77		35	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_3_note_of_pad_5	48	77		36	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_3_note_of_pad_6	48	77		37	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_3_note_of_pad_7	48	77		38	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_4_note_of_pad_1	48	77		48	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_4_note_of_pad_2	48	77		49	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_4_note_of_pad_3	48	77		50	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_4_note_of_pad_4	48	77		51	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_4_note_of_pad_5	48	77		52	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_4_note_of_pad_6	48	77		53	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_4_note_of_pad_7	48	77		54	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_5_note_of_pad_1	48	77		64	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_5_note_of_pad_2	48	77		65	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_5_note_of_pad_3	48	77		66	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_5_note_of_pad_4	48	77		67	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_5_note_of_pad_5	48	77		68	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_5_note_of_pad_6	48	77		69	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_5_note_of_pad_7	48	77		70	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_6_note_of_pad_1	48	77		80	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_6_note_of_pad_2	48	77		81	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_6_note_of_pad_3	48	77		82	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_6_note_of_pad_4	48	77		83	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_6_note_of_pad_5	48	77		84	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_6_note_of_pad_6	48	77		85	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_6_note_of_pad_7	48	77		86	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_7_note_of_pad_1	48	77		96	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_7_note_of_pad_2	48	77		97	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_7_note_of_pad_3	48	77		98	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_7_note_of_pad_4	48	77		99	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_7_note_of_pad_5	48	77		100	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_7_note_of_pad_6	48	77		101	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_7_note_of_pad_7	48	77		102	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_8_note_of_pad_1	48	77		112	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_8_note_of_pad_2	48	77		113	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_8_note_of_pad_3	48	77		114	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_8_note_of_pad_4	48	77		115	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_8_note_of_pad_5	48	77		116	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_8_note_of_pad_6	48	77		117	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/scale/scale_8_note_of_pad_7	48	77		118	1	u7	rw		0	36	96	note	1	0				
+/seqtrak/track/{p}/volume	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	0	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/pan	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	1	1	u7	rw		0	1	127	pan	1	0				
+/seqtrak/track/{p}/velocity_limit_low	48	80	p,1,1,0;1;2;3;4;5;6;7;8;10	2	1	u7	rw		0	1	127	number	1	0				
+/seqtrak/track/{p}/velocity_limit_high	48	80	p,1,1,0;1;2;3;4;5;6;7;8;10	3	1	u7	rw		0	1	127	number	1	0				
+/seqtrak/track/{p}/note_limit_low	48	80	p,1,1,0;1;2;3;4;5;6;7;8;10	4	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/note_limit_high	48	80	p,1,1,0;1;2;3;4;5;6;7;8;10	5	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/group_number	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	8	1	u7	rw		0	0	127	enum	1	0			0=Off|1=Group 1|2=Group 2|3=Group 3|4=Group 4|5=Group 5|6=Group 6|7=Group 7|8=Group 8|9=Group 9|10=Group 10|11=Group 11|12=Group 12|13=Group 13|14=Group 14|15=Group 15|16=Group 16|17=Group 17|18=Group 18|19=Group 19|20=Group 20|21=Group 21|22=Group 22|23=Group 23|24=Group 24|25=Group 25|26=Group 26|27=Group 27|28=Group 28|29=Group 29|30=Group 30|31=Group 31|32=Group 32|33=Group 33|34=Group 34|35=Group 35|36=Group 36|37=Group 37|38=Group 38|39=Group 39|40=Group 40|41=Group 41|42=Group 42|43=Group 43|44=Group 44|45=Group 45|46=Group 46|47=Group 47|48=Group 48|49=Group 49|50=Group 50|51=Group 51|52=Group 52|53=Group 53|54=Group 54|55=Group 55|56=Group 56|57=Group 57|58=Group 58|59=Group 59|60=Group 60|61=Group 61|62=Group 62|63=Group 63|64=Group 64|65=Group 65|66=Group 66|67=Group 67|68=Group 68|69=Group 69|70=Group 70|71=Group 71|72=Group 72|73=Group 73|74=Group 74|75=Group 75|76=Group 76|77=Group 77|78=Group 78|79=Group 79|80=Group 80|81=Group 81|82=Group 82|83=Group 83|84=Group 84|85=Group 85|86=Group 86|87=Group 87|88=Group 88|89=Group 89|90=Group 90|91=Group 91|92=Group 92|93=Group 93|94=Group 94|95=Group 95|96=Group 96|97=Group 97|98=Group 98|99=Group 99|100=Group 100|101=Group 101|102=Group 102|103=Group 103|104=Group 104|105=Group 105|106=Group 106|107=Group 107|108=Group 108|109=Group 109|110=Group 110|111=Group 111|112=Group 112|113=Group 113|114=Group 114|115=Group 115|116=Group 116|117=Group 117|118=Group 118|119=Group 119|120=Group 120|121=Group 121|122=Group 122|123=Group 123|124=Group 124|125=Group 125|126=Group 126|127=Group 127	
+/seqtrak/track/{p}/octave	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	12	1	u7	rw		0	62	66	number	1	-64	octave			
+/seqtrak/track/{p}/pattern_select	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	15	1	u7	rw		0	0	5	number	1	1				
+/seqtrak/track/{p}/pattern_1_step	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	22	2	u14_7bit	rw		0	1	128	number	1	0				
+/seqtrak/track/{p}/pattern_2_step	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	24	2	u14_7bit	rw		0	1	128	number	1	0				
+/seqtrak/track/{p}/pattern_3_step	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	26	2	u14_7bit	rw		0	1	128	number	1	0				
+/seqtrak/track/{p}/pattern_4_step	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	28	2	u14_7bit	rw		0	1	128	number	1	0				
+/seqtrak/track/{p}/pattern_5_step	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	30	2	u14_7bit	rw		0	1	128	number	1	0				
+/seqtrak/track/{p}/pattern_6_step	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	32	2	u14_7bit	rw		0	1	128	number	1	0				
+/seqtrak/track/{p}/mute	48	80	p,1,1,0;1;2;3;4;5;6;7;8;9;10	41	1	u7	rw		0	0	125	enum	1	0			0=off|125=on	0-0|125-125
+/seqtrak/track/{p}/chord/pad_1_chord_note_1_of_scale_1	48	96	p,1,1,7;8;9	0	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_2_of_scale_1	48	96	p,1,1,7;8;9	1	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_3_of_scale_1	48	96	p,1,1,7;8;9	2	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_4_of_scale_1	48	96	p,1,1,7;8;9	3	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_1_of_scale_1	48	96	p,1,1,7;8;9	4	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_2_of_scale_1	48	96	p,1,1,7;8;9	5	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_3_of_scale_1	48	96	p,1,1,7;8;9	6	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_4_of_scale_1	48	96	p,1,1,7;8;9	7	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_1_of_scale_1	48	96	p,1,1,7;8;9	8	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_2_of_scale_1	48	96	p,1,1,7;8;9	9	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_3_of_scale_1	48	96	p,1,1,7;8;9	10	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_4_of_scale_1	48	96	p,1,1,7;8;9	11	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_1_of_scale_1	48	96	p,1,1,7;8;9	12	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_2_of_scale_1	48	96	p,1,1,7;8;9	13	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_3_of_scale_1	48	96	p,1,1,7;8;9	14	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_4_of_scale_1	48	96	p,1,1,7;8;9	15	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_1_of_scale_1	48	96	p,1,1,7;8;9	16	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_2_of_scale_1	48	96	p,1,1,7;8;9	17	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_3_of_scale_1	48	96	p,1,1,7;8;9	18	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_4_of_scale_1	48	96	p,1,1,7;8;9	19	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_1_of_scale_1	48	96	p,1,1,7;8;9	20	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_2_of_scale_1	48	96	p,1,1,7;8;9	21	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_3_of_scale_1	48	96	p,1,1,7;8;9	22	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_4_of_scale_1	48	96	p,1,1,7;8;9	23	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_1_of_scale_1	48	96	p,1,1,7;8;9	24	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_2_of_scale_1	48	96	p,1,1,7;8;9	25	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_3_of_scale_1	48	96	p,1,1,7;8;9	26	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_4_of_scale_1	48	96	p,1,1,7;8;9	27	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_1_of_scale_2	48	96	p,1,1,7;8;9	32	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_2_of_scale_2	48	96	p,1,1,7;8;9	33	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_3_of_scale_2	48	96	p,1,1,7;8;9	34	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_4_of_scale_2	48	96	p,1,1,7;8;9	35	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_1_of_scale_2	48	96	p,1,1,7;8;9	36	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_2_of_scale_2	48	96	p,1,1,7;8;9	37	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_3_of_scale_2	48	96	p,1,1,7;8;9	38	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_4_of_scale_2	48	96	p,1,1,7;8;9	39	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_1_of_scale_2	48	96	p,1,1,7;8;9	40	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_2_of_scale_2	48	96	p,1,1,7;8;9	41	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_3_of_scale_2	48	96	p,1,1,7;8;9	42	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_4_of_scale_2	48	96	p,1,1,7;8;9	43	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_1_of_scale_2	48	96	p,1,1,7;8;9	44	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_2_of_scale_2	48	96	p,1,1,7;8;9	45	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_3_of_scale_2	48	96	p,1,1,7;8;9	46	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_4_of_scale_2	48	96	p,1,1,7;8;9	47	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_1_of_scale_2	48	96	p,1,1,7;8;9	48	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_2_of_scale_2	48	96	p,1,1,7;8;9	49	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_3_of_scale_2	48	96	p,1,1,7;8;9	50	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_4_of_scale_2	48	96	p,1,1,7;8;9	51	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_1_of_scale_2	48	96	p,1,1,7;8;9	52	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_2_of_scale_2	48	96	p,1,1,7;8;9	53	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_3_of_scale_2	48	96	p,1,1,7;8;9	54	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_4_of_scale_2	48	96	p,1,1,7;8;9	55	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_1_of_scale_2	48	96	p,1,1,7;8;9	56	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_2_of_scale_2	48	96	p,1,1,7;8;9	57	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_3_of_scale_2	48	96	p,1,1,7;8;9	58	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_4_of_scale_2	48	96	p,1,1,7;8;9	59	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_1_of_scale_3	48	96	p,1,1,7;8;9	64	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_2_of_scale_3	48	96	p,1,1,7;8;9	65	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_3_of_scale_3	48	96	p,1,1,7;8;9	66	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_4_of_scale_3	48	96	p,1,1,7;8;9	67	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_1_of_scale_3	48	96	p,1,1,7;8;9	68	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_2_of_scale_3	48	96	p,1,1,7;8;9	69	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_3_of_scale_3	48	96	p,1,1,7;8;9	70	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_4_of_scale_3	48	96	p,1,1,7;8;9	71	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_1_of_scale_3	48	96	p,1,1,7;8;9	72	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_2_of_scale_3	48	96	p,1,1,7;8;9	73	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_3_of_scale_3	48	96	p,1,1,7;8;9	74	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_4_of_scale_3	48	96	p,1,1,7;8;9	75	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_1_of_scale_3	48	96	p,1,1,7;8;9	76	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_2_of_scale_3	48	96	p,1,1,7;8;9	77	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_3_of_scale_3	48	96	p,1,1,7;8;9	78	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_4_of_scale_3	48	96	p,1,1,7;8;9	79	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_1_of_scale_3	48	96	p,1,1,7;8;9	80	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_2_of_scale_3	48	96	p,1,1,7;8;9	81	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_3_of_scale_3	48	96	p,1,1,7;8;9	82	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_4_of_scale_3	48	96	p,1,1,7;8;9	83	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_1_of_scale_3	48	96	p,1,1,7;8;9	84	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_2_of_scale_3	48	96	p,1,1,7;8;9	85	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_3_of_scale_3	48	96	p,1,1,7;8;9	86	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_4_of_scale_3	48	96	p,1,1,7;8;9	87	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_1_of_scale_3	48	96	p,1,1,7;8;9	88	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_2_of_scale_3	48	96	p,1,1,7;8;9	89	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_3_of_scale_3	48	96	p,1,1,7;8;9	90	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_4_of_scale_3	48	96	p,1,1,7;8;9	91	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_1_of_scale_4	48	96	p,1,1,7;8;9	96	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_2_of_scale_4	48	96	p,1,1,7;8;9	97	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_3_of_scale_4	48	96	p,1,1,7;8;9	98	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_4_of_scale_4	48	96	p,1,1,7;8;9	99	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_1_of_scale_4	48	96	p,1,1,7;8;9	100	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_2_of_scale_4	48	96	p,1,1,7;8;9	101	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_3_of_scale_4	48	96	p,1,1,7;8;9	102	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_4_of_scale_4	48	96	p,1,1,7;8;9	103	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_1_of_scale_4	48	96	p,1,1,7;8;9	104	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_2_of_scale_4	48	96	p,1,1,7;8;9	105	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_3_of_scale_4	48	96	p,1,1,7;8;9	106	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_4_of_scale_4	48	96	p,1,1,7;8;9	107	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_1_of_scale_4	48	96	p,1,1,7;8;9	108	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_2_of_scale_4	48	96	p,1,1,7;8;9	109	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_3_of_scale_4	48	96	p,1,1,7;8;9	110	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_4_of_scale_4	48	96	p,1,1,7;8;9	111	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_1_of_scale_4	48	96	p,1,1,7;8;9	112	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_2_of_scale_4	48	96	p,1,1,7;8;9	113	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_3_of_scale_4	48	96	p,1,1,7;8;9	114	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_4_of_scale_4	48	96	p,1,1,7;8;9	115	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_1_of_scale_4	48	96	p,1,1,7;8;9	116	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_2_of_scale_4	48	96	p,1,1,7;8;9	117	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_3_of_scale_4	48	96	p,1,1,7;8;9	118	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_4_of_scale_4	48	96	p,1,1,7;8;9	119	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_1_of_scale_4	48	96	p,1,1,7;8;9	120	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_2_of_scale_4	48	96	p,1,1,7;8;9	121	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_3_of_scale_4	48	96	p,1,1,7;8;9	122	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_4_of_scale_4	48	96	p,1,1,7;8;9	123	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_1_of_scale_5	48	112	p,1,1,7;8;9	0	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_2_of_scale_5	48	112	p,1,1,7;8;9	1	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_3_of_scale_5	48	112	p,1,1,7;8;9	2	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_4_of_scale_5	48	112	p,1,1,7;8;9	3	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_1_of_scale_5	48	112	p,1,1,7;8;9	4	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_2_of_scale_5	48	112	p,1,1,7;8;9	5	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_3_of_scale_5	48	112	p,1,1,7;8;9	6	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_4_of_scale_5	48	112	p,1,1,7;8;9	7	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_1_of_scale_5	48	112	p,1,1,7;8;9	8	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_2_of_scale_5	48	112	p,1,1,7;8;9	9	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_3_of_scale_5	48	112	p,1,1,7;8;9	10	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_4_of_scale_5	48	112	p,1,1,7;8;9	11	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_1_of_scale_5	48	112	p,1,1,7;8;9	12	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_2_of_scale_5	48	112	p,1,1,7;8;9	13	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_3_of_scale_5	48	112	p,1,1,7;8;9	14	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_4_of_scale_5	48	112	p,1,1,7;8;9	15	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_1_of_scale_5	48	112	p,1,1,7;8;9	16	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_2_of_scale_5	48	112	p,1,1,7;8;9	17	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_3_of_scale_5	48	112	p,1,1,7;8;9	18	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_4_of_scale_5	48	112	p,1,1,7;8;9	19	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_1_of_scale_5	48	112	p,1,1,7;8;9	20	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_2_of_scale_5	48	112	p,1,1,7;8;9	21	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_3_of_scale_5	48	112	p,1,1,7;8;9	22	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_4_of_scale_5	48	112	p,1,1,7;8;9	23	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_1_of_scale_5	48	112	p,1,1,7;8;9	24	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_2_of_scale_5	48	112	p,1,1,7;8;9	25	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_3_of_scale_5	48	112	p,1,1,7;8;9	26	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_4_of_scale_5	48	112	p,1,1,7;8;9	27	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_1_of_scale_6	48	112	p,1,1,7;8;9	32	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_2_of_scale_6	48	112	p,1,1,7;8;9	33	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_3_of_scale_6	48	112	p,1,1,7;8;9	34	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_4_of_scale_6	48	112	p,1,1,7;8;9	35	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_1_of_scale_6	48	112	p,1,1,7;8;9	36	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_2_of_scale_6	48	112	p,1,1,7;8;9	37	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_3_of_scale_6	48	112	p,1,1,7;8;9	38	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_4_of_scale_6	48	112	p,1,1,7;8;9	39	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_1_of_scale_6	48	112	p,1,1,7;8;9	40	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_2_of_scale_6	48	112	p,1,1,7;8;9	41	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_3_of_scale_6	48	112	p,1,1,7;8;9	42	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_4_of_scale_6	48	112	p,1,1,7;8;9	43	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_1_of_scale_6	48	112	p,1,1,7;8;9	44	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_2_of_scale_6	48	112	p,1,1,7;8;9	45	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_3_of_scale_6	48	112	p,1,1,7;8;9	46	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_4_of_scale_6	48	112	p,1,1,7;8;9	47	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_1_of_scale_6	48	112	p,1,1,7;8;9	48	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_2_of_scale_6	48	112	p,1,1,7;8;9	49	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_3_of_scale_6	48	112	p,1,1,7;8;9	50	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_4_of_scale_6	48	112	p,1,1,7;8;9	51	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_1_of_scale_6	48	112	p,1,1,7;8;9	52	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_2_of_scale_6	48	112	p,1,1,7;8;9	53	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_3_of_scale_6	48	112	p,1,1,7;8;9	54	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_4_of_scale_6	48	112	p,1,1,7;8;9	55	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_1_of_scale_6	48	112	p,1,1,7;8;9	56	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_2_of_scale_6	48	112	p,1,1,7;8;9	57	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_3_of_scale_6	48	112	p,1,1,7;8;9	58	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_4_of_scale_6	48	112	p,1,1,7;8;9	59	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_1_of_scale_7	48	112	p,1,1,7;8;9	64	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_2_of_scale_7	48	112	p,1,1,7;8;9	65	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_3_of_scale_7	48	112	p,1,1,7;8;9	66	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_4_of_scale_7	48	112	p,1,1,7;8;9	67	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_1_of_scale_7	48	112	p,1,1,7;8;9	68	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_2_of_scale_7	48	112	p,1,1,7;8;9	69	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_3_of_scale_7	48	112	p,1,1,7;8;9	70	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_4_of_scale_7	48	112	p,1,1,7;8;9	71	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_1_of_scale_7	48	112	p,1,1,7;8;9	72	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_2_of_scale_7	48	112	p,1,1,7;8;9	73	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_3_of_scale_7	48	112	p,1,1,7;8;9	74	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_4_of_scale_7	48	112	p,1,1,7;8;9	75	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_1_of_scale_7	48	112	p,1,1,7;8;9	76	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_2_of_scale_7	48	112	p,1,1,7;8;9	77	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_3_of_scale_7	48	112	p,1,1,7;8;9	78	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_4_of_scale_7	48	112	p,1,1,7;8;9	79	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_1_of_scale_7	48	112	p,1,1,7;8;9	80	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_2_of_scale_7	48	112	p,1,1,7;8;9	81	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_3_of_scale_7	48	112	p,1,1,7;8;9	82	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_4_of_scale_7	48	112	p,1,1,7;8;9	83	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_1_of_scale_7	48	112	p,1,1,7;8;9	84	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_2_of_scale_7	48	112	p,1,1,7;8;9	85	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_3_of_scale_7	48	112	p,1,1,7;8;9	86	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_4_of_scale_7	48	112	p,1,1,7;8;9	87	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_1_of_scale_7	48	112	p,1,1,7;8;9	88	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_2_of_scale_7	48	112	p,1,1,7;8;9	89	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_3_of_scale_7	48	112	p,1,1,7;8;9	90	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_4_of_scale_7	48	112	p,1,1,7;8;9	91	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_1_of_scale_8	48	112	p,1,1,7;8;9	96	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_2_of_scale_8	48	112	p,1,1,7;8;9	97	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_3_of_scale_8	48	112	p,1,1,7;8;9	98	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_1_chord_note_4_of_scale_8	48	112	p,1,1,7;8;9	99	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_1_of_scale_8	48	112	p,1,1,7;8;9	100	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_2_of_scale_8	48	112	p,1,1,7;8;9	101	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_3_of_scale_8	48	112	p,1,1,7;8;9	102	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_2_chord_note_4_of_scale_8	48	112	p,1,1,7;8;9	103	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_1_of_scale_8	48	112	p,1,1,7;8;9	104	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_2_of_scale_8	48	112	p,1,1,7;8;9	105	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_3_of_scale_8	48	112	p,1,1,7;8;9	106	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_3_chord_note_4_of_scale_8	48	112	p,1,1,7;8;9	107	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_1_of_scale_8	48	112	p,1,1,7;8;9	108	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_2_of_scale_8	48	112	p,1,1,7;8;9	109	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_3_of_scale_8	48	112	p,1,1,7;8;9	110	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_4_chord_note_4_of_scale_8	48	112	p,1,1,7;8;9	111	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_1_of_scale_8	48	112	p,1,1,7;8;9	112	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_2_of_scale_8	48	112	p,1,1,7;8;9	113	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_3_of_scale_8	48	112	p,1,1,7;8;9	114	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_5_chord_note_4_of_scale_8	48	112	p,1,1,7;8;9	115	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_1_of_scale_8	48	112	p,1,1,7;8;9	116	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_2_of_scale_8	48	112	p,1,1,7;8;9	117	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_3_of_scale_8	48	112	p,1,1,7;8;9	118	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_6_chord_note_4_of_scale_8	48	112	p,1,1,7;8;9	119	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_1_of_scale_8	48	112	p,1,1,7;8;9	120	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_2_of_scale_8	48	112	p,1,1,7;8;9	121	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_3_of_scale_8	48	112	p,1,1,7;8;9	122	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/chord/pad_7_chord_note_4_of_scale_8	48	112	p,1,1,7;8;9	123	1	u7	rw		0	0	96	note	1	0			0=off	0-0|36-96
+/seqtrak/track/{p}/sound/name	49	0	p,1,1,0;1;2;3;4;5;6;7;8;9;10	0	100	packed_8to7	rw		0	0	127	string	1	0				
+/seqtrak/track/{p}/sound/aeg_decay_release_offset	49	16	p,1,1,7;8	0	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/carrier_attack_offset	49	16	p,1,1,9	1	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/carrier_decay_offset	49	16	p,1,1,9	2	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/mod_amount_offset	49	16	p,1,1,9	3	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/freq_ratio_offset	49	16	p,1,1,9	4	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/feedback_offset	49	16	p,1,1,9	5	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/trigger_gate_mode	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	13	1	u7	rw		0	0	2	enum	1	0			0=Trigger|1=Gate|2=Depend on Voice	
+/seqtrak/track/{p}/sound/pitch_bend_range_upper	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	16	1	u7	rw		0	16	88	number	1	-64	semitones			
+/seqtrak/track/{p}/sound/pitch_bend_range_lower	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	17	1	u7	rw		0	16	88	number	1	-64	semitones			
+/seqtrak/track/{p}/sound/velocity_sense_depth	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	18	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/velocity_sense_offset	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	19	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/volume	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	20	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/pan	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	21	1	u7	rw		0	1	127	pan	1	0				
+/seqtrak/track/{p}/sound/detune	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	23	2	u8_nibbles	rw		0	0	255	number	0.1	-12.8	Hz			
+/seqtrak/track/{p}/sound/reverb_send	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	25	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/variation_send	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	26	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/dry_level	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	27	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/note_shift	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	28	1	u7	rw		0	40	88	number	1	-64	semitones			
+/seqtrak/track/{p}/sound/portamento_switch	49	16	p,1,1,7;8;10	30	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/sound/portamento_time	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	31	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/portamento_mode	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	32	1	u7	rw		0	0	1	enum	1	0			0=Fingered|1=Full-time	
+/seqtrak/track/{p}/sound/portamento_time_mode	49	16	p,1,1,7;8;10	33	1	u7	rw		0	0	3	enum	1	0			0=Rate 1|1=Time 1|2=Rate 2|3=Time 2	
+/seqtrak/track/{p}/sound/key_assign_mode	49	16	p,1,1,7;8;10	34	1	u7	rw		0	0	1	enum	1	0			0=Single|1=Multi	
+/seqtrak/track/{p}/sound/mono_poly_mode	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	35	1	u7	rw		0	0	2	enum	1	0			0=Mono|1=Poly|2=Chord	
+/seqtrak/track/{p}/sound/micro_tuning_scale	49	16	p,1,1,7;8;10	36	2	u14_7bit	rw		0	0	12	enum	1	0			0=Equal Temperament|1=Pure Major|2=Pure Minor|3=Werckmeister|4=Kirnberger|5=Valloti&Young|6=1/4 Shift|7=1/4 tone|8=1/8 tone|9=Indian|10=Arabic 1|11=Arabic 2|12=Arabic 3	
+/seqtrak/track/{p}/sound/micro_tuning_root	49	16	p,1,1,7;8;10	38	1	u7	rw		0	0	11	enum	1	0			0=C|1=C#|2=D|3=D#|4=E|5=F|6=F#|7=G|8=G#|9=A|10=A#|11=B	
+/seqtrak/track/{p}/sound/legato_slope	49	16	p,1,1,7;8;10	39	1	u7	rw		0	0	7	number	1	0				
+/seqtrak/track/{p}/sound/insertion_connect_type	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	40	1	u7	rw		0	1	1	enum	1	0			1=Ins A->B	
+/seqtrak/track/{p}/sound/insertion_fx_switch	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	41	1	bitfield7	rw		0	2	3	raw	1	0				
+/seqtrak/track/{p}/sound/element_pan_on_off	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	43	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/sound/aeg_attack_time	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	44	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/aeg_decay_time	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	45	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/aeg_sustain_level	49	16	p,1,1,7;8;10	46	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/aeg_release_time	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	47	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/feg_attack_time	49	16	p,1,1,7;8;10	48	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/feg_decay_time	49	16	p,1,1,7;8;10	49	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/feg_sustain_level	49	16	p,1,1,7;8;10	50	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/feg_release_time	49	16	p,1,1,7;8;10	51	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/feg_depth	49	16	p,1,1,7;8;10	52	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/filter_cutoff_frequency	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	54	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/filter_resonance_width	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	55	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/3bandeq_low_frequency	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	57	2	u14_7bit	rw		0	0	255	table	1	0		eq3band_freq		
+/seqtrak/track/{p}/sound/3bandeq_low_gain	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	59	1	u7	rw		0	32	96	number	0.375	-24	dB			
+/seqtrak/track/{p}/sound/3bandeq_mid_frequency	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	61	2	u14_7bit	rw		0	0	255	table	1	0		eq3band_freq		
+/seqtrak/track/{p}/sound/3bandeq_mid_gain	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	63	1	u7	rw		0	32	96	number	0.375	-24	dB			
+/seqtrak/track/{p}/sound/3bandeq_mid_q	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	64	1	u7	rw		0	0	31	number	1	0				
+/seqtrak/track/{p}/sound/3bandeq_high_frequency	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	65	2	u14_7bit	rw		0	131	255	table	1	0		eq3band_freq		
+/seqtrak/track/{p}/sound/3bandeq_high_gain	49	16	p,1,1,0;1;2;3;4;5;6;7;8;10	67	1	u7	rw		0	32	96	number	0.375	-24	dB			
+/seqtrak/track/{p}/sound/2bandeq_low_type	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	69	1	u7	rw		0	0	5	enum	1	0			0=Thru|1=LPF|2=HPF|3=Low Shelf|4=Hi Shelf|5=Peak/Dip	
+/seqtrak/track/{p}/sound/2bandeq_low_frequency	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	70	2	u14_7bit	rw		0	0	255	table	1	0		eq2band_freq		
+/seqtrak/track/{p}/sound/2bandeq_low_gain	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	72	1	u7	rw		0	40	88	number	0.5	-32	dB			
+/seqtrak/track/{p}/sound/2bandeq_low_q	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	73	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/track/{p}/sound/2bandeq_high_type	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	74	1	u7	rw		0	0	5	enum	1	0			0=Thru|1=LPF|2=HPF|3=Low Shelf|4=Hi Shelf|5=Peak/Dip	
+/seqtrak/track/{p}/sound/2bandeq_high_frequency	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	75	2	u14_7bit	rw		0	0	255	table	1	0		eq2band_freq		
+/seqtrak/track/{p}/sound/2bandeq_high_gain	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	77	1	u7	rw		0	40	88	number	0.5	-32	dB			
+/seqtrak/track/{p}/sound/2bandeq_high_q	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	78	1	u7	rw		0	1	120	number	0.1	0				
+/seqtrak/track/{p}/sound/2bandeq_output_gain	49	16	p,1,1,0;1;2;3;4;5;6;7;8;9;10	79	1	u7	rw		0	40	88	number	0.5	-32	dB			
+/seqtrak/track/{p}/sound/insertion_a/type	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	0	2	pair_msb_lsb	rw	single	0	0	16383	effect_type	1	0				
+/seqtrak/track/{p}/sound/insertion_a/template_number	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	2	1	u7	rw	single	0	0	127	raw	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/1	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	3	2	u14_7bit	rw	single	1	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/2	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	5	2	u14_7bit	rw	single	2	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/3	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	7	2	u14_7bit	rw	single	3	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/4	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	9	2	u14_7bit	rw	single	4	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/5	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	11	2	u14_7bit	rw	single	5	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/6	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	13	2	u14_7bit	rw	single	6	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/7	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	15	2	u14_7bit	rw	single	7	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/8	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	17	2	u14_7bit	rw	single	8	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/9	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	19	2	u14_7bit	rw	single	9	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/10	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	21	2	u14_7bit	rw	single	10	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/11	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	23	2	u14_7bit	rw	single	11	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/12	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	25	2	u14_7bit	rw	single	12	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/13	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	27	2	u14_7bit	rw	single	13	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/14	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	29	2	u14_7bit	rw	single	14	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/15	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	31	2	u14_7bit	rw	single	15	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/16	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	33	2	u14_7bit	rw	single	16	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/17	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	35	2	u14_7bit	rw	single	17	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/18	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	37	2	u14_7bit	rw	single	18	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/19	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	39	2	u14_7bit	rw	single	19	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/20	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	41	2	u14_7bit	rw	single	20	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/21	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	43	2	u14_7bit	rw	single	21	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/22	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	45	2	u14_7bit	rw	single	22	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/23	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	47	2	u14_7bit	rw	single	23	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/parameter/24	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	49	2	u14_7bit	rw	single	24	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_a/side_chain_part	49	32	p,1,1,0;1;2;3;4;5;6;7;8;9;10	67	1	u7	rw	single	0	0	127	enum	1	0			0=Part 1|1=Part 2|2=Part 3|3=Part 4|4=Part 5|5=Part 6|6=Part 7|7=Part 8|8=Part 9|9=Part 10|10=Part 11|16=A/D|17=Master|127=Off	0-10|16-16|17-17|127-127
+/seqtrak/track/{p}/sound/insertion_b/type	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	0	2	pair_msb_lsb	rw	single	0	0	16383	effect_type	1	0				
+/seqtrak/track/{p}/sound/insertion_b/template_number	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	2	1	u7	rw	single	0	0	127	raw	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/1	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	3	2	u14_7bit	rw	single	1	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/2	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	5	2	u14_7bit	rw	single	2	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/3	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	7	2	u14_7bit	rw	single	3	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/4	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	9	2	u14_7bit	rw	single	4	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/5	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	11	2	u14_7bit	rw	single	5	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/6	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	13	2	u14_7bit	rw	single	6	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/7	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	15	2	u14_7bit	rw	single	7	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/8	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	17	2	u14_7bit	rw	single	8	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/9	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	19	2	u14_7bit	rw	single	9	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/10	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	21	2	u14_7bit	rw	single	10	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/11	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	23	2	u14_7bit	rw	single	11	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/12	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	25	2	u14_7bit	rw	single	12	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/13	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	27	2	u14_7bit	rw	single	13	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/14	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	29	2	u14_7bit	rw	single	14	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/15	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	31	2	u14_7bit	rw	single	15	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/16	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	33	2	u14_7bit	rw	single	16	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/17	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	35	2	u14_7bit	rw	single	17	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/18	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	37	2	u14_7bit	rw	single	18	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/19	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	39	2	u14_7bit	rw	single	19	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/20	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	41	2	u14_7bit	rw	single	20	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/21	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	43	2	u14_7bit	rw	single	21	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/22	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	45	2	u14_7bit	rw	single	22	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/23	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	47	2	u14_7bit	rw	single	23	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/insertion_b/parameter/24	49	48	p,1,1,0;1;2;3;4;5;6;7;8;9;10	49	2	u14_7bit	rw	single	24	0	16383	effect_param	1	0				
+/seqtrak/track/{p}/sound/lfo/phase	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	0	1	u7	rw		0	0	5	enum	1	0			0=0|1=90|2=120|3=180|4=240|5=270	
+/seqtrak/track/{p}/sound/lfo/wave	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	1	1	u7	rw		0	0	12	enum	1	0			0=Triangle|1=Triangle+|2=Saw Up|3=Saw Down|4=Squ1/4|5=Squ1/3|6=Square|7=Squ2/3|8=Squ3/4|9=Trapezoid|10=S/H1|11=S/H2|12=User	
+/seqtrak/track/{p}/sound/lfo/speed	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	2	1	u7	rw		0	0	63	number	1	0				
+/seqtrak/track/{p}/sound/lfo/tempo_speed	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	3	1	u7	rw		0	5	24	enum	1	0			5=16th|6=8th/3|7=16th.|8=8th|9=4th/3|10=8th.|11=4th|12=2nd/3|13=4th.|14=2nd|15=Whole/3|16=2nd.|17=4thX4|18=4thX5|19=4thX6|20=4thX7|21=4thX8|22=4thX16|23=4thX32|24=4thX64	
+/seqtrak/track/{p}/sound/lfo/tempo_sync	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	4	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/sound/lfo/delay_time	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	5	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/lfo/fade_in_time	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	6	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/lfo/hold_time	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	7	1	u7	rw		0	0	127	number	1	0			127=Hold	
+/seqtrak/track/{p}/sound/lfo/fade_out_time	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	8	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/lfo/key_on_reset	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	9	1	u7	rw		0	0	2	enum	1	0			0=Off|1=Each-On|2=1st-On	
+/seqtrak/track/{p}/sound/lfo/play_mode	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	10	1	u7	rw		0	0	1	enum	1	0			0=Loop|1=One-shot	
+/seqtrak/track/{p}/sound/lfo/box1_destination	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	11	1	u7	rw		0	0	68	table	1	0		lfo_destinations		
+/seqtrak/track/{p}/sound/lfo/box1_depth	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	12	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/lfo/box2_destination	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	14	1	u7	rw		0	0	69	table	1	0		lfo_destinations		
+/seqtrak/track/{p}/sound/lfo/box2_depth	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	15	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/lfo/box3_destination	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	17	1	u7	rw		0	0	69	table	1	0		lfo_destinations		
+/seqtrak/track/{p}/sound/lfo/box3_depth	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	18	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/lfo/user_wave_total_step	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	20	1	u7	rw		0	0	6	enum	1	0			0=2 steps|1=3 steps|2=4 steps|3=6 steps|4=8 steps|5=12 steps|6=16 steps	
+/seqtrak/track/{p}/sound/lfo/user_wave_slope	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	21	1	u7	rw		0	0	3	enum	1	0			0=Off|1=Up|2=Down|3=Up&Down	
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_1	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	22	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_2	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	23	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_3	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	24	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_4	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	25	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_5	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	26	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_6	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	27	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_7	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	28	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_8	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	29	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_9	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	30	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_10	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	31	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_11	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	32	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_12	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	33	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_13	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	34	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_14	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	35	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_15	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	36	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/user_wave_step_value_16	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	37	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/sound/lfo/random_speed_depth	49	64	p,1,1,0;1;2;3;4;5;6;7;8;9;10	38	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/sound/arpeggiator/template	49	80	p,1,1,7;8;9	0	1	u7	rw		0	0	15	table	1	0		arp_presets		
+/seqtrak/track/{p}/sound/arpeggiator/switch	49	80	p,1,1,7;8;9	1	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/sound/arpeggiator/loop	49	80	p,1,1,7;8;9	6	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/sound/arpeggiator/hold	49	80	p,1,1,7;8;9	7	1	u7	rw		0	0	2	enum	1	0			0=Sync-Off|1=Off|2=On	
+/seqtrak/track/{p}/sound/arpeggiator/unit_multiply	49	80	p,1,1,7;8;9	8	1	u7	rw		0	0	9	enum	1	0			0=50%|1=66%|2=75%|3=100%|4=133%|5=150%|6=200%|7=266%|8=300%|9=400%	
+/seqtrak/track/{p}/sound/arpeggiator/note_limit_low	49	80	p,1,1,7;8;9	9	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/sound/arpeggiator/note_limit_high	49	80	p,1,1,7;8;9	10	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/sound/arpeggiator/velocity_limit_low	49	80	p,1,1,7;8;9	11	1	u7	rw		0	1	127	number	1	0				
+/seqtrak/track/{p}/sound/arpeggiator/velocity_limit_high	49	80	p,1,1,7;8;9	12	1	u7	rw		0	1	127	number	1	0				
+/seqtrak/track/{p}/sound/arpeggiator/key_mode	49	80	p,1,1,7;8;9	13	1	u7	rw		0	0	4	enum	1	0			0=Sort|1=Thru|2=Direct|3=Sort+Drct|4=Thru+Drct	
+/seqtrak/track/{p}/sound/arpeggiator/vel_mode	49	80	p,1,1,7;8;9	14	1	u7	rw		0	0	1	enum	1	0			0=Original|1=Thru	
+/seqtrak/track/{p}/sound/arpeggiator/quantize_value	49	80	p,1,1,7;8;9	16	1	u7	rw		0	3	3	enum	1	0			3=120	
+/seqtrak/track/{p}/sound/arpeggiator/quantize_strength	49	80	p,1,1,7;8;9	17	1	u7	rw		0	0	100	number	1	0	%			
+/seqtrak/track/{p}/sound/arpeggiator/velocity_rate	49	80	p,1,1,7;8;9	18	2	u14_7bit	rw		0	0	200	number	1	0	%			
+/seqtrak/track/{p}/sound/arpeggiator/gate_time_rate	49	80	p,1,1,7;8;9	20	2	u14_7bit	rw		0	0	200	number	1	0	%			
+/seqtrak/track/{p}/sound/arpeggiator/swing_offset	49	80	p,1,1,7;8;9	22	2	u14_7bit	rw		0	68	188	number	1	-128				
+/seqtrak/track/{p}/sound/arpeggiator/octave_range	49	80	p,1,1,7;8;9	28	1	u7	rw		0	61	67	number	1	-64				
+/seqtrak/track/{p}/sound/arpeggiator/type	49	80	p,1,1,7;8;9	30	2	pair_msb_lsb	rw		0	0	8	enum	1	0			0=Up|1=Down|2=Random|3=Up Down 1|4=Up Down 2|5=Slap & Pop|6=Unison|7=Rhythm 1|8=Rhythm 2	
+/seqtrak/track/{p}/element/{e}/element_assign	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	0	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/element/{e}/element_assign	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	0	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/element/{e}/wave_select	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	1	1	u7	rw		0	0	1	enum	1	0			0=Preset|1=User	
+/seqtrak/track/{p}/element/{e}/wave_select	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	1	1	u7	rw		0	0	1	enum	1	0			0=Preset|1=User	
+/seqtrak/track/{p}/element/{e}/element_group_number	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	2	1	u7	rw		0	0	7	number	1	1				
+/seqtrak/track/{p}/element/{e}/element_group_number	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	2	1	u7	rw		0	0	7	number	1	1				
+/seqtrak/track/{p}/element/{e}/wave_number	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	3	2	u14_7bit	rw		0	0	4095	table	1	0		waves		
+/seqtrak/track/{p}/element/{e}/wave_number	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	3	2	u14_7bit	rw		0	0	4095	table	1	0		waves		
+/seqtrak/track/{p}/element/{e}/trigger_gate_mode	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	8	1	u7	rw		0	0	1	enum	1	0			0=Trigger|1=Gate	
+/seqtrak/track/{p}/element/{e}/trigger_gate_mode	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	8	1	u7	rw		0	0	1	enum	1	0			0=Trigger|1=Gate	
+/seqtrak/track/{p}/element/{e}/alternate_group	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	10	1	u7	rw		0	0	127	number	1	0			0=off	
+/seqtrak/track/{p}/element/{e}/alternate_group	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	10	1	u7	rw		0	0	127	number	1	0			0=off	
+/seqtrak/track/{p}/element/{e}/pan	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	11	1	u7	rw		0	1	127	pan	1	0				
+/seqtrak/track/{p}/element/{e}/pan	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	11	1	u7	rw		0	1	127	pan	1	0				
+/seqtrak/track/{p}/element/{e}/random_pan_depth	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	12	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/random_pan_depth	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	12	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/alternate_pan_depth	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	13	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/alternate_pan_depth	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	13	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/scaling_pan_depth	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	14	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/scaling_pan_depth	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	14	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/xa_control	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	15	1	u7	rw		0	0	7	enum	1	0			0=Normal|1=Legato|2=Key Off|3=Cycle|4=Random|5=A.SW Off|6=A.SW1 On|7=A.SW2 On	
+/seqtrak/track/{p}/element/{e}/xa_control	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	15	1	u7	rw		0	0	7	enum	1	0			0=Normal|1=Legato|2=Key Off|3=Cycle|4=Random|5=A.SW Off|6=A.SW1 On|7=A.SW2 On	
+/seqtrak/track/{p}/element/{e}/note_limit_low	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	16	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/note_limit_low	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	16	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/note_limit_high	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	17	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/note_limit_high	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	17	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/velocity_limit_low	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	18	1	u7	rw		0	1	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/velocity_limit_low	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	18	1	u7	rw		0	1	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/velocity_limit_high	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	19	1	u7	rw		0	1	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/velocity_limit_high	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	19	1	u7	rw		0	1	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/velocity_cross_fade	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	20	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/velocity_cross_fade	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	20	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/key_on_delay	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	21	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/key_on_delay	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	21	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/key_on_delay_tempo_sync	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	22	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/element/{e}/key_on_delay_tempo_sync	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	22	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/element/{e}/insertion_effect_switch	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	24	1	u7	rw		0	0	2	enum	1	0			0=Thru|1=InsA|2=InsB	
+/seqtrak/track/{p}/element/{e}/insertion_effect_switch	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	24	1	u7	rw		0	0	2	enum	1	0			0=Thru|1=InsA|2=InsB	
+/seqtrak/track/{p}/element/{e}/output_select	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	25	1	u7	rw		0	0	0	enum	1	0			0=Main L&R	
+/seqtrak/track/{p}/element/{e}/output_select	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	25	1	u7	rw		0	0	0	enum	1	0			0=Main L&R	
+/seqtrak/track/{p}/element/{e}/lfo_speed_range	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	38	1	u7	rw		0	0	1	enum	1	0			0=Normal|1=Extended	
+/seqtrak/track/{p}/element/{e}/lfo_speed_range	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	38	1	u7	rw		0	0	1	enum	1	0			0=Normal|1=Extended	
+/seqtrak/track/{p}/element/{e}/lfo_extended_speed	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	39	2	u14_7bit	rw		0	0	415	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_extended_speed	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	39	2	u14_7bit	rw		0	0	415	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_box_switch	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	42	1	bitfield7	rw		0	0	7	raw	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_box_switch	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	42	1	bitfield7	rw		0	0	7	raw	1	0				
+/seqtrak/track/{p}/element/{e}/key_on_delay_tempo	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	43	1	u7	rw		0	5	21	enum	1	0			5=16th|6=8th/3|7=16th.|8=8th|9=4th/3|10=8th.|11=4th|12=2nd/3|13=4th.|14=2nd|15=Whole/3|16=2nd.|17=4thX4|18=4thX5|19=4thX6|20=4thX7|21=4thX8	
+/seqtrak/track/{p}/element/{e}/key_on_delay_tempo	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	43	1	u7	rw		0	5	21	enum	1	0			5=16th|6=8th/3|7=16th.|8=8th|9=4th/3|10=8th.|11=4th|12=2nd/3|13=4th.|14=2nd|15=Whole/3|16=2nd.|17=4thX4|18=4thX5|19=4thX6|20=4thX7|21=4thX8	
+/seqtrak/track/{p}/element/{e}/half_damper_switch	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	44	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/element/{e}/half_damper_switch	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	44	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/element/{e}/element_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	46	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/element_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	46	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/level_velocity_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	47	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/level_velocity_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	47	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/level_velocity_offset	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	48	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/level_velocity_offset	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	48	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/level_sens_key_curve	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	49	1	u7	rw		0	0	4	number	1	0				
+/seqtrak/track/{p}/element/{e}/level_sens_key_curve	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	49	1	u7	rw		0	0	4	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_attack_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	51	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_attack_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	51	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_decay_1_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	52	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_decay_1_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	52	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_decay_2_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	53	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_decay_2_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	53	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/half_damper_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	54	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/half_damper_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	54	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_release_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	55	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_release_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	55	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_init_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	56	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_init_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	56	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_attack_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	57	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_attack_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	57	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_decay_1_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	58	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_decay_1_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	58	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_decay_2_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	59	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_decay_2_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	59	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_time_velocity_segment	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	61	1	u7	rw		0	0	4	enum	1	0			0=Attack|1=Atk+Dcy|2=Decay|3=Atk+Rls|4=All	
+/seqtrak/track/{p}/element/{e}/aeg_time_velocity_segment	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	61	1	u7	rw		0	0	4	enum	1	0			0=Attack|1=Atk+Dcy|2=Decay|3=Atk+Rls|4=All	
+/seqtrak/track/{p}/element/{e}/aeg_time_velocity_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	62	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/aeg_time_velocity_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	62	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/aeg_time_key_follow_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	63	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/aeg_time_key_follow_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	63	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/aeg_time_key_follow_center_note	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	64	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_time_key_follow_center_note	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	64	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_break_point_1	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	65	1	u7	rw		0	0	124	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_break_point_1	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	65	1	u7	rw		0	0	124	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_break_point_2	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	66	1	u7	rw		0	1	125	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_break_point_2	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	66	1	u7	rw		0	1	125	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_break_point_3	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	67	1	u7	rw		0	2	126	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_break_point_3	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	67	1	u7	rw		0	2	126	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_break_point_4	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	68	1	u7	rw		0	3	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_break_point_4	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	68	1	u7	rw		0	3	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/level_scaling_offset_1	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	69	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/level_scaling_offset_1	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	69	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/level_scaling_offset_2	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	71	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/level_scaling_offset_2	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	71	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/level_scaling_offset_3	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	73	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/level_scaling_offset_3	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	73	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/level_scaling_offset_4	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	75	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/level_scaling_offset_4	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	75	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/level_key_follow_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	77	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/level_key_follow_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	77	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/aeg_time_key_follow_sensitivity_release_adjustment	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	78	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/aeg_time_key_follow_sensitivity_release_adjustment	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	78	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/coarse_tune	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	79	1	u7	rw		0	40	88	number	1	-64				
+/seqtrak/track/{p}/element/{e}/coarse_tune	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	79	1	u7	rw		0	40	88	number	1	-64				
+/seqtrak/track/{p}/element/{e}/fine_tune	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	80	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/fine_tune	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	80	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/pitch_velocity_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	81	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/pitch_velocity_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	81	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/random_pitch_depth	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	83	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/random_pitch_depth	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	83	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/pitch_key_follow_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	84	1	u7	rw		0	0	127	number	3.125	-200	%			
+/seqtrak/track/{p}/element/{e}/pitch_key_follow_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	84	1	u7	rw		0	0	127	number	3.125	-200	%			
+/seqtrak/track/{p}/element/{e}/pitch_key_follow_sensitivity_center_note	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	85	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/pitch_key_follow_sensitivity_center_note	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	85	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/pitch_fine_scaling_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	86	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/pitch_fine_scaling_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	86	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_hold_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	87	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_hold_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	87	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_attack_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	88	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_attack_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	88	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_decay_1_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	89	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_decay_1_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	89	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_decay_2_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	90	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_decay_2_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	90	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_release_time	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	91	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_release_time	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	91	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_hold_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	92	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_hold_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	92	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_attack_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	94	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_attack_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	94	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_decay_1_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	96	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_decay_1_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	96	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_decay_2_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	98	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_decay_2_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	98	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_release_level	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	100	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_release_level	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	100	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/peg_depth	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	102	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_depth	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	102	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_time_velocity_sensitivity_segment	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	103	1	u7	rw		0	0	4	enum	1	0			0=Attack|1=Atk+Dcy|2=Decay|3=Atk+Rls|4=All	
+/seqtrak/track/{p}/element/{e}/peg_time_velocity_sensitivity_segment	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	103	1	u7	rw		0	0	4	enum	1	0			0=Attack|1=Atk+Dcy|2=Decay|3=Atk+Rls|4=All	
+/seqtrak/track/{p}/element/{e}/peg_time_velocity_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	104	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_time_velocity_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	104	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_depth_velocity_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	105	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_depth_velocity_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	105	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_depth_velocity_sensitivity_curve	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	106	1	u7	rw		0	0	4	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_depth_velocity_sensitivity_curve	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	106	1	u7	rw		0	0	4	number	1	0				
+/seqtrak/track/{p}/element/{e}/peg_time_key_follow_sensitivity	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	107	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_time_key_follow_sensitivity	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	107	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/peg_time_key_follow_sensitivity_center_note	65	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	108	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/peg_time_key_follow_sensitivity_center_note	65	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	108	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_type	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	0	1	u7	rw		0	0	21	enum	1	0			0=LPF24D|1=LPF24A|2=LPF18|3=LPF18s|4=LPF12+HPF12|5=LPF6+HPF12|6=HPF24D|7=HPF12|8=BPF12D|9=(reserved)|10=BPFw|11=BPF6|12=BEF12|13=BEF6|14=DualLPF|15=DualHPF|16=DualBPF|17=DualBEF|18=(reserved)|19=LPF12+BPF6|20=(reserved)|21=Thru	
+/seqtrak/track/{p}/element/{e}/filter_type	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	0	1	u7	rw		0	0	21	enum	1	0			0=LPF24D|1=LPF24A|2=LPF18|3=LPF18s|4=LPF12+HPF12|5=LPF6+HPF12|6=HPF24D|7=HPF12|8=BPF12D|9=(reserved)|10=BPFw|11=BPF6|12=BEF12|13=BEF6|14=DualLPF|15=DualHPF|16=DualBPF|17=DualBEF|18=(reserved)|19=LPF12+BPF6|20=(reserved)|21=Thru	
+/seqtrak/track/{p}/element/{e}/filter_cutoff_frequency	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	1	2	u14_7bit	rw		0	0	255	number	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_frequency	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	1	2	u14_7bit	rw		0	0	255	number	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_velocity_sensitivity	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	3	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_velocity_sensitivity	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	3	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/filter_resonance_width	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	5	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/filter_resonance_width	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	5	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/filter_resonance_velocity_sensitivity	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	6	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/filter_resonance_velocity_sensitivity	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	6	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/hpf_cutoff_frequency	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	7	2	u14_7bit	rw		0	0	255	number	1	0				
+/seqtrak/track/{p}/element/{e}/hpf_cutoff_frequency	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	7	2	u14_7bit	rw		0	0	255	number	1	0				
+/seqtrak/track/{p}/element/{e}/distance	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	10	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/distance	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	10	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_gain	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	12	2	u14_7bit	rw		0	0	255	number	1	0				
+/seqtrak/track/{p}/element/{e}/filter_gain	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	12	2	u14_7bit	rw		0	0	255	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_hold_time	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	14	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_hold_time	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	14	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_attack_time	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	15	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_attack_time	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	15	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_decay_1_time	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	16	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_decay_1_time	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	16	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_decay_2_time	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	17	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_decay_2_time	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	17	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_release_time	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	18	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_release_time	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	18	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_hold_level	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	19	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_hold_level	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	19	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_attack_level	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	21	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_attack_level	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	21	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_decay_1_level	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	23	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_decay_1_level	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	23	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_decay_2_level	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	25	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_decay_2_level	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	25	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_release_level	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	27	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_release_level	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	27	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/feg_depth	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	29	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/feg_depth	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	29	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/feg_time_velocity_sensitivity_segment	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	30	1	u7	rw		0	0	4	enum	1	0			0=Attack|1=Atk+Dcy|2=Decay|3=Atk+Rls|4=All	
+/seqtrak/track/{p}/element/{e}/feg_time_velocity_sensitivity_segment	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	30	1	u7	rw		0	0	4	enum	1	0			0=Attack|1=Atk+Dcy|2=Decay|3=Atk+Rls|4=All	
+/seqtrak/track/{p}/element/{e}/feg_time_velocity_sensitivity	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	31	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/feg_time_velocity_sensitivity	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	31	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/feg_depth_velocity_sensitivity	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	32	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/feg_depth_velocity_sensitivity	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	32	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/feg_depth_velocity_sensitivity_curve	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	33	1	u7	rw		0	0	4	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_depth_velocity_sensitivity_curve	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	33	1	u7	rw		0	0	4	number	1	0				
+/seqtrak/track/{p}/element/{e}/feg_time_key_follow_sensitivity	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	34	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/feg_time_key_follow_sensitivity	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	34	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/feg_time_key_follow_sensitivity_center_note	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	35	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/feg_time_key_follow_sensitivity_center_note	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	35	1	u7	rw		0	0	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_break_point_1	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	36	1	u7	rw		0	0	124	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_break_point_1	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	36	1	u7	rw		0	0	124	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_break_point_2	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	37	1	u7	rw		0	1	125	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_break_point_2	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	37	1	u7	rw		0	1	125	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_break_point_3	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	38	1	u7	rw		0	2	126	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_break_point_3	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	38	1	u7	rw		0	2	126	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_break_point_4	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	39	1	u7	rw		0	3	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_break_point_4	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	39	1	u7	rw		0	3	127	note	1	0				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_offset_1	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	40	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_offset_1	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	40	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_offset_2	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	42	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_offset_2	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	42	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_offset_3	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	44	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_offset_3	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	44	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_offset_4	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	46	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_scaling_offset_4	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	46	2	u14_7bit	rw		0	0	255	number	1	-128				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_key_follow_sensitivity	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	48	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/filter_cutoff_key_follow_sensitivity	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	48	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/hpf_cutoff_key_follow_sensitivity	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	49	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/hpf_cutoff_key_follow_sensitivity	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	49	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/track/{p}/element/{e}/eq_type	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	50	1	u7	rw		0	0	5	enum	1	0			0=2-band|1=P.EQ|2=Boost6|3=Boost12|4=Boost18|5=Thru	
+/seqtrak/track/{p}/element/{e}/eq_type	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	50	1	u7	rw		0	0	5	enum	1	0			0=2-band|1=P.EQ|2=Boost6|3=Boost12|4=Boost18|5=Thru	
+/seqtrak/track/{p}/element/{e}/eq_q	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	51	1	u7	rw		0	0	31	number	1	0				
+/seqtrak/track/{p}/element/{e}/eq_q	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	51	1	u7	rw		0	0	31	number	1	0				
+/seqtrak/track/{p}/element/{e}/eq_1_frequency	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	52	2	u14_7bit	rw		0	0	255	table	1	0		eq3band_freq		
+/seqtrak/track/{p}/element/{e}/eq_1_frequency	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	52	2	u14_7bit	rw		0	0	255	table	1	0		eq3band_freq		
+/seqtrak/track/{p}/element/{e}/eq_1_gain	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	54	1	u7	rw		0	32	96	number	0.375	-24	dB			
+/seqtrak/track/{p}/element/{e}/eq_1_gain	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	54	1	u7	rw		0	32	96	number	0.375	-24	dB			
+/seqtrak/track/{p}/element/{e}/eq_2_frequency	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	55	2	u14_7bit	rw		0	131	241	table	1	0		eq3band_freq		
+/seqtrak/track/{p}/element/{e}/eq_2_frequency	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	55	2	u14_7bit	rw		0	131	241	table	1	0		eq3band_freq		
+/seqtrak/track/{p}/element/{e}/eq_2_gain	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	57	1	u7	rw		0	32	96	number	0.375	-24	dB			
+/seqtrak/track/{p}/element/{e}/eq_2_gain	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	57	1	u7	rw		0	32	96	number	0.375	-24	dB			
+/seqtrak/track/{p}/element/{e}/lfo_wave	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	58	1	u7	rw		0	0	2	enum	1	0			0=Saw|1=Triangle|2=Square	
+/seqtrak/track/{p}/element/{e}/lfo_wave	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	58	1	u7	rw		0	0	2	enum	1	0			0=Saw|1=Triangle|2=Square	
+/seqtrak/track/{p}/element/{e}/lfo_key_on_sync	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	59	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/element/{e}/lfo_key_on_sync	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	59	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/element/{e}/lfo_key_on_delay_time	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	60	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_key_on_delay_time	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	60	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_speed	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	61	1	u7	rw		0	0	63	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_speed	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	61	1	u7	rw		0	0	63	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_amod_depth	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	62	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_amod_depth	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	62	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_pmod_depth	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	63	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_pmod_depth	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	63	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_fmod_depth	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	64	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_fmod_depth	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	64	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_fade_in_time	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	65	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/lfo_fade_in_time	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	65	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/common_lfo_phase_offset	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	67	1	u7	rw		0	0	5	enum	1	0			0=+0|1=+90|2=+120|3=+180|4=+240|5=+270	
+/seqtrak/track/{p}/element/{e}/common_lfo_phase_offset	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	67	1	u7	rw		0	0	5	enum	1	0			0=+0|1=+90|2=+120|3=+180|4=+240|5=+270	
+/seqtrak/track/{p}/element/{e}/common_lfo_box1_depth_ratio	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	68	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/common_lfo_box1_depth_ratio	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	68	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/common_lfo_box2_depth_ratio	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	69	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/common_lfo_box2_depth_ratio	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	69	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/common_lfo_box3_depth_ratio	66	0	e,16,1,0;1;2;3;4;5;6;7|p,1,1,0;1;2;3;4;5;6;7;8	70	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/track/{p}/element/{e}/common_lfo_box3_depth_ratio	66	0	p,1,1,10|e,16,1,0;1;2;3;4;5;6	70	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/algorithm	72	9		0	1	u7	rw		0	0	11	number	1	1				
+/seqtrak/dx/pitch_bend_sensitivity	72	9		2	1	u7	rw		0	40	88	number	1	-64	semitones			
+/seqtrak/dx/lfo_wave	72	9		4	1	u7	rw		0	0	6	enum	1	0			0=Sine|1=Triangle|2=Saw Up|3=Saw Down|4=Square|5=S&H 8|6=S&H	
+/seqtrak/dx/lfo_speed	72	9		5	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/lfo_delay	72	9		6	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/lfo_pmd	72	9		7	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/peg_rate_1	72	9		10	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/peg_rate_2	72	9		11	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/peg_rate_3	72	9		12	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/peg_rate_4	72	9		13	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/peg_level_1	72	9		14	1	u7	rw		0	16	112	number	1	-64	semitones			
+/seqtrak/dx/peg_level_2	72	9		15	1	u7	rw		0	16	112	number	1	-64	semitones			
+/seqtrak/dx/peg_level_3	72	9		16	1	u7	rw		0	16	112	number	1	-64	semitones			
+/seqtrak/dx/peg_level_4	72	9		17	1	u7	rw		0	16	112	number	1	-64	semitones			
+/seqtrak/dx/operator/{o}/on_off	73	9	o,16,1,0;1;2;3	0	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/dx/operator/{o}/eg_rate_1	73	9	o,16,1,0;1;2;3	2	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/eg_rate_2	73	9	o,16,1,0;1;2;3	3	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/eg_rate_3	73	9	o,16,1,0;1;2;3	4	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/eg_rate_4	73	9	o,16,1,0;1;2;3	5	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/eg_level_1	73	9	o,16,1,0;1;2;3	6	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/eg_level_2	73	9	o,16,1,0;1;2;3	7	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/eg_level_3	73	9	o,16,1,0;1;2;3	8	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/eg_level_4	73	9	o,16,1,0;1;2;3	9	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/eg_keyboard_rate_scaling	73	9	o,16,1,0;1;2;3	10	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/keyboard_level_scaling_left_depth	73	9	o,16,1,0;1;2;3	12	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/keyboard_level_scaling_right_depth	73	9	o,16,1,0;1;2;3	13	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/keyboard_level_scaling_left_curve	73	9	o,16,1,0;1;2;3	14	1	u7	rw		0	0	3	enum	1	0			0=-LIN|1=-EXP|2=+EXP|3=+LIN	
+/seqtrak/dx/operator/{o}/keyboard_level_scaling_right_curve	73	9	o,16,1,0;1;2;3	15	1	u7	rw		0	0	3	enum	1	0			0=-LIN|1=-EXP|2=+EXP|3=+LIN	
+/seqtrak/dx/operator/{o}/lfo_amd_depth	73	9	o,16,1,0;1;2;3	17	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/level_velocity_sensitivity	73	9	o,16,1,0;1;2;3	18	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/level_output_level	73	9	o,16,1,0;1;2;3	19	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/level_feedback_level	73	9	o,16,1,0;1;2;3	20	1	u7	rw		0	0	127	number	1	0				
+/seqtrak/dx/operator/{o}/level_feedback_type	73	9	o,16,1,0;1;2;3	21	1	u7	rw		0	0	1	enum	1	0			0=SAW|1=SQUARE	
+/seqtrak/dx/operator/{o}/lfo_pmd_on_off	73	9	o,16,1,0;1;2;3	23	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/dx/operator/{o}/peg_on_off	73	9	o,16,1,0;1;2;3	24	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/dx/operator/{o}/freq_mode	73	9	o,16,1,0;1;2;3	25	1	u7	rw		0	0	1	enum	1	0			0=RATIO|1=FIXED	
+/seqtrak/dx/operator/{o}/freq_coarse	73	9	o,16,1,0;1;2;3	26	1	u7	rw		0	0	31	number	1	0				
+/seqtrak/dx/operator/{o}/freq_fine	73	9	o,16,1,0;1;2;3	27	1	u7	rw		0	0	99	number	1	0				
+/seqtrak/dx/operator/{o}/freq_detune	73	9	o,16,1,0;1;2;3	28	1	u7	rw		0	0	127	number	1	-64				
+/seqtrak/sampler/pad/{e}/sample_name	80	10	e,16,1,0;1;2;3;4;5;6	0	88	packed_8to7	rw		0	0	127	string	1	0				
+/seqtrak/sampler/pad/{e}/loop_on_off	80	10	e,16,1,0;1;2;3;4;5;6	95	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/sampler/pad/{e}/loop_length	80	10	e,16,1,0;1;2;3;4;5;6	96	4	u24_7bit	rw		0	80	16777215	number	1	0				
+/seqtrak/sampler/pad/{e}/start_point	80	10	e,16,1,0;1;2;3;4;5;6	102	4	u24_7bit	rw		0	0	16777215	number	1	0				
+/seqtrak/sampler/pad/{e}/end_point	80	10	e,16,1,0;1;2;3;4;5;6	106	4	u24_7bit	rw		0	0	16777215	number	1	0				

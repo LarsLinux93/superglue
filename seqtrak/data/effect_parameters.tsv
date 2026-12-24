@@ -1,0 +1,1024 @@
+# list number name min max kind scale offset unit table labels allowed
+0	1	Reverb Time	0	69	table	1	0		effect_data_assign/4		
+0	2	Diffusion	0	10	number	1	0				
+0	3	Initial Delay	0	63	table	1	0		effect_data_assign/5		
+0	4	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+0	5	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+0	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+0	11	Reverb Delay	0	63	table	1	0		effect_data_assign/5		
+0	12	Density	0	4	number	1	0				
+0	13	ER/Rev Balance	1	127	balance	1	0	E,R			
+0	14	Feedback High Damp	1	10	number	0.1	0				
+0	15	Feedback Level	64	127	number	1	-64				
+1	1	Type	0	1	enum	1	0			0=TypeA|1=TypeB	
+1	2	Room Size	0	127	table	1	0		effect_data_assign/6		
+1	3	Diffusion	0	10	number	1	0				
+1	4	Initial Delay	0	127	table	1	0		effect_data_assign/5		
+1	5	Feedback Level	64	127	number	1	-64				
+1	6	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+1	7	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+1	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+1	11	Liveness	0	10	number	1	0				
+1	12	Density	0	3	number	1	0				
+1	13	Feedback High Damp	1	10	number	0.1	0				
+2	1	Type	0	5	enum	1	0			0=S-hall|1=L-hall|2=Random|3=Reverse|4=Plate|5=Spring	
+2	2	Room Size	0	127	table	1	0		effect_data_assign/6		
+2	3	Diffusion	0	10	number	1	0				
+2	4	Initial Delay	0	127	table	1	0		effect_data_assign/5		
+2	5	Feedback Level	64	127	number	1	-64				
+2	6	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+2	7	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+2	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+2	11	Liveness	0	10	number	1	0				
+2	12	Density	0	3	number	1	0				
+2	13	Feedback High Damp	1	10	number	0.1	0				
+3	1	Delay Time L>R	1	16383	number	0.1	0	ms			
+3	2	Delay Time R>L	1	16383	number	0.1	0	ms			
+3	3	Feedback Level	64	127	number	1	-64				
+3	4	Input Select	0	4	enum	1	0			0=L|1=R|2=L&R|3=L-MODE2|4=R-MODE2	
+3	5	Feedback High Damp	1	10	number	0.1	0				
+3	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+3	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+3	14	EQ Low Gain	52	76	number	1	-64	dB			
+3	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+3	16	EQ High Gain	52	76	number	1	-64	dB			
+4	1	Delay Time	0	19	table	1	0		effect_data_assign/13		
+4	2	Feedback Level	64	127	number	1	-64				
+4	3	Feedback High Damp	1	10	number	0.1	0				
+4	4	L/R Diffusion	1	127	number	1	-64	ms			
+4	5	Lag	1	127	number	1	-64	ms			
+4	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+4	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+4	14	EQ Low Gain	52	76	number	1	-64	dB			
+4	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+4	16	EQ High Gain	52	76	number	1	-64	dB			
+5	1	Delay Time	1	14860	number	0.1	0	ms			
+5	2	Delay Transition Rate	1	48	number	1	0				
+5	3	Feedback Level	64	127	number	1	-64				
+5	4	Feedback High Damp	1	10	number	0.1	0				
+5	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+5	7	EQ Low Gain	52	76	number	1	-64	dB			
+5	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+5	9	EQ High Gain	52	76	number	1	-64	dB			
+5	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+6	1	Delay Time L>R	0	19	table	1	0		effect_data_assign/13		
+6	2	Delay Time R>L	0	19	table	1	0		effect_data_assign/13		
+6	3	Feedback Level	64	127	number	1	-64				
+6	4	Input Select	0	4	enum	1	0			0=L|1=R|2=L&R|3=L-MODE2|4=R-MODE2	
+6	5	Feedback High Damp	1	10	number	0.1	0				
+6	6	Lag	1	127	number	1	-64	ms			
+6	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+6	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+6	14	EQ Low Gain	52	76	number	1	-64	dB			
+6	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+6	16	EQ High Gain	52	76	number	1	-64	dB			
+7	1	Delay Time L	1	16383	number	0.1	0	ms			
+7	2	Delay Time R	1	16383	number	0.1	0	ms			
+7	3	Feedback Time L	1	16383	number	0.1	0	ms			
+7	4	Feedback Time R	1	16383	number	0.1	0	ms			
+7	5	Feedback Level	64	127	number	1	-64				
+7	6	Feedback High Damp	1	10	number	0.1	0				
+7	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+7	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+7	14	EQ Low Gain	52	76	number	1	-64	dB			
+7	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+7	16	EQ High Gain	52	76	number	1	-64	dB			
+8	1	Delay Time	0	19	table	1	0		effect_data_assign/13		
+8	2	Feedback Level	64	127	number	1	-64				
+8	3	Feedback High Damp	1	10	number	0.1	0				
+8	4	L/R Diffusion	1	127	number	1	-64	ms			
+8	5	Lag	1	127	number	1	-64	ms			
+8	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+8	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+8	14	EQ Low Gain	52	76	number	1	-64	dB			
+8	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+8	16	EQ High Gain	52	76	number	1	-64	dB			
+9	1	Delay Time L	1	16383	number	0.1	0	ms			
+9	2	Delay Time R	1	16383	number	0.1	0	ms			
+9	3	Delay Time C	1	16383	number	0.1	0	ms			
+9	4	Feedback Time	1	16383	number	0.1	0	ms			
+9	5	Feedback Level	64	127	number	1	-64				
+9	6	Delay Level C	0	127	number	1	0				
+9	7	Feedback High Damp	1	10	number	0.1	0				
+9	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+9	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+9	14	EQ Low Gain	52	76	number	1	-64	dB			
+9	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+9	16	EQ High Gain	52	76	number	1	-64	dB			
+10	1	Delay Time	0	127	table	1	0		effect_data_assign/41		
+10	2	Feedback Level	0	127	number	1	0				
+10	3	Delay Input Level	0	127	number	1	0				
+10	4	Type	0	4	table	1	0		effect_data_assign/43		
+10	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+11	1	Delay Time	0	127	table	1	0		effect_data_assign/42		
+11	2	Feedback Level	0	127	number	1	0				
+11	3	Delay Input Level	0	127	number	1	0				
+11	4	Type	0	4	table	1	0		effect_data_assign/44		
+11	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+12	1	Filter Type	0	4	enum	1	0			0=LPF(12dB)|1=LPF(18dB)|2=LPF(24dB)|3=HPF|4=BPF	
+12	2	Cutoff Frequency Control	0	127	number	1	0				
+12	3	Resonance	0	127	number	1	0				
+12	4	Filter Output Level	52	76	number	1	-64	dB			
+12	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+13	1	LPF/HPF Cutoff Frequency (*)	0	512	raw	1	0				
+13	2	Resonance	0	127	raw	1	0				
+14	1	Cutoff Frequency	0	10000	number	0.01	0				
+14	2	Resonance	0	500	number	0.002	0				
+14	4	Type	0	1	enum	1	0			0=LPH|1=HPF	
+14	5	Texture	0	2	enum	1	0			0=Retro|1=Standard|2=Modern	
+14	9	Input Level	0	120	number	0.5	-36	dB			
+14	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+14	11	Output Level	0	120	number	0.5	-40	dB			
+15	1	Input Level	0	200	table	1	0		effect_data_assign/25		
+15	2	Output Level	0	200	table	1	0		effect_data_assign/25		
+15	3	Ratio	0	4	enum	1	0			0=2|1=4|2=8|3=12|4=20	
+15	4	Attack	0	200	table	1	0		effect_data_assign/26		
+15	5	Release	0	200	table	1	0		effect_data_assign/27		
+15	11	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+16	1	Low Attack	0	29	table	1	0		effect_data_assign/8		
+16	2	Low Threshold	73	121	number	1	-127	dB			
+16	3	Low Ratio	0	7	table	1	0		effect_data_assign/10		
+16	4	Low Gain	0	55	table	1	0		effect_data_assign/14		
+16	5	Mid Attack	0	29	table	1	0		effect_data_assign/8		
+16	6	Mid Threshold	73	121	number	1	-127	dB			
+16	7	Mid Ratio	0	7	table	1	0		effect_data_assign/10		
+16	8	Mid Gain	0	55	table	1	0		effect_data_assign/14		
+16	9	High Attack	0	29	table	1	0		effect_data_assign/8		
+16	10	High Threshold	73	121	number	1	-127	dB			
+16	11	High Ratio	0	7	table	1	0		effect_data_assign/10		
+16	12	High Gain	0	55	table	1	0		effect_data_assign/14		
+16	13	Divide Freq Low	0	124	table	1	0		effect_data_assign/28		
+16	14	Divide Freq High	0	124	table	1	0		effect_data_assign/28		
+16	15	Common Release	0	23	table	1	0		effect_data_assign/9		
+16	16	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+17	1	Attack	0	19	table	1	0		effect_data_assign/8		
+17	2	Release	0	15	table	1	0		effect_data_assign/9		
+17	3	Threshold	79	121	number	1	-127	dB			
+17	4	Ratio	0	7	table	1	0		effect_data_assign/10		
+17	5	Output Level	0	127	number	1	0				
+17	11	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+18	1	Threshold	0	120	number	0.5	-60	dB			
+18	2	Knee	0	8	number	1	0				
+18	3	Attack	0	127	table	1	0		effect_data_assign/50		
+18	4	Release	0	127	table	1	0		effect_data_assign/51		
+18	5	Ratio	0	127	table	1	0		effect_data_assign/52		
+18	6	Side Chain EQ Switch	0	1	enum	1	0			0=Off|1=On	
+18	7	Side Chain EQ Q	0	126	table	1	0		effect_data_assign/53		
+18	8	Side Chain EQ Frequency	0	127	table	1	0		effect_data_assign/54		
+18	9	Side Chain EQ Gain	0	120	number	0.5	-30	dB			
+18	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+18	11	Output Level	0	120	number	0.5	-20	dB			
+18	12	Make Up Gain	0	120	number	0.5	-20	dB			
+18	13	Post-comp HPF	0	127	table	1	0		effect_data_assign/55		
+18	14	Clipper	0	100	number	1	0			0=Off	
+18	15	Clipper Source	0	1	enum	1	0			0=Dry+Wet|1=Wet	
+18	17	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+19	1	Threshold	0	120	number	0.5	-60	dB			
+19	2	Knee	0	8	number	1	0				
+19	3	Attack	0	127	table	1	0		effect_data_assign/50		
+19	4	Release	0	127	table	1	0		effect_data_assign/51		
+19	5	Ratio	0	127	table	1	0		effect_data_assign/52		
+19	6	Side Chain EQ Switch	0	1	enum	1	0			0=Off|1=On	
+19	7	Side Chain EQ Q	0	126	table	1	0		effect_data_assign/53		
+19	8	Side Chain EQ Frequency	0	127	table	1	0		effect_data_assign/54		
+19	9	Side Chain EQ Gain	0	120	number	0.5	-30	dB			
+19	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+19	11	Output Level	0	120	number	0.5	-20	dB			
+19	12	Make Up Gain	0	80	number	0.5	-20	dB			
+19	13	Post-comp HPF	0	127	table	1	0		effect_data_assign/55		
+19	14	Clipper	0	100	number	1	0			0=Off	
+19	15	Clipper Source	0	1	enum	1	0			0=Dry+Wet|1=Wet	
+19	16	Gain Limit	0	120	number	0.1	0	dB			
+19	17	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+20	1	Type	0	4	enum	1	0			0=Natural|1=Rich|2=Punchy|3=Electronic|4=Loud	
+20	2	Compression	0	100	number	1	0				
+20	3	Texture	0	100	number	1	0				
+20	4	Output Level	0	120	number	0.3	-18	dB			
+20	5	Input Level	0	120	number	0.3	-18	dB			
+21	1	Overdrive	0	100	number	1	0	%			
+21	2	Device	0	4	enum	1	0			0=Transistor|1=Vintage Tube|2=Distortion1|3=Distortion2|4=Fuzz	
+21	3	Speaker Type	0	5	enum	1	0			0=Flat|1=Stack|2=Combo|3=Twin|4=Radio|5=Megaphone	
+21	4	Presence	0	20	number	1	-10				
+21	5	Output Level	0	100	number	1	0	%			
+21	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+22	1	Overdrive	0	127	number	1	0				
+22	2	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+22	3	EQ Low Gain	52	76	number	1	-64	dB			
+22	4	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+22	5	Output Level	0	127	number	1	0				
+22	7	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+22	8	EQ Mid Gain	52	76	number	1	-64	dB			
+22	9	EQ Mid Width	1	120	number	0.1	0				
+22	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+22	11	Edge	0	127	number	1	0				
+22	12	Attack	0	19	table	1	0		effect_data_assign/8		
+22	13	Release	0	15	table	1	0		effect_data_assign/9		
+22	14	Threshold	79	121	number	1	-127	dB			
+22	15	Ratio	0	7	table	1	0		effect_data_assign/10		
+23	1	Overdrive	0	100	number	1	0	%			
+23	2	Device	0	4	enum	1	0			0=Transistor|1=Vintage Tube|2=Distortion1|3=Distortion2|4=Fuzz	
+23	3	Speaker Type	0	5	enum	1	0			0=Flat|1=Stack|2=Combo|3=Twin|4=Radio|5=Megaphone	
+23	4	Presence	0	20	number	1	-10				
+23	5	Output Level	0	100	number	1	0	%			
+23	6	Delay Time L	1	16383	number	0.1	0	ms			
+23	7	Delay Time R	1	16383	number	0.1	0	ms			
+23	8	Feedback Time	1	16383	number	0.1	0	ms			
+23	9	Feedback Level	64	127	number	1	-64				
+23	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+23	11	Delay Mix	0	127	number	1	0				
+23	12	Feedback High Damp	1	10	number	0.1	0				
+23	13	Compress	79	121	number	1	-127	dB			
+24	1	Overdrive	0	127	number	1	0				
+24	2	AMP Type	0	6	enum	1	0			0=Off|1=Stack|2=Combo|3=Tube|4=Crunch|5=Hi Gain|6=British	
+24	3	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+24	4	Output Level	0	127	number	1	0				
+24	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+25	1	Gain Boost	0	1	enum	1	0			0=Low|1=High	
+25	2	Volume	0	100	number	0.1	0				
+25	3	Low Cut	0	100	number	0.1	0				
+25	4	Mid Cut	0	100	number	0.1	0				
+25	5	Mid Width	0	100	number	0.1	0				
+25	6	Mid Sweep	0	100	number	0.1	0				
+25	7	High Cut	0	100	number	0.1	0				
+25	8	Balance	0	100	number	0.1	0				
+25	9	Output Level	0	127	number	1	0				
+25	11	Speaker Type	0	10	table	1	0		effect_data_assign/30		
+25	12	Speaker Air	0	2	number	1	0				
+25	13	Mic Position	0	1	enum	1	0			0=Center|1=Edge	
+25	14	Presence	0	100	number	0.1	0				
+26	1	Type	0	5	table	1	0		effect_data_assign/32		
+26	2	Gain	0	100	number	0.1	0				
+26	4	Bass	0	100	number	0.1	0				
+26	5	Middle	0	100	number	0.1	0				
+26	6	Treble	0	100	number	0.1	0				
+26	7	Presence	0	100	number	0.1	0				
+26	8	Master Volume	0	100	number	0.1	0				
+26	9	Output Level	0	127	number	1	0				
+26	11	Speaker Type	0	10	table	1	0		effect_data_assign/30		
+26	12	Speaker Air	0	2	number	1	0				
+26	13	Mic Position	0	1	enum	1	0			0=Center|1=Edge	
+27	1	Panning	0	100	number	0.1	0				
+27	2	Volume	0	100	number	0.1	0				
+27	3	Distortion	0	100	number	0.1	0			0=Off	
+27	4	Bass	0	100	number	0.1	0				
+27	5	Middle	0	100	number	0.1	0				
+27	6	Treble	0	100	number	0.1	0				
+27	7	High Treble	0	100	number	0.1	0				
+27	9	Output Level	0	127	number	1	0				
+27	11	Speaker Type	0	10	table	1	0		effect_data_assign/30		
+27	12	Speaker Air	0	2	number	1	0				
+27	13	Mic Position	0	1	enum	1	0			0=Center|1=Edge	
+27	14	Chorus	0	2	enum	1	0			0=Off|1=Chorus|2=Vib	
+27	15	Vib Speed	0	100	number	0.1	0				
+27	16	Depth	0	100	number	0.1	0				
+28	1	Type	0	2	enum	1	0			0=Crunch|1=Hi-Gain|2=Lead	
+28	2	Preamp	0	100	number	0.1	0				
+28	3	Tone Shift	0	2	enum	1	0			0=Normal|1=Loose|2=Tight	
+28	4	Bass	0	100	number	0.1	0				
+28	5	Middle	0	100	number	0.1	0				
+28	6	Treble	0	100	number	0.1	0				
+28	7	Presence	0	100	number	0.1	0				
+28	8	Master Volume	0	100	number	0.1	0				
+28	9	Output Level	0	127	number	1	0				
+28	11	Speaker Type	0	10	table	1	0		effect_data_assign/30		
+28	12	Speaker Air	0	2	number	1	0				
+28	13	Mic Position	0	1	enum	1	0			0=Center|1=Edge	
+29	1	Comp. Sustain	0	100	number	0.1	0			0=Off	
+29	2	Wah SW	0	7	table	1	0		effect_data_assign/33		
+29	3	Wah Pedal	0	127	number	1	0				
+29	4	Dist SW	0	7	table	1	0		effect_data_assign/34		
+29	5	Dist Drive	0	100	number	0.1	0				
+29	6	Dist EQ	0	8	table	1	0		effect_data_assign/35		
+29	7	Dist Tone	0	100	number	0.1	0				
+29	8	Dist Presence	0	100	number	0.1	0				
+29	9	Output Level	0	127	number	1	0				
+29	11	Speaker Type	0	12	table	1	0		effect_data_assign/31		
+29	12	LFO Speed	0	127	table	1	0		effect_data_assign/36		
+29	13	Phaser SW	0	4	table	1	0		effect_data_assign/37		
+29	14	Delay SW	0	16	table	1	0		effect_data_assign/38		
+29	15	Delay Ctrl	0	127	number	1	0				
+29	16	Delay Time	0	127	number	1	0				
+30	1	Comp. SW	0	1	enum	1	0			0=Off|1=On	
+30	2	Comp. Sustain	0	100	number	0.1	0				
+30	3	Comp. Level	0	100	number	0.1	0				
+30	4	Dist Type	1	7	table	1	0		effect_data_assign/34		
+30	5	Dist Drive	0	100	number	0.1	0				
+30	6	Dist EQ	0	8	table	1	0		effect_data_assign/35		
+30	7	Dist Tone	0	100	number	0.1	0				
+30	8	Dist Presence	0	100	number	0.1	0				
+30	9	Output Level	0	127	number	1	0				
+30	11	Speaker Type	0	12	table	1	0		effect_data_assign/31		
+31	1	Mode	0	1	enum	1	0			0=Bright|1=Top Boost	
+31	2	Normal	0	100	number	0.1	0				
+31	3	Brilliant	0	100	number	0.1	0				
+31	4	Bass	0	100	number	0.1	0				
+31	6	Treble	0	100	number	0.1	0				
+31	7	Cut	0	100	number	0.1	0				
+31	9	Output Level	0	127	number	1	0				
+31	11	Speaker Type	0	10	table	1	0		effect_data_assign/30		
+31	12	Speaker Air	0	2	number	1	0				
+31	13	Mic Position	0	1	enum	1	0			0=Center|1=Edge	
+32	1	Sensitivity	0	1	enum	1	0			0=High|1=Low	
+32	2	Preamp	0	100	number	0.1	0				
+32	4	Bass	0	100	number	0.1	0				
+32	5	Middle	0	100	number	0.1	0				
+32	6	Treble	0	100	number	0.1	0				
+32	7	Presence	0	100	number	0.1	0				
+32	8	Master Volume	0	100	number	0.1	0				
+32	9	Output Level	0	127	number	1	0				
+32	11	Speaker Type	0	10	table	1	0		effect_data_assign/30		
+32	12	Speaker Air	0	2	number	1	0				
+32	13	Mic Position	0	1	enum	1	0			0=Center|1=Edge	
+33	1	Mod Depth	0	10	number	1	0				
+33	2	Mod Speed	0	127	number	1	0				
+33	3	Mod Feedback	64	127	number	1	-64				
+33	4	Mod Mix Balance	1	127	number	1	0				
+33	5	Drive	0	127	number	1	0				
+33	6	AM Speed	0	127	table	1	0		effect_data_assign/1		
+33	7	AM Depth	0	127	number	1	0				
+33	8	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+33	9	LPF Resonance	10	120	number	0.1	0				
+33	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+33	11	EQ Frequency	14	54	table	1	0		effect_data_assign/3		
+33	12	EQ Gain	52	76	number	1	-64	dB			
+33	13	EQ Width	10	120	number	0.1	0				
+34	1	Click Density	0	5	number	1	0				
+34	2	Click Level	0	127	number	1	0				
+34	3	Noise Tone	0	6	number	1	0				
+34	4	Noise Mod Speed	0	127	table	1	0		effect_data_assign/1		
+34	5	Noise Mod Depth	0	127	number	1	0				
+34	6	Dry Send to Noise	0	127	number	1	0				
+34	7	Noise LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+34	8	Noise LPF Q	10	120	number	0.1	0				
+34	9	Noise Level	0	127	number	1	0				
+34	11	Dry Level	0	127	number	1	0				
+34	12	Dry LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+35	1	Sampling Frequency Control	0	127	table	1	0		effect_data_assign/12		
+35	2	Word Length	1	127	number	1	0				
+35	3	Output Level	0	42	number	1	-6	dB			
+35	4	Pre-LPF Cutoff Frequency	10	60	table	1	0		effect_data_assign/3		
+35	5	Filter Type	0	5	enum	1	0			0=Thru|1=PowerBass|2=Radio|3=Telephone|4=Clean|5=Low	
+35	6	Pre-LPF Resonance	10	120	number	0.1	0				
+35	7	Bit Assign	0	6	number	1	0				
+35	8	Emphasis	0	1	enum	1	0			0=Off|1=On	
+35	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+35	15	Input Mode	0	1	enum	1	0			0=Mono|1=Stereo	
+36	1	Sample Rate	0	16383	raw	1	0				
+36	2	Bit	1	16	number	1	0				
+36	3	Crush Type	0	1	enum	1	0			0=Soft|1=Hard	
+36	4	Input Level	1	127	table	1	0		effect_data_assign/47		
+36	5	M/S	0	1	enum	1	0			0=Off|1=On	
+36	6	Side Sample Rate	0	16383	raw	1	0				
+36	7	Side Bit	1	16	number	1	0				
+36	8	Sample Rate Link	0	100	number	0.02	-1				
+36	9	Bit Link	0	100	number	0.02	-1				
+36	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+36	11	Output Level	1	127	table	1	0		effect_data_assign/47		
+37	1	Fold	0	1000	number	0.001	0				
+37	2	Fold Type	0	1	enum	1	0			0=Soft|1=Hard	
+37	3	LFO Depth	0	127	number	1	0				
+37	4	LFO Speed	0	1023	table	1	0		effect_data_assign/62		
+37	5	LFO Shape	0	100	number	1	-50				
+37	9	Input Level	0	120	number	0.5	-40	dB			
+37	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+37	11	Output Level	0	120	number	0.5	-40	dB			
+37	12	SEQ Depth	0	127	number	1	0				
+37	13	SEQ Clock	0	15	table	1	0		effect_data_assign/63		
+37	14	SEQ Pattern	0	9	table	1	0		effect_data_assign/64		
+37	15	SEQ Variation	0	100	number	1	0				
+37	16	SEQ Phase Reset	0	3	enum	1	0			0=OFF|1=Key On|2=Seq Start|3=Seq Start + Bar	
+38	1	LFO Speed	0	127	table	1	0		effect_data_assign/1		
+38	3	PM Depth	0	127	number	1	0				
+38	4	Feedback Level	64	127	number	1	-64				
+38	5	Delay Offset	0	127	table	1	0		effect_data_assign/2		
+38	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+38	7	EQ Low Gain	52	76	number	1	-64	dB			
+38	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+38	9	EQ High Gain	52	76	number	1	-64	dB			
+38	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+38	11	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+38	12	EQ Mid Gain	52	76	number	1	-64	dB			
+38	13	EQ Mid Width	1	120	number	0.1	0				
+38	15	Input Mode	0	1	enum	1	0			0=Mono|1=Stereo	
+39	1	LFO Speed	0	127	table	1	0		effect_data_assign/1		
+39	2	LFO Depth	0	127	number	1	0				
+39	3	Delay Offset	0	127	table	1	0		effect_data_assign/2		
+39	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+39	7	EQ Low Gain	52	76	number	1	-64	dB			
+39	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+39	9	EQ High Gain	52	76	number	1	-64	dB			
+39	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+39	11	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+39	12	EQ Mid Gain	52	76	number	1	-64	dB			
+39	13	EQ Mid Width	1	120	number	0.1	0				
+40	1	LFO Speed	0	127	table	1	0		effect_data_assign/1		
+40	2	AM Depth	0	127	number	1	0				
+40	3	PM Depth	0	127	number	1	0				
+40	4	Feedback Level	64	127	number	1	-64				
+40	5	Delay Offset	0	127	table	1	0		effect_data_assign/2		
+40	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+40	7	EQ Low Gain	52	76	number	1	-64	dB			
+40	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+40	9	EQ High Gain	52	76	number	1	-64	dB			
+40	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+40	11	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+40	12	EQ Mid Gain	52	76	number	1	-64	dB			
+40	13	EQ Mid Width	1	120	number	0.1	0				
+40	15	Input Mode	0	1	enum	1	0			0=Mono|1=Stereo	
+41	1	Detune	14	114	number	1	-64	cent			
+41	2	Initial Delay Lch	0	127	table	1	0		effect_data_assign/2		
+41	3	Initial Delay Rch	0	127	table	1	0		effect_data_assign/2		
+41	4	Spread	0	63	number	1	0				
+41	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+41	11	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+41	12	EQ Low Gain	52	76	number	1	-64	dB			
+41	13	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+41	14	EQ High Gain	52	76	number	1	-64	dB			
+42	1	LFO Speed	0	127	table	1	0		effect_data_assign/1		
+42	2	LFO Depth	0	127	number	1	0				
+42	3	Feedback Level	64	127	number	1	-64				
+42	4	Delay Offset	0	127	table	1	0		effect_data_assign/2		
+42	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+42	7	EQ Low Gain	52	76	number	1	-64	dB			
+42	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+42	9	EQ High Gain	52	76	number	1	-64	dB			
+42	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+42	11	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+42	12	EQ Mid Gain	52	76	number	1	-64	dB			
+42	13	EQ Mid Width	1	120	number	0.1	0				
+42	15	Input Mode	0	1	enum	1	0			0=Mono|1=Stereo	
+43	1	Speed	0	235	table	1	0		effect_data_assign/20		
+43	2	Manual	0	127	number	1	0				
+43	3	Depth	0	127	number	1	0				
+43	4	Feedback	0	127	number	1	0				
+43	5	Type	0	2	number	1	1				
+43	6	Spread	0	127	number	1	0				
+43	7	Mix	0	127	number	1	0				
+44	1	LFO Speed	0	127	table	1	0		effect_data_assign/1		
+44	2	LFO Depth	0	127	number	1	0				
+44	3	LFO Wave	0	2	enum	1	0			0=Triangle|1=Sine|2=Random	
+44	4	Delay Offset	0	139	table	1	0		effect_data_assign/18		
+44	5	Feedback Level	100	200	number	1	-100	%			
+44	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+44	7	EQ Low Gain	52	76	number	1	-64	dB			
+44	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+44	9	EQ High Gain	52	76	number	1	-64	dB			
+44	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+44	11	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+44	12	EQ Mid Gain	52	76	number	1	-64	dB			
+44	13	EQ Mid Width	1	120	number	0.1	0				
+44	14	Modulation Phase	0	16	table	1	0		effect_data_assign/19		
+44	15	Feedback High Damp	1	10	number	0.1	0				
+44	16	Analog Feel	0	10	number	1	0				
+45	1	Flanger Control	0	127	number	1	0				
+45	2	Bottom	0	127	number	1	0				
+45	3	Top	0	127	number	1	0				
+45	4	Feedback	0	127	number	1	0				
+45	5	Type	0	2	number	1	1				
+45	6	Spread	0	127	number	1	0				
+45	7	Mix	0	127	number	1	0				
+46	1	LFO Speed	5	29	table	1	0		effect_data_assign/13		
+46	2	LFO Depth	0	127	number	1	0				
+46	3	Feedback Level	64	127	number	1	-64				
+46	4	Delay Offset	0	127	table	1	0		effect_data_assign/2		
+46	5	LFO Phase Reset	0	2	enum	1	0			0=Off(free run)|1=KeyOnReset|2=SEQ Start Reset	
+46	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+46	7	EQ Low Gain	52	76	number	1	-64	dB			
+46	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+46	9	EQ High Gain	52	76	number	1	-64	dB			
+46	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+46	11	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+46	12	EQ Mid Gain	52	76	number	1	-64	dB			
+46	13	EQ Mid Width	1	120	number	0.1	0				
+46	14	LFO Phase Difference	4	124	number	3	-192	deg			
+47	1	Speed	0	252	table	1	0		effect_data_assign/21		
+47	2	Manual	0	127	number	1	0				
+47	3	Depth	0	127	number	1	0				
+47	4	Feedback	0	127	number	1	0				
+47	5	Stage	0	5	enum	1	0			0=4|1=6|2=8|3=10|4=12|5=16	
+47	6	Mode	0	2	enum	1	0			0=1|1=2|2=3	
+47	7	Color	0	127	number	1	0				
+48	1	Sensitivity	0	127	number	1	0				
+48	2	Delay Offset	0	127	number	1	0				
+48	3	Feedback Level	64	127	number	1	-64				
+48	4	Attack Time	0	127	table	1	0		effect_data_assign/15		
+48	5	Release Time	0	127	table	1	0		effect_data_assign/16		
+48	6	Release Curve	0	127	number	1	0				
+48	7	Direction	0	1	enum	1	0			0=Up|1=Down	
+48	8	Dyna Threshold Level	0	127	number	1	0				
+48	9	Dyna Level Offset	0	127	number	1	0				
+48	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+48	12	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+48	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+48	14	EQ Low Gain	52	76	number	1	-64	dB			
+48	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+48	16	EQ High Gain	52	76	number	1	-64	dB			
+49	1	Speed	0	252	table	1	0		effect_data_assign/21		
+49	2	Manual	0	127	number	1	0				
+49	3	Depth	0	127	number	1	0				
+49	4	Feedback	0	127	number	1	0				
+49	5	Stage	0	3	enum	1	0			0=4|1=6|2=8|3=10	
+49	6	Mode	0	1	enum	1	0			0=1|1=2	
+49	7	Color	0	127	number	1	0				
+49	8	Spread	0	127	number	1	0				
+50	1	Phase Control	0	127	number	1	0				
+50	2	Bottom	0	127	number	1	0				
+50	3	Top	0	127	number	1	0				
+50	4	Feedback	0	127	number	1	0				
+50	5	Stage	0	3	enum	1	0			0=4|1=6|2=8|3=10	
+50	6	Mode	0	1	enum	1	0			0=1|1=2	
+50	7	Color	0	127	number	1	0				
+50	8	Spread	0	127	number	1	0				
+51	1	LFO Speed	0	127	table	1	0		effect_data_assign/1		
+51	2	L/R Depth	0	127	number	1	0				
+51	3	F/R Depth	0	127	number	1	0				
+51	4	Pan Direction	0	5	enum	1	0			0=L<>R|1=L>>R|2=L<<R|3=L Turn|4=R Turn|5=L/R	
+51	5	LFO Wave	0	28	number	1	0				
+51	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+51	7	EQ Low Gain	52	76	number	1	-64	dB			
+51	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+51	9	EQ High Gain	52	76	number	1	-64	dB			
+51	11	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+51	12	EQ Mid Gain	52	76	number	1	-64	dB			
+51	13	EQ Mid Width	1	120	number	0.1	0				
+51	15	Input Mode	0	1	enum	1	0			0=Mono|1=Stereo	
+52	1	LFO Speed	5	29	table	1	0		effect_data_assign/13		
+52	2	LFO Depth	0	127	number	1	0				
+52	3	Phase Shift Offset	0	127	number	1	0				
+52	4	Feedback Level	64	127	number	1	-64				
+52	5	LFO Phase Reset	0	2	enum	1	0			0=Off(free run)|1=KeyOnReset|2=SEQ Start Reset	
+52	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+52	7	EQ Low Gain	52	76	number	1	-64	dB			
+52	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+52	9	EQ High Gain	52	76	number	1	-64	dB			
+52	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+52	11	Stage	4	22	number	1	0				
+52	12	Diffusion	0	1	enum	1	0			0=Mono|1=Stereo	
+53	1	LFO Speed	0	127	table	1	0		effect_data_assign/1		
+53	2	AM Depth	0	127	number	1	0				
+53	3	PM Depth	0	127	number	1	0				
+53	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+53	7	EQ Low Gain	52	76	number	1	-64	dB			
+53	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+53	9	EQ High Gain	52	76	number	1	-64	dB			
+53	11	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+53	12	EQ Mid Gain	52	76	number	1	-64	dB			
+53	13	EQ Mid Width	1	120	number	0.1	0				
+53	14	LFO Phase Difference	4	124	number	3	-192	deg			
+53	15	Input Mode	0	1	enum	1	0			0=Mono|1=Stereo	
+54	1	Sensitivity	0	127	number	1	0				
+54	2	Dyna Level Offset	0	127	number	1	0				
+54	3	Feedback Level	64	127	number	1	-64				
+54	4	Attack Time	0	127	table	1	0		effect_data_assign/15		
+54	5	Release Time	0	127	table	1	0		effect_data_assign/16		
+54	6	Release Curve	0	127	number	1	0				
+54	7	Direction	0	1	enum	1	0			0=Up|1=Down	
+54	8	Dyna Threshold Level	0	127	number	1	0				
+54	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+54	11	Stage	4	6	enum	1	0			4=4|5=5|6=6	
+54	12	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+54	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+54	14	EQ Low Gain	52	76	number	1	-64	dB			
+54	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+54	16	EQ High Gain	52	76	number	1	-64	dB			
+55	1	Speed	0	254	table	1	0		effect_data_assign/22		
+55	2	Bottom	0	127	number	1	0				
+55	3	Top	0	127	number	1	0				
+55	4	Resonance Offset	40	88	number	0.5	-32				
+55	5	LFO Wave	0	1	enum	1	0			0=Sin|1=Trp	
+55	6	Type	0	3	enum	1	0			0=High|1=Mid|2=Low|3=Bass	
+55	7	Overdrive	0	80	number	0.5	0	dB			
+55	8	Output	24	84	number	0.5	-32	dB			
+56	1	Pedal Control	0	127	number	1	0				
+56	2	Bottom	0	127	number	1	0				
+56	3	Top	0	127	number	1	0				
+56	4	Resonance Offset	40	88	number	0.5	-32				
+56	5	Direction	0	1	enum	1	0			0=Up|1=Down	
+56	6	Type	0	3	enum	1	0			0=High|1=Mid|2=Low|3=Bass	
+56	7	Overdrive	0	80	number	0.5	0	dB			
+56	8	Output	24	84	number	0.5	-32	dB			
+57	1	Sensitivity	0	127	number	1	0				
+57	2	Bottom	0	127	number	1	0				
+57	3	Top	0	127	number	1	0				
+57	4	Resonance Offset	40	88	number	0.5	-32				
+57	5	Direction	0	1	enum	1	0			0=Up|1=Down	
+57	6	Type	0	3	enum	1	0			0=High|1=Mid|2=Low|3=Bass	
+57	7	Overdrive	0	80	number	0.5	0	dB			
+57	8	Output	24	84	number	0.5	-32	dB			
+57	11	Attack Offset	59	69	number	1	-64				
+58	1	OSC Frequency Coarse	0	127	table	1	0		effect_data_assign/17		
+58	2	OSC Frequency Fine	0	127	number	1	0				
+58	3	LFO Wave	0	1	enum	1	0			0=Tri|1=Sine	
+58	4	LFO Depth	0	127	number	1	0				
+58	5	LFO Speed	0	127	table	1	0		effect_data_assign/1		
+58	6	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+58	7	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+58	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+58	12	Modulator Input Level	0	127	table	1	0		effect_data_assign/45		
+58	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+58	14	EQ Low Gain	52	76	number	1	-64	dB			
+58	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+58	16	EQ High Gain	52	76	number	1	-64	dB			
+59	1	Sensitivity	0	127	number	1	0				
+59	2	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+59	3	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+59	4	Attack Time	0	127	table	1	0		effect_data_assign/15		
+59	5	Release Time	0	127	table	1	0		effect_data_assign/16		
+59	6	Release Curve	0	127	number	1	0				
+59	7	Direction	0	1	enum	1	0			0=Up|1=Down	
+59	8	Dyna Threshold Level	0	127	number	1	0				
+59	9	Dyna Level Offset	0	127	number	1	0				
+59	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+59	12	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+59	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+59	14	EQ Low Gain	52	76	number	1	-64	dB			
+59	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+59	16	EQ High Gain	52	76	number	1	-64	dB			
+60	1	Spiral Speed	1	255	table	1	0		effect_data_assign/60		
+60	2	Filter Offset	0	127	note	1	0				
+60	3	Feedback	0	127	number	1	0				
+60	4	Spiral Step Mode	0	2	enum	1	0			0=Continuous|1=Semitone|2=Scale	
+60	5	Spiral Step Semitones	0	11	number	1	1	semitones			
+60	6	Spiral Step Scale Type	0	2	enum	1	0			0=Maj|1=Min(Natural)|2=Min(Harmonic)	
+60	7	Spiral Sync	0	1	enum	1	0			0=Step|1=Octave	
+60	8	Offset Transition Rate	1	62	number	1	0				
+60	9	Spiral Step Transition Rate	0	14	table	1	0		effect_data_assign/61		
+60	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+60	16	Spiral Switch	0	1	enum	1	0			0=Off|1=On	
+61	1	Mod Speed	0	127	number	1	0				
+61	2	Mod Depth	0	127	number	1	0				
+61	3	Mod Gain	52	76	number	1	-64	dB			
+61	4	Mod Mix Balance	1	127	balance	1	0	D,W			
+61	5	Pre Mod HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+61	6	Mod LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+61	7	Mod LPF Resonance	10	120	number	0.1	0				
+61	8	Delay Time	1	7400	number	0.1	0	ms			
+61	9	Delay Time Offset R	0	884	number	1	0				
+61	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+61	11	Feedback Level	64	127	number	1	-64				
+61	12	FB Level Offset R	1	127	number	1	-64				
+61	13	Feedback High Damp	1	10	number	0.1	0				
+61	14	FB Hi Damp Offset R	1	19	number	0.1	-1				
+62	1	Spiral Speed	0	19	table	1	0		effect_data_assign/13		
+62	2	Filter Offset	0	127	note	1	0				
+62	3	Feedback	0	127	number	1	0				
+62	4	Spiral Step Mode	0	2	enum	1	0			0=Continuous|1=Semitone|2=Scale	
+62	5	Spiral Step Semitones	0	11	number	1	1	semitones			
+62	6	Spiral Step Scale Type	0	2	enum	1	0			0=Maj|1=Min(Natural)|2=Min(Harmonic)	
+62	7	Spiral Sync	0	1	enum	1	0			0=Step|1=Octave	
+62	8	Offset Transition Rate	1	62	number	1	0				
+62	9	Spiral Step Transition Rate	0	14	table	1	0		effect_data_assign/61		
+62	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+62	15	Direction	0	1	enum	1	0			0=Up|1=Down	
+62	16	Spiral Switch	0	1	enum	1	0			0=Off|1=On	
+63	1	Rotor Speed Slow	0	63	table	1	0		effect_data_assign/1		
+63	2	Horn Speed Slow	0	63	table	1	0		effect_data_assign/1		
+63	3	Rotor Speed Fast	64	127	table	1	0		effect_data_assign/1		
+63	4	Horn Speed Fast	64	127	table	1	0		effect_data_assign/1		
+63	5	Slow-Fast Time of Rotor	0	127	number	1	0				
+63	6	Slow-Fast Time of Horn	0	127	number	1	0				
+63	7	Drive Rotor	0	127	number	1	0				
+63	8	Drive Horn	0	127	number	1	0				
+63	9	Rotor/ Horn Balance	1	127	balance	1	0	R,H			
+63	11	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+63	12	EQ Low Gain	52	76	number	1	-64	dB			
+63	13	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+63	14	EQ High Gain	52	76	number	1	-64	dB			
+63	15	Mic L-R Angle	0	60	number	3	0	deg			
+63	16	Speed Control	0	1	enum	1	0			0=Slow|1=Fast	
+64	1	Filter Type	0	5	enum	1	0			0=LPF(12dB)|1=LPF(18dB)|2=LPF(24dB)|3=HPF|4=BPF|5=BEF	
+64	2	Sensitivity	0	127	number	1	0				
+64	3	Dyna Level Offset	0	127	number	1	0				
+64	4	Resonance	0	127	number	1	-16				
+64	5	Attack Time	0	127	table	1	0		effect_data_assign/15		
+64	6	Release Time	0	127	table	1	0		effect_data_assign/16		
+64	7	Release Curve	0	127	number	1	0				
+64	8	Direction	0	1	enum	1	0			0=Up|1=Down	
+64	9	Dyna Threshold Level	0	127	number	1	0				
+64	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+64	12	Side Chain Input Level	0	127	table	1	0		effect_data_assign/45		
+64	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+64	14	EQ Low Gain	52	76	number	1	-64	dB			
+64	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+64	16	EQ High Gain	52	76	number	1	-64	dB			
+65	1	Speed Control	0	1	enum	1	0			0=Slow|1=Fast	
+65	2	Drive	0	100	number	0.1	0				
+65	3	Tone	0	100	number	0.1	0				
+65	4	Rotor/ Horn Balance	1	127	balance	1	0	R,H			
+65	5	Output Level	0	127	number	1	0				
+65	6	Mic L-R Angle	0	3	enum	1	0			0=0deg|1=90deg|2=120deg|3=180deg	
+65	7	Input Level	52	76	number	0.5	-32	dB			
+65	8	Modulation Depth	0	63	number	1	0				
+65	11	Slow-Fast Time of Horn	14	127	table	1	0		effect_data_assign/49		
+65	12	Fast-Slow Time of Horn	14	127	table	1	0		effect_data_assign/49		
+65	13	Rotor Speed Slow	0	127	table	1	0		effect_data_assign/56		
+65	14	Horn Speed Slow	0	127	table	1	0		effect_data_assign/57		
+65	15	Rotor Speed Fast	1	127	table	1	0		effect_data_assign/58		
+65	16	Horn Speed Fast	1	127	table	1	0		effect_data_assign/59		
+65	17	Slow-Fast Time of Rotor	14	127	table	1	0		effect_data_assign/49		
+65	18	Fast-Slow Time of Rotor	14	127	table	1	0		effect_data_assign/49		
+66	1	Mod Speed	0	127	number	1	0				
+66	2	Mod Wave Type	0	3	enum	1	0			0=TypeA|1=TypeB|2=TypeC|3=TypeD	
+66	3	Mod Depth	0	127	number	1	0				
+66	4	Mod Depth Offset R	1	127	number	1	-64				
+66	5	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+66	6	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+66	7	Delay Time	1	3700	number	0.1	0	ms			
+66	8	Delay Time Offset R	0	884	number	1	0				
+66	9	Delay Level	0	127	number	1	0				
+66	10	Dry Mix Level	0	127	number	1	0				
+66	11	Feedback Level	64	127	number	1	-64				
+66	12	FB Level Offset R	1	127	number	1	-64				
+66	13	AM Speed	0	127	table	1	0		effect_data_assign/1		
+66	14	AM Wave	0	3	enum	1	0			0=Tri|1=Sine|2=Saw Up|3=Saw Down	
+66	15	AM Depth	0	127	number	1	0				
+66	16	AM Inverse R	0	1	enum	1	0			0=Normal|1=Inverse	
+67	1	On/Off Switch	0	1	enum	1	0			0=Off|1=On	
+67	2	Low Level	0	127	number	1	-64				
+67	3	Mid Level	0	127	number	1	-64				
+67	4	High Level	0	127	number	1	-64				
+67	5	Low Mute	0	1	enum	1	0			0=Off|1=On	
+67	6	Mid Mute	0	1	enum	1	0			0=Off|1=On	
+67	7	High Mute	0	1	enum	1	0			0=Off|1=On	
+68	1	Break	0	1	enum	1	0			0=Off|1=On	
+68	2	Speed	0	4	enum	1	0			0=Fast|1=Middle|2=Slow|3=Vinyl Stop|4=Power Off	
+68	3	Speed Adjust	0	120	number	-0.5	30	%			
+68	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+68	11	Output Level	1	127	table	1	0		effect_data_assign/47		
+69	1	Divide Type	5	11	table	1	0		effect_data_assign/13		
+69	2	Gate Time	0	100	number	1	0	%			
+69	3	Pan AEG Type	0	4	enum	1	0			0=A|1=B|2=C|3=D|4=E	
+69	4	Pan AEG Min Level	0	127	number	1	0				
+69	5	Pan Depth	1	127	number	1	-64				
+69	6	Divide Min Level	0	127	number	1	0				
+69	7	Pan Type	0	9	enum	1	0			0=A|1=B|2=C|3=D|4=E|5=F|6=G|7=H|8=I|9=J	
+69	8	Drive	0	127	number	1	0				
+69	9	AEG Phase	0	15	number	1	0				
+69	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+69	11	Phase Reset	0	2	enum	1	0			0=Off(free run)|1=KeyOnReset|2=SEQ Start Reset	
+69	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+69	14	EQ Low Gain	52	76	number	1	-64	dB			
+69	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+69	16	EQ High Gain	52	76	number	1	-64	dB			
+70	1	Repeat	0	1	enum	1	0			0=Off|1=On	
+70	2	Length	0	8	table	1	0		effect_data_assign/48		
+70	3	Freeze	0	1	enum	1	0			0=Off|1=On	
+70	4	Gate Time	1	100	number	1	0	%			
+70	5	Attack Time	0	100	number	1	0	%			
+70	6	Release Time	0	100	number	1	0	%			
+70	7	Play Speed	65	127	raw	1	0				
+70	8	Pitch Sweep	1	127	number	1	-64				
+70	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+70	11	Filter Type	0	2	enum	1	0			0=THRU|1=LPF|2=HPF	
+70	12	Cutoff	0	127	table	1	0		effect_data_assign/46		
+70	13	Resonance	0	127	number	0.1	0				
+70	14	Output Level	1	127	table	1	0		effect_data_assign/47		
+71	1	EQ1(LSH) Frequency	12	84	table	1	0		effect_data_assign/28		
+71	2	EQ1(LSH) Gain	60	300	number	0.1	-18	dB			
+71	3	EQ2 Q	0	60	table	1	0		effect_data_assign/29		
+71	4	EQ2 Frequency	20	124	table	1	0		effect_data_assign/28		
+71	5	EQ2 Gain	0	360	number	0.1	-18	dB			
+71	6	EQ3 Q	0	60	table	1	0		effect_data_assign/29		
+71	7	EQ3 Frequency	20	124	table	1	0		effect_data_assign/28		
+71	8	EQ3 Gain	0	360	number	0.1	-18	dB			
+71	9	EQ4 Q	0	60	table	1	0		effect_data_assign/29		
+71	10	EQ4 Frequency	20	124	table	1	0		effect_data_assign/28		
+71	11	EQ4 Gain	0	360	number	0.1	-18	dB			
+71	12	EQ5(HSH) Frequency	60	124	table	1	0		effect_data_assign/28		
+71	13	EQ5(HSH) Gain	60	300	number	0.1	-18	dB			
+71	14	Output Level	60	300	number	0.1	-18	dB			
+72	1	HPF Cutoff Frequency	28	58	table	1	0		effect_data_assign/3		
+72	2	Drive	0	127	number	1	0				
+72	3	Mix Level	0	127	number	1	0				
+73	1	Presence	0	100	number	1	0				
+73	2	Texture	0	100	number	1	0				
+73	3	Output Level	0	120	number	0.1	-6	dB			
+74	1	Low Subband Gain Lch	5801	7801	number	0.01	-72.01	dB			
+74	2	Low Subband Gain Rch	5801	7801	number	0.01	-72.01	dB			
+74	3	Mid1 Subband Gain Lch	5801	7801	number	0.01	-72.01	dB			
+74	4	Mid1 Subband Gain Rch	5801	7801	number	0.01	-72.01	dB			
+74	5	Mid2 Subband Gain Lch	5801	7801	number	0.01	-72.01	dB			
+74	6	Mid2 Subband Gain Rch	5801	7801	number	0.01	-72.01	dB			
+74	7	Mid3 Subband Gain Lch	5801	7801	number	0.01	-72.01	dB			
+74	8	Mid3 Subband Gain Rch	5801	7801	number	0.01	-72.01	dB			
+74	9	High Subband Gain Lch	5801	7801	number	0.01	-72.01	dB			
+74	10	High Subband Gain Rch	5801	7801	number	0.01	-72.01	dB			
+74	11	Width Low	0	100	number	0.01	0				
+74	12	Width Mid1	0	100	number	0.01	0				
+74	13	Width Mid2	0	100	number	0.01	0				
+74	14	Width Mid3	0	100	number	0.01	0				
+74	15	Width High	0	100	number	0.01	0				
+74	16	On/Off Switch	0	1	enum	1	0			0=Off|1=On	
+75	1	Vowel	0	4	enum	1	0			0=a|1=i|2=u|3=e|4=o	
+75	2	Move Speed	1	62	number	1	0				
+75	3	Drive	0	127	number	1	0				
+75	4	Output Level	0	127	number	1	0				
+76	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+76	16	Damper Control	0	127	number	1	0				
+77	1	EQ Frequency	0	10000	number	0.01	0				
+77	2	Resonance	0	500	number	0.002	0				
+77	3	Gain	0	100	number	0.2	0	dB			
+77	4	Type	0	1	enum	1	0			0=Low Shelf|1=High Shelf	
+77	5	Texture	0	2	enum	1	0			0=Retro|1=Standard|2=Modern	
+77	9	Input Level	0	120	number	0.5	-36	dB			
+77	11	Output Level	0	120	number	0.5	-40	dB			
+78	1	Pitch 1	40	88	number	1	-64				
+78	2	Fine 1	14	114	number	1	-64				
+78	3	Initial Delay 1	0	127	table	1	0		effect_data_assign/7		
+78	4	Feedback Level 1	64	127	number	1	-64				
+78	5	Pitch 2	40	88	number	1	-64				
+78	6	Fine 2	14	114	number	1	-64				
+78	7	Initial Delay 2	0	127	table	1	0		effect_data_assign/7		
+78	8	Feedback Level 2	64	127	number	1	-64				
+78	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+78	11	Pan 1	1	127	pan	1	0				
+78	12	Output Level1	0	127	number	1	0				
+78	13	Pan 2	1	127	pan	1	0				
+78	14	Output Level2	0	127	number	1	0				
+79	1	Comp Attack	0	19	table	1	0		effect_data_assign/8		
+79	2	Comp Release	0	15	table	1	0		effect_data_assign/9		
+79	3	Comp Threshold	79	121	number	1	-127	dB			
+79	4	Comp Ratio	0	7	table	1	0		effect_data_assign/10		
+79	5	Comp Output Level	0	127	number	1	0				
+79	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+79	7	EQ Low Gain	52	76	number	1	-64	dB			
+79	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+79	9	EQ High Gain	52	76	number	1	-64	dB			
+79	11	Noise Gate Attack	0	19	raw	1	0				
+79	12	Noise Gate Release	0	15	raw	1	0				
+79	13	Noise Gate Threshold	54	97	number	1	-127	dB			
+79	14	EQ Mid Frequency	14	54	table	1	0		effect_data_assign/3		
+79	15	EQ Mid Gain	52	76	number	1	-64	dB			
+79	16	EQ Mid Width	1	120	number	0.1	0				
+80	1	EQ1 Type	0	5	enum	1	0			0=Thru|1=LPF (-6dB/oct)|2=HPF (-6dB/oct)|3=Low Shelving|4=Hi Shelving|5=Peak/Dip	
+80	2	EQ1 Freq	48	244	table	1	0		effect_data_assign/39		
+80	3	EQ1 Gain	40	88	number	0.5	-32	dB			
+80	4	EQ1 Q	1	120	number	0.1	0				
+80	5	EQ2 Type	0	5	enum	1	0			0=Thru|1=LPF (-6dB/oct)|2=HPF (-6dB/oct)|3=Low Shelving|4=Hi Shelving|5=Peak/Dip	
+80	6	EQ2 Freq	48	244	table	1	0		effect_data_assign/39		
+80	7	EQ2 Gain	40	88	number	0.5	-32	dB			
+80	8	EQ2 Q	1	120	raw	1	0				
+80	9	Output Gain	40	88	number	0.5	-32	dB			
+81	1	EQ1 Gain	52	76	number	1	-64	dB			
+81	2	EQ1 Frequency	4	40	table	1	0		effect_data_assign/3		
+81	3	EQ1 Q	1	120	number	0.1	0				
+81	4	EQ1 Shape	0	1	enum	1	0			0=Shelving|1=Peaking	
+81	5	EQ2 Gain	52	76	number	1	-64	dB			
+81	6	EQ2 Frequency	14	54	table	1	0		effect_data_assign/3		
+81	7	EQ2 Q	1	120	number	0.1	0				
+81	9	EQ3 Gain	52	76	number	1	-64	dB			
+81	10	EQ3 Frequency	14	54	table	1	0		effect_data_assign/3		
+81	11	EQ3 Q	1	120	number	0.1	0				
+81	13	EQ4 Gain	52	76	number	1	-64	dB			
+81	14	EQ4 Frequency	14	54	table	1	0		effect_data_assign/3		
+81	15	EQ4 Q	1	120	number	0.1	0				
+81	17	EQ5 Gain	52	76	number	1	-64	dB			
+81	18	EQ5 Frequency	28	58	table	1	0		effect_data_assign/3		
+81	19	EQ5 Q	1	120	number	0.1	0				
+81	20	EQ5 Shape	0	1	enum	1	0			0=Shelving|1=Peaking	
+82	1	Reverb Time	0	69	table	1	0		effect_data_assign/4		
+82	2	Diffusion	0	10	number	1	0				
+82	3	Initial Delay	0	63	table	1	0		effect_data_assign/5		
+82	4	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+82	5	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+82	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+82	11	Reverb Delay	0	63	table	1	0		effect_data_assign/5		
+82	12	Density	0	4	number	1	0				
+82	13	ER/Rev Balance	1	127	balance	1	0	E,R			
+82	14	Feedback High Damp	1	10	number	0.1	0				
+82	15	Feedback Level	64	127	number	1	-64				
+83	1	Reverb Time	0	69	table	1	0		effect_data_assign/4		
+83	2	Plate Type	0	2	number	1	1				
+83	3	Initial Delay	0	127	table	1	0		effect_data_assign/5		
+83	4	High Damp Frequency	34	60	table	1	0		effect_data_assign/3		
+83	6	High Ratio	0	10	number	0.1	0				
+83	13	EQ Low Frequency	1	34	table	1	0		effect_data_assign/3		
+83	14	EQ Low Gain	52	76	number	1	-64	dB			
+83	15	EQ High Frequency	28	59	table	1	0		effect_data_assign/3		
+83	16	EQ High Gain	52	76	number	1	-64	dB			
+84	1	Reverb Time	0	69	table	1	0		effect_data_assign/23		
+84	2	Diffusion	0	10	number	1	0				
+84	3	Initial Delay	0	127	table	1	0		effect_data_assign/5		
+84	4	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+84	5	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+84	6	Room Size	0	31	number	1	0				
+84	7	High Ratio	1	10	number	0.1	0				
+84	8	Low Ratio	1	14	number	0.1	0				
+84	9	Decay	0	63	number	1	0				
+85	1	Reverb Time	0	69	table	1	0		effect_data_assign/4		
+85	2	Room Size	0	4	number	1	0				
+85	3	Initial Delay	0	127	table	1	0		effect_data_assign/5		
+85	4	High Damp Frequency	34	60	table	1	0		effect_data_assign/3		
+85	6	High Ratio	0	10	number	0.1	0				
+85	13	EQ Low Frequency	1	34	table	1	0		effect_data_assign/3		
+85	14	EQ Low Gain	52	76	number	1	-64	dB			
+85	15	EQ High Frequency	28	59	table	1	0		effect_data_assign/3		
+85	16	EQ High Gain	52	76	number	1	-64	dB			
+86	1	Reverb Time	0	69	table	1	0		effect_data_assign/4		
+86	2	Diffusion	0	10	number	1	0				
+86	3	Initial Delay	0	127	table	1	0		effect_data_assign/5		
+86	4	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+86	5	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+86	11	Reverb Delay	0	127	table	1	0		effect_data_assign/5		
+86	12	Density	0	4	number	1	0				
+86	13	ER/Rev Balance	1	127	balance	1	0	E,R			
+86	14	Feedback High Damp	1	10	number	0.1	0				
+86	15	Feedback Level	64	127	number	1	-64				
+87	1	Reverb Time	0	69	table	1	0		effect_data_assign/4		
+87	2	Diffusion	0	10	number	1	0				
+87	3	Initial Delay	0	127	table	1	0		effect_data_assign/5		
+87	4	HPF Cutoff Frequency	0	52	table	1	0		effect_data_assign/3		
+87	5	LPF Cutoff Frequency	34	60	table	1	0		effect_data_assign/3		
+87	6	Width	0	104	table	1	0		effect_data_assign/11		
+87	7	Height	0	104	table	1	0		effect_data_assign/11		
+87	8	Depth	0	104	table	1	0		effect_data_assign/11		
+87	9	Wall Vary	0	30	number	1	0				
+87	11	Reverb Delay	0	127	table	1	0		effect_data_assign/5		
+87	12	Density	0	4	number	1	0				
+87	13	ER/Rev Balance	1	127	balance	1	0	E,R			
+87	14	Feedback High Damp	1	10	number	0.1	0				
+87	15	Feedback Level	64	127	number	1	-64				
+87	16	Space Type	0	1	number	1	1				
+88	1	Delay Time L>R	1	16383	number	0.1	0	ms			
+88	2	Delay Time R>L	1	16383	number	0.1	0	ms			
+88	3	Feedback Level	64	127	number	1	-64				
+88	4	Input Select	0	4	enum	1	0			0=L|1=R|2=L&R|3=L-MODE2|4=R-MODE2	
+88	5	Feedback High Damp	1	10	number	0.1	0				
+88	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+88	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+88	14	EQ Low Gain	52	76	number	1	-64	dB			
+88	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+88	16	EQ High Gain	52	76	number	1	-64	dB			
+89	1	Delay Time	0	19	table	1	0		effect_data_assign/13		
+89	2	Feedback Level	64	127	number	1	-64				
+89	3	Feedback High Damp	1	10	number	0.1	0				
+89	4	L/R Diffusion	1	127	number	1	-64	ms			
+89	5	Lag	1	127	number	1	-64	ms			
+89	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+89	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+89	14	EQ Low Gain	52	76	number	1	-64	dB			
+89	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+89	16	EQ High Gain	52	76	number	1	-64	dB			
+90	1	Delay Time	1	14860	number	0.1	0	ms			
+90	2	Delay Transition Rate	1	48	number	1	0				
+90	3	Feedback Level	64	127	number	1	-64				
+90	4	Feedback High Damp	1	10	number	0.1	0				
+90	6	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+90	7	EQ Low Gain	52	76	number	1	-64	dB			
+90	8	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+90	9	EQ High Gain	52	76	number	1	-64	dB			
+90	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+91	1	Delay Time L>R	0	19	table	1	0		effect_data_assign/13		
+91	2	Delay Time R>L	0	19	table	1	0		effect_data_assign/13		
+91	3	Feedback Level	64	127	number	1	-64				
+91	4	Input Select	0	4	enum	1	0			0=L|1=R|2=L&R|3=L-MODE2|4=R-MODE2	
+91	5	Feedback High Damp	1	10	number	0.1	0				
+91	6	Lag	1	127	number	1	-64	ms			
+91	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+91	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+91	14	EQ Low Gain	52	76	number	1	-64	dB			
+91	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+91	16	EQ High Gain	52	76	number	1	-64	dB			
+92	1	Delay Time L	1	16383	number	0.1	0	ms			
+92	2	Delay Time R	1	16383	number	0.1	0	ms			
+92	3	Feedback Time L	1	16383	number	0.1	0	ms			
+92	4	Feedback Time R	1	16383	number	0.1	0	ms			
+92	5	Feedback Level	64	127	number	1	-64				
+92	6	Feedback High Damp	1	10	number	0.1	0				
+92	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+92	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+92	14	EQ Low Gain	52	76	number	1	-64	dB			
+92	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+92	16	EQ High Gain	52	76	number	1	-64	dB			
+93	1	Delay Time	0	19	table	1	0		effect_data_assign/13		
+93	2	Feedback Level	64	127	number	1	-64				
+93	3	Feedback High Damp	1	10	number	0.1	0				
+93	4	L/R Diffusion	1	127	number	1	-64	ms			
+93	5	Lag	1	127	number	1	-64	ms			
+93	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+93	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+93	14	EQ Low Gain	52	76	number	1	-64	dB			
+93	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+93	16	EQ High Gain	52	76	number	1	-64	dB			
+94	1	Delay Time L	1	16383	number	0.1	0	ms			
+94	2	Delay Time R	1	16383	number	0.1	0	ms			
+94	3	Delay Time C	1	16383	number	0.1	0	ms			
+94	4	Feedback Time	1	16383	number	0.1	0	ms			
+94	5	Feedback Level	64	127	number	1	-64				
+94	6	Delay Level C	0	127	number	1	0				
+94	7	Feedback High Damp	1	10	number	0.1	0				
+94	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+94	13	EQ Low Frequency	4	40	table	1	0		effect_data_assign/3		
+94	14	EQ Low Gain	52	76	number	1	-64	dB			
+94	15	EQ High Frequency	28	58	table	1	0		effect_data_assign/3		
+94	16	EQ High Gain	52	76	number	1	-64	dB			
+95	1	Delay Time	0	127	table	1	0		effect_data_assign/41		
+95	2	Feedback Level	0	127	number	1	0				
+95	3	Delay Input Level	0	127	number	1	0				
+95	4	Type	0	4	table	1	0		effect_data_assign/43		
+95	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
+96	1	Delay Time	0	127	table	1	0		effect_data_assign/42		
+96	2	Feedback Level	0	127	number	1	0				
+96	3	Delay Input Level	0	127	number	1	0				
+96	4	Type	0	4	table	1	0		effect_data_assign/44		
+96	10	Dry/Wet Balance	1	127	balance	1	0	D,W			
