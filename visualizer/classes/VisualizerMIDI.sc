@@ -4,7 +4,7 @@
 // It uses Linux's built-in "Midi Through" port, which every program can read and nothing else here uses.
 VisualizerMIDI {
 	classvar <controls = #[102, 103, 104, 105, 106];    // master effect 1 (three), 2 and 3
-	classvar <punchChannel = 13, <vjChannel = 14;    // from 0, so 14 and 15 on the outside. The SEQTRAK's tracks are on 0 to 10
+	classvar <vjChannel = 14;    // from 0, so 15 on the outside: everything that is only for the visuals. The SEQTRAK's tracks are on 0 to 10
 	var <seqtrakMIDI, <out, functions;
 
 	// out: something else than the port, for tests
@@ -33,7 +33,7 @@ VisualizerMIDI {
 
 	// A note for as long as a punch-in is active. number: 0 to 7 on the drum page, 8 to 15 on the other one.
 	punch { |number, on|
-		out !? { if(on) { out.noteOn(punchChannel, number, 127) } { out.noteOff(punchChannel, number, 0) } }
+		out !? { if(on) { out.noteOn(vjChannel, number, 127) } { out.noteOff(vjChannel, number, 0) } }
 	}
 
 	// A master effect knob that is moved from elsewhere: the SEQTRAK only tells about its own.

@@ -67,7 +67,7 @@ The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths
 
 - **Device folders make no musical decisions.** They translate between a device and readable names. What a pad or a button means is decided in `mother/`.
 - **The SEQTRAK has the last word** on its own settings and patterns. The box only remembers moments and what was removed.
-- **The visualizer gets** the SEQTRAK's notes with velocity (channels 1 to 11), its master effect CCs (102 to 106), and a note on channel 14 for as long as a punch-in effect is active: 0 to 7 for the buttons on the drum page, 8 to 15 on the other one. The VJ strips are CC 20 to 27 on channel 15. Nothing from the APC64 is passed on: its Custom mode reaches the visualizer through its own port, "APC64 Custom".
+- **The visualizer gets** the SEQTRAK's notes with velocity (channels 1 to 11), and its master effect CCs (102 to 106). Everything that is only for the visuals is on channel 15: the VJ strips as CC 20 to 27, and a note for as long as a punch-in effect is active: 0 to 7 for the buttons on the drum page, 8 to 15 on the other one. Nothing from the APC64 is passed on: its Custom mode reaches the visualizer through its own port, "APC64 Custom".
 - **Every folder has simulated tests** that run without the devices, for example `mother/tests/run`.
 
 ## License
