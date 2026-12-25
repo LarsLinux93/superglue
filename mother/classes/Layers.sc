@@ -50,15 +50,18 @@ Layers {
 		if(over[p].isEmpty) {
 			raw = base[p];
 			over.removeAt(p); base.removeAt(p); sent.removeAt(p);
-			seqtrak.setNow(p, raw, this)
+			seqtrak.setNow(p, raw, this);
+			// A lost message must not leave a held sound or effect behind.
+			if(["/sound/", "effect", "/dx/"].any { |s| p.path.asString.contains(s) }) { seqtrak.expect(p) }
 		} { sent[p] = seqtrak.setNow(p, over[p].last[1], this) }
 	}
 
 	// Someone else sets it from now on.
 	drop { |p| over.removeAt(p); base.removeAt(p); sent.removeAt(p) }
 
-	// Changed elsewhere while it is held: that is the new normal value. But not if it's only our own coming back.
-	changedElsewhere { |p, raw, source| if(source !== this and: { this.isHeld(p) } and: { raw != sent[p] }) { base[p] = raw } }
+	// Changed elsewhere while it is held: that is the new normal value. But not if it's only our own coming back,
+	// or what is there because our own got lost.
+	changedElsewhere { |p, raw, source| if(source !== this and: { this.isHeld(p) } and: { raw != sent[p] } and: { seqtrak.readingBack.not }) { base[p] = raw } }
 }
 
 // Moves settings over time, in ticks of the clock. Without a key it moves the normal value, with one a held value.

@@ -37,6 +37,19 @@ The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths
 | Master | The five master effect knobs, then reverb, delay and insert effect of all tracks but the sampler. Only while they are touched: everything returns when you let go |
 | VJ | Eight controls for the visuals |
 
+**Page punch-ins** change the tracks of the page, but not the sampler. They are buttons 1 to 4 of the punch-in row.
+
+| Button | Drum page | Synth page |
+|---|---|---|
+| 1 | High-pass, grows | High-pass, grows |
+| 2 | Short: sounds get shorter | Low-pass, grows |
+| 3 | Slide up: an octave up to the next launch | Octave up |
+| 4 | Pumping: the kick ducks the whole mix | Octave down |
+
+Those that grow do so up to the next launch, or for one bar. Pumping needs a compressor with a side chain as the last master effect.
+
+**Mute and Solo on the master** (button 7 on the synth page): Mute switches off the first three master effects, Solo leaves only the kick and the bass. The bass is every synth with a sound from the category Bass, otherwise SYNTH1.
+
 **Master punch-ins** play the values of the master strips in time with the beat, whatever effects are loaded. They are buttons 5 to 8 of the punch-in row, four on each page. While one is held, the track buttons set its rate, from 8 bars to 1/32, and it remembers that until the box restarts.
 
 | Button | Drum page | Synth page |
@@ -50,7 +63,6 @@ The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths
 
 ## Next
 
-- **More punch-in effects** for the tracks of a page. So far there is one, a high-pass filter that grows towards the next launch.
 - **A sound engine in SuperCollider** that covers the transition while the SEQTRAK switches projects.
 - **Visuals played from the APC64's Custom mode,** beside the ones that follow the music.
 - **TouchOSC pages** for editing sounds in depth. The OSC side for it works already.

@@ -5,7 +5,8 @@
 // or \device. Changes of an effect type also announce its parameters again, as their meaning changes.
 Seqtrak {
 	classvar <>gap = 0.004, <>timeout = 0.5, <>settle = 0.3;
-	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads;
+	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads, expected, readBacks, due;
+	var <readingBack = false;    // true while a value arrives that was asked for after our own change
 	var <watchers;    // functions that say whether a parameter is being shown somewhere
 	var <>onSilence;    // called when a parameter doesn't answer twice
 	var <>onAnswer;    // called with every address and its data, also those that aren't parameters
@@ -18,7 +19,7 @@ Seqtrak {
 		table = argTable; send = argSend;
 		values = IdentityDictionary.new; written = IdentityDictionary.new; waiting = IdentityDictionary.new; texts = IdentityDictionary.new;
 		writes = List.new; reads = List.new; readSet = IdentitySet.new;
-		watchers = List.new; reloads = Dictionary.new;
+		watchers = List.new; reloads = Dictionary.new; expected = IdentityDictionary.new; readBacks = IdentitySet.new; due = IdentityDictionary.new;
 	}
 
 	isWatched { |p| ^watchers.any { |f| f.(p) } }
@@ -75,6 +76,7 @@ Seqtrak {
 			}
 		};
 		if(values[p] == raw) { ^raw };
+		expected.removeAt(p);
 		if(writes.includes(p).not) { writes.add(p) };
 		written[p] = (written[p] ? 0) + 1;    // until it is read back, the device's answers are out of date
 		this.store(p, raw, source);
@@ -95,13 +97,21 @@ Seqtrak {
 	}
 
 	// Writes a value even if it seems to be there already: a control may have changed it without telling.
-	resend { |p, raw|
+	// It has to arrive, see expect. inLine: with the usual gap between two messages.
+	resend { |p, raw, inLine = false, tries = 4|
 		written[p] = (written[p] ? 0) + 1;
 		writes.remove(p);
 		this.store(p, raw);
+		expected[p] = [raw, tries];
+		if(inLine) { writes.add(p); ^this.run };
 		this.sendParam(16r10, p, p.encode(raw));
 		this.readBack(p)
 	}
+
+	// If the value that was just sent isn't there when it is read back, it is sent again, a few times.
+	expect { |p| if(written[p].notNil) { expected[p] = [values[p], 4] } }
+	// Something else changes them from now on.
+	unexpect { |list| list.do { |p| expected.removeAt(p); if(writes.includes(p)) { writes.remove(p); this.readBack(p) } } }
 
 	setNorm { |p, norm, source|
 		var v, types;
@@ -126,7 +136,7 @@ Seqtrak {
 		reads = List.newFrom(reads.select { |r| var k = keep.(r[0]); if(k.not) { readSet.remove(r[0]) }; k })
 	}
 
-	forget { |list| list.do { |p| if(writes.includes(p).not) { values.removeAt(p) } } }
+	forget { |list| list.do { |p| if(writes.includes(p).not) { values.removeAt(p); expected.removeAt(p) } } }
 	pending { ^writes.size + reads.size + waiting.size }
 
 	run {
@@ -173,15 +183,19 @@ Seqtrak {
 	}
 
 	readBack { |p|
-		var count = written[p];
-		SystemClock.sched(settle + if(p.isText) { p.size * gap } { 0 }, {
+		var wait = settle + if(p.isText) { p.size * gap } { 0 }, running = due[p].notNil;
+		due[p] = Main.elapsedTime + wait;
+		if(running) { ^this };
+		SystemClock.sched(wait, {
+			var left = due[p] - Main.elapsedTime;
 			// Only after the last of a series of changes.
-			if(written[p] == count) {
-				written.removeAt(p);
+			if(left > 0.001) { left } {
+				due.removeAt(p); written.removeAt(p);
 				if(p.isEffectType) { this.forget(p.siblings); this.read(p.siblings) };
-				this.read([p])
-			};
-			nil
+				readBacks.add(p);
+				this.read([p]);
+				nil
+			}
 		})
 	}
 
@@ -232,11 +246,14 @@ Seqtrak {
 	}
 
 	answer { |p, data|
-		var old = values[p];
+		var old = values[p], wanted, own;
 		if(waiting.removeAt(p).notNil) { readSet.remove(p) };
 		// Our own newer value is still on its way: this one is out of date.
 		if(written[p].notNil) { ^this };
-		this.store(p, p.decode(data), \device);
+		wanted = expected.removeAt(p);
+		if(wanted.notNil and: { wanted[1] > 0 } and: { p.decode(data) != wanted[0] }) { ^this.resend(p, wanted[0], true, wanted[1] - 1) };
+		own = readBacks.includes(p); readBacks.remove(p);
+		readingBack = own; this.store(p, p.decode(data), \device); readingBack = false;
 		// Recording ends with playing.
 		if(p.path == '/seqtrak/live/playing') { this.read([this.param("/seqtrak/live/recording")]) };
 		// Another project: everything else is out of date.

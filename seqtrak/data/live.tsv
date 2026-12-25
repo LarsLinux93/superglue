@@ -2,3 +2,5 @@
 /seqtrak/live/project	1	16		21	1	u7	r		0	0	7	number	1	1				
 /seqtrak/live/playing	1	16		32	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
 /seqtrak/live/recording	1	16		33	1	u7	rw		0	0	1	enum	1	0			0=Off|1=On	
+/seqtrak/track/{p}/sound/category_group	49	0	p,1,1,7;8;9	102	1	u7	r		0	0	2	enum	1	0			0=Drum|1=Synth|2=DX	
+/seqtrak/track/{p}/sound/category	49	0	p,1,1,7;8;9	103	1	u7	r		0	0	14	enum	1	0			0=Bass|1=Synth Lead|2=Piano|3=Keyboard|4=Organ|5=Pad|6=Strings|7=Brass|8=Woodwind|9=Guitar|10=World|11=Mallet|12=Bell|13=Rhythmic|14=SFX	

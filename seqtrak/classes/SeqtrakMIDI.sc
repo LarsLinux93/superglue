@@ -33,8 +33,10 @@ SeqtrakMIDI {
 	// channel from 0
 	control { |channel, number, value| if(connected) { out.control(channel, number, value) } }
 
-	// All sounds off, then all notes off
-	silence { if(connected) { 11.do { |channel| out.control(channel, 120, 0); out.control(channel, 123, 0) } } }
+	bend { |channel, value| if(connected) { out.bend(channel, value) } }    // 0 to 16383, 8192 is the middle
+
+	// All sounds off, then all notes off, and the pitch bend back
+	silence { if(connected) { 11.do { |channel| out.control(channel, 120, 0); out.control(channel, 123, 0); out.bend(channel, 8192) } } }
 
 	look {
 		var found = finder.value, project = seqtrak.param("/seqtrak/live/project");

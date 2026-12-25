@@ -1,12 +1,12 @@
 // What the APC64's controls mean: patterns on the pads, track buttons, and strips with several pages.
 // The lights show what the SEQTRAK says, not what was pressed.
 Surface {
-	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns, <>highPass = 0.8;
+	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns;
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, <punches, fingers, stale;
+	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, fingers, stale;
 	var <>silence;    // a function that ends all sounds at once
 	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 7 on the drum page, 8 to 15 on the other one
 
@@ -67,7 +67,8 @@ Surface {
 		movements = Movements(layers, { seqtrak.get(this.transport[0]) == 1 });
 		movements.onChange = { this.drawRow; 8.do { |i| this.drawStrip(i) } };
 		master = Master(seqtrak, layers);
-		punches = MasterPunches(master, layers);
+		punches = MasterPunches(master, layers); pagePunches = PagePunches(seqtrak, layers, mover, master);
+		master.extras = { pagePunches.needs };
 		master.onReady = { if(track == 14) { this.rebuild } };
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 }, folder);
 		patterns = Patterns(seqtrak, { seqtrak.get(this.transport[0]) == 1 });
@@ -75,7 +76,7 @@ Surface {
 		sections.movements = movements;
 		sections.onLand = { this.endPunches };
 		sections.onChange = { |landed| this.drawLaunch; landed !? { this.showLanded(landed) } };
-		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); punches.tick(count); mover.tick; movements.tick(count); this.countdown };
+		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); punches.tick(count); pagePunches.tick; mover.tick; movements.tick(count); this.countdown };
 		watcher = { |p| shownSet.includes(p) };
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this); apc.addDependant(this);
@@ -86,7 +87,9 @@ Surface {
 
 	// The track in a column from 0, or nil.
 	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { column + 8 } }
-	isTrack { |t| ^t.notNil and: { t < 12 } }    // the others have no patterns, notes, mute or solo
+	isTrack { |t| ^t.notNil and: { t < 12 } }    // the others have no patterns and notes
+	// Which buttons under the pads do something: Mute and Solo also on the master, Rec Arm everywhere but on the engine.
+	hasRow { |t| ^this.isTrack(t) or: { t.notNil and: { this.isDown("fixed").not } and: { if(row == \arm) { t != 13 } { t == 14 } } } }
 	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
 	quantizeParam { ^seqtrak.table.at("/seqtrak/system/record_quantize_value") }
@@ -296,15 +299,15 @@ Surface {
 		var solo = seqtrak.get(this.solo) ? 0, fixed = this.isDown("fixed");
 		8.do { |c|
 			var t = this.trackAt(c), bright;
-			if(this.isTrack(t).not and: { fixed or: { row != \arm } or: { t == 13 } }) { t = nil };
+			if(this.hasRow(t).not) { t = nil };
 			// While Fixed is held: which tracks glide. Punch-ins: the buttons that have an effect.
 			if(fixed) { bright = t !? { sections.excluded.includes(t).not } };
 			if(row == \punch and: { fixed.not }) {
-				t = case { c == 0 } { this.groupTracks[0] } { c > 3 } { 14 };
+				t = if(c > 3) { 14 } { this.groupTracks[0] };
 				bright = t !? { rowHeld.any { |h| h[\number] == (page * 8 + c) } }
 			};
 			if(row == \arm and: { fixed.not }) { bright = t !? { movements.armed.includes(t) or: { movements.isOn(t) } } };
-			if(fixed.not and: { #[mute, solo].includes(row) }) { bright = t !? { if(row == \mute) { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } { solo == t } } };
+			if(fixed.not and: { #[mute, solo].includes(row) }) { bright = t !? { if(row == \mute) { if(t == 14) { master.bypassed.not } { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } } { if(t == 14) { master.alone } { solo == t } } } };
 			apc.set("track_control/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { if(row == \arm and: { fixed.not } and: { movements.armed.includes(t) }) { [\red, \full] } { [this.color(t), if(bright) { \full } { \dim10 }] } })
 		};
 		// It moves while a track is armed, so that isn't forgotten either.
@@ -313,7 +316,7 @@ Surface {
 		apc.set("button/fixed/light", [1, if(sections.glides) { \full } { \dim10 }]);
 		apc.set("button/mute/light", [1, if(row == \mute) { \full } { \dim10 }]);
 		// It moves while a track is alone, so that isn't forgotten on the other page or row.
-		apc.set("button/solo/light", [1, case { solo > 0 } { \pulse4 } { row == \solo } { \full } { \dim10 }])
+		apc.set("button/solo/light", [1, case { solo > 0 or: { master.alone } } { \pulse4 } { row == \solo } { \full } { \dim10 }])
 	}
 
 	drawTransport {
@@ -433,7 +436,7 @@ Surface {
 	// A tap switches a track, holding the button does so only for that time. The SEQTRAK has one solo track at most.
 	rowPress { |column|
 		var t = this.trackAt(column), p, before;
-		if(this.isTrack(t).not and: { this.isDown("fixed") or: { row != \arm } or: { t == 13 } }) { t = nil };
+		if(this.hasRow(t).not) { t = nil };
 		if(this.isDown("fixed")) {
 			fixedUsed = true;
 			t !? { if(sections.excluded.includes(t)) { sections.excluded.remove(t) } { sections.excluded.add(t) } };
@@ -442,6 +445,8 @@ Surface {
 		if(row == \punch) { ^this.punch(column) };
 		if(t.isNil) { ^this };
 		if(row == \arm) { ^this.armButton(t) };
+		if(t == 14) { rowHeld.add((column: column, switch: row, time: Main.elapsedTime)); ^this.masterSwitch(row) };
+		if(row == \solo and: { master.alone }) { this.masterSwitch(\solo) };
 		p = if(row == \mute) { this.param(t, "mute") } { this.solo };
 		before = seqtrak.get(p);
 		if(before.isNil) { ^this };
@@ -456,13 +461,24 @@ Surface {
 		this.drawRow
 	}
 
+	masterSwitch { |which|
+		if(which == \mute) { master.bypass(master.bypassed.not); this.write("MASTER", if(master.bypassed) { "effects off" } { "effects on" }) } {
+			if(master.alone.not) { seqtrak.set(this.solo, 0, this); soloBefore = 0 };
+			master.solo(master.alone.not);
+			this.write("MASTER", if(master.alone) { "kick and bass" } { "all tracks" })
+		};
+		this.titleLater;
+		this.drawRow
+	}
+
 	rowRelease { |column|
 		var h = rowHeld.detect { |h| h[\column] == column }, other;
 		if(h.isNil) { ^this };
 		rowHeld.remove(h);
 		if(h[\punch].notNil) { this.endPunch(h); ^this.drawRow };
+		if(h[\switch].notNil) { if(Main.elapsedTime - h[\time] >= NoteRepeat.tap) { this.masterSwitch(h[\switch]) }; ^this };
 		if(h[\mute].notNil) {
-			if(Main.elapsedTime - h[\time] < NoteRepeat.tap) { layers.keep(h[\param], \row) } { layers.release(h[\param], \row) };
+			if(Main.elapsedTime - h[\time] < NoteRepeat.tap) { layers.keep(h[\param], \row); layers.release(h[\param], \alone) } { layers.release(h[\param], \row) };
 			^this.drawRow
 		};
 		if(Main.elapsedTime - h[\time] < NoteRepeat.tap) { soloBefore = seqtrak.get(this.solo) ? 0; ^this };
@@ -480,7 +496,7 @@ Surface {
 	}
 
 	// Punch-ins. The right half plays the master channel, with four different ones on each page.
-	// The left half is for all tracks of the page. So far there is one: a high-pass.
+	// The left half is for all tracks of the page.
 	// Those that grow do so up to a waiting launch, or for one bar.
 	punch { |column|
 		var h, length = sections.remaining !? { |r| (r - sections.lead).max(1) } ? 96, n;
@@ -494,21 +510,19 @@ Surface {
 			this.drawTracks;
 			^this.drawRow
 		};
-		if(column != 0) { ^this };
-		h = (column: column, punch: column, number: page * 8 + column, time: Main.elapsedTime,
-			params: this.groupTracks.select { |t| t <= Master.last and: { seqtrak.text(this.filterType(t)) == "LP-HP FILTER" } }.collect { |t| this.filter(t) });
+		n = page * 8 + column;
+		h = (column: column, punch: column, number: n, time: Main.elapsedTime);
 		rowHeld.add(h);
-		if(h[\params].notEmpty) { onPunch.value(h[\number], true) };    // without that filter there is nothing to hear
-		h[\params].do { |p|
-			var v = seqtrak.valueOf(p);
-			mover.add(p, \punch, v.unnorm(highPass), length)
-		};
+		h[\works] = pagePunches.begin(n, this.groupTracks, length);
+		this.write(PagePunches.names[n], if(h[\works]) { "" } { if(n == 3) { "no side chain" } { "no filter" } });
+		if(h[\works]) { onPunch.value(n, true) };    // otherwise there is nothing to hear
 		this.drawRow
 	}
 	endPunch { |h|
 		if(h[\master].notNil) { punches.end(h[\master]); onPunch.value(h[\number], false); this.drawTracks; ^this.titleLater };
-		h[\params].do { |p| mover.cancel(p, \punch); layers.release(p, \punch) };
-		if(h[\params].notEmpty) { onPunch.value(h[\number], false) }
+		pagePunches.end(h[\number]);
+		if(h[\works]) { onPunch.value(h[\number], false) };
+		this.titleLater
 	}
 	// A launch lands: held punch-ins end by themselves.
 	endPunches {
@@ -790,7 +804,7 @@ Surface {
 	update { |object, what, a, b, c|
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
-			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; rowHeld.select { |h| h[\master].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; this.drawRow };
+			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; rowHeld.select { |h| h[\switch].notNil }.do { |h| rowHeld.remove(h) }; this.drawRow };
 			layers.changedElsewhere(a, b, c);
 			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
 			this.valueChanged(a)

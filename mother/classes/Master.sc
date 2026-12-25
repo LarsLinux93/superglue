@@ -44,6 +44,8 @@ Master {
 	var <>onKnob;    // a master effect knob has moved: control number, value. Not for punch-ins
 	var <>onVJ;    // a VJ control has moved: 0 to 7, value
 	var <>onReady;    // the effects' settings are known
+	var <>extras;    // a function that returns other settings that have to be known
+	var <bypassed = false, <alone = false, muted, insertsMoved = false;
 	var types, told, saved, moving, latest, sentAt, asked, looking = true, ready = false, tail;
 
 	*initClass {
@@ -99,8 +101,17 @@ Master {
 	look {
 		var gaps = types.select { |p| seqtrak.get(p).isNil };
 		types.do { |p| gaps = gaps ++ this.settings(p).select { |s| seqtrak.get(s).isNil } };
-		if(gaps.isEmpty) { if(ready.not) { ready = true; onReady.value }; ^this };
+		if(gaps.isEmpty) {
+			gaps = (this.switches ++ this.categories.flat ++ extras.value).select { |p| p.notNil and: { seqtrak.get(p).isNil } };
+			if(gaps.isEmpty) { asked.clear };
+			this.ask(gaps);
+			if(ready.not) { ready = true; onReady.value };
+			^this
+		};
 		ready = false;
+		this.ask(gaps)
+	}
+	ask { |gaps|
 		if(seqtrak.pending == 0) {
 			gaps = gaps.select { |p| (asked[p] ? 0) < 5 }.keep(48);
 			gaps.do { |p| asked[p] = (asked[p] ? 0) + 1 };
@@ -128,15 +139,17 @@ Master {
 	}
 
 	// Where a knob is now, as far as its effect tells. A filter that is dry rests at its open end.
+	// While it is moved, where it was before.
 	knobPosition { |k|
 		var type = this.effectOf(k), name = this.effect(type), all = this.settings(type);
 		var get = { |start| all.detect { |p| seqtrak.name(p).beginsWith(start) } }, p;
+		var now = { |p| (saved[type] !? { saved[type][\values].detect { |v| v[0] === p } } ?? { [p, seqtrak.get(p)] })[1] };
 		if(name == "CONTROL FILTER" or: { name == "VCM MINI FILTER" }) {
 			var kind = get.(if(name == "CONTROL FILTER") { "Filter Type" } { "Type" }), dry = get.("Dry/Wet");
-			if((dry !? { seqtrak.get(dry) } ? 1) <= 1) { ^if((seqtrak.text(kind) ? "").beginsWith("HPF")) { 0 } { 127 } };
+			if((dry !? { now.(dry) } ? 1) <= 1) { ^if((now.(kind) !? { |raw| seqtrak.valueOf(kind).text(raw) } ? "").beginsWith("HPF")) { 0 } { 127 } };
 			p = get.("Cutoff")
 		} { p = this.slider(type, if(k < 3) { k } { 0 }) };
-		^((p !? { seqtrak.norm(p) } ? 0) * 127).round.asInteger
+		^((p !? { now.(p) !? { |raw| seqtrak.valueOf(p).norm(raw) } } ? 0) * 127).round.asInteger
 	}
 
 	// --- moving them ---
@@ -144,7 +157,7 @@ Master {
 	moveKnob { |k, raw|
 		var type = this.effectOf(k), others;
 		if(raw >= 0) {
-			saved[type] ?? { saved[type] = this.keep(type) };
+			saved[type] ?? { saved[type] = this.keep(type); saved[type] !? { |photo| seqtrak.unexpect(photo[\values].collect(_[0])) } };
 			if(saved[type].isNil) { ^this };    // not known yet: it couldn't be put back
 			moving[knobs[k]] = raw;
 			this.sendKnob(k, raw);
@@ -152,18 +165,19 @@ Master {
 		};
 		if(moving.removeAt(knobs[k]).isNil) { ^this };
 		others = knobs.select { |p, i| this.effectOf(i) === type and: { moving[p].notNil } };
-		this.restore(type, saved[type], saved[type][\values].collect(_[0]));
+		if(others.isEmpty) { onControl.value(0, 102 + k, this.knobPosition(k)) };    // at once, then exactly
+		this.restore(type, saved[type], saved[type][\values].collect(_[0]), others.isEmpty);
 		if(told.includes(k)) { told.remove(k); onKnob.value(102 + k, this.knobPosition(k)) };
-		if(others.isEmpty) { saved.removeAt(type) } { others.do { |p| this.sendKnob(knobs.indexOf(p), moving[p]) } }
+		if(others.isEmpty) { saved.removeAt(type) } { seqtrak.unexpect(saved[type][\values].collect(_[0])); others.do { |p| this.sendKnob(knobs.indexOf(p), moving[p]) } }
 	}
 	sendKnob { |k, raw|
 		onControl.value(0, 102 + k, raw);
 		if((layers.top(knobs[k]) ? "").asString.beginsWith("punch").not) { told.add(k); onKnob.value(102 + k, raw) }
 	}
 
-	restore { |type, photo, list|
+	restore { |type, photo, list, inLine = false|
 		if(seqtrak.get(type) != photo[\type]) { ^this };    // another effect by now
-		photo[\values].do { |v| if(list.includes(v[0])) { seqtrak.resend(v[0], v[1]) } }
+		photo[\values].do { |v| if(list.includes(v[0])) { seqtrak.resend(v[0], v[1], inLine) } }
 	}
 
 	// The first slider of every track's insert effect. What it is known to change comes back at once, everything else
@@ -172,13 +186,14 @@ Master {
 		var rest;
 		tail = nil;
 		if(raw > 0) {
+			if(insertsMoved.not) { insertsMoved = true; (1..last).do { |t| (saved[types[t + 2]] ?? { this.keep(types[t + 2]) }) !? { |photo| saved[types[t + 2]] = photo; seqtrak.unexpect(photo[\values].collect(_[0])) } } };
 			^(1..last).do { |t|
 				var type = types[t + 2];
 				saved[type] ?? { saved[type] = this.keep(type) };
 				if(saved[type].notNil) { onControl.value(t - 1, 107, raw) }
 			}
 		};
-		rest = List.new;
+		rest = List.new; insertsMoved = false;
 		(1..last).do { |t|
 			var type = types[t + 2], photo = saved[type], known = this.slider(type, 0);
 			photo !? {
@@ -189,8 +204,8 @@ Master {
 		tail = rest;
 		SystemClock.sched(0, {
 			if(tail !== rest) { nil } {
-				min(4, rest.size).do { var r = rest.removeAt(0); this.restore(r[0], r[1], [r[2]]) };
-				if(rest.notEmpty) { 0.005 } { (1..last).do { |t| saved.removeAt(types[t + 2]) }; tail = nil; nil }
+				min(2, rest.size).do { var r = rest.removeAt(0); this.restore(r[0], r[1], [r[2]]) };
+				if(rest.notEmpty) { 0.008 } { (1..last).do { |t| saved.removeAt(types[t + 2]) }; tail = nil; nil }
 			}
 		})
 	}
@@ -205,6 +220,28 @@ Master {
 		}
 	}
 
+	// --- mute and solo ---
+
+	switches { ^(1..3).collect { |n| seqtrak.table.at("/seqtrak/master_effect/" ++ n ++ "/on_off") } }
+	categories { ^(8..10).collect { |t| ["category_group", "category"].collect { |name| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/sound/" ++ name) } } }
+
+	// Mute: the first three effects of the master are switched off, and later on again if they were.
+	bypass { |on|
+		bypassed = on;
+		this.switches.do { |p| if(on) { layers.hold(p, \bypass, 0) } { layers.release(p, \bypass) } }
+	}
+
+	// Solo: only kick and bass. The bass is every synth with a sound from the category Bass, otherwise SYNTH1.
+	// A sound that was never given a category says Drum.
+	basses { var list = (8..10).select { |t| var c = this.categories[t - 8].collect { |p| seqtrak.get(p) }; (c[0] ? 0) > 0 and: { c[1] == 0 } }; ^if(list.isEmpty) { [8] } { list } }
+	solo { |on|
+		alone = on;
+		if(on) {
+			muted = ((2..11).reject { |t| this.basses.includes(t) }).collect { |t| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/mute") };
+			muted.do { |p| layers.hold(p, \alone, 125) }
+		} { muted.do { |p| layers.release(p, \alone) }; muted = nil }
+	}
+
 	// The last value always counts, and letting go doesn't wait.
 	spaced { |key, raw, f|
 		var now = Main.elapsedTime, due = (sentAt[key] ? 0) + interval, waits = latest[key].notNil;
@@ -217,7 +254,8 @@ Master {
 
 	// Another project: nothing to put back.
 	forget {
-		told.clear; saved.clear; moving.clear; latest.clear; asked.clear; tail = nil; ready = false;
+		told.clear; saved.clear; moving.clear; latest.clear; asked.clear; tail = nil; ready = false; insertsMoved = false;
+		(this.switches ++ muted).do { |p| layers.drop(p) }; bypassed = false; alone = false; muted = nil;
 		["sound/reverb_send", "sound/variation_send"].do { |path| (1..last).do { |t| layers.drop(seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path)) } };
 		(knobs ++ [reverb, delay, insert]).do { |p| layers.drop(p); seqtrak.store(p, p.rest) }
 	}

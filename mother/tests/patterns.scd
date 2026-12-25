@@ -48,7 +48,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		press.(64); check.("no such filter there: silent", told.size, 0); u.selectPage(0); settle.value;
 		apc.noteOn(0, 64, 127); u.endPunches; apc.noteOff(0, 64); check.("a launch ends it once", told.asArray, [[0, true], [0, false]]); told.clear;
 		apc.noteOn(0, 64, 127); u.letGo; check.("unplugged", told.asArray, [[0, true], [0, false]]); told.clear;
-		press.(65); check.("empty buttons", told.size, 0); u.onPunch = nil; press.(109)
+		press.(65); check.("every button", told.asArray, [[1, true], [1, false]]); u.onPunch = nil; press.(109)
 	}.value;
 
 	// Patterns: clear, undo, redo, double.

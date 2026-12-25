@@ -29,7 +29,7 @@ var ticks = { |n| n.do { x.tick } };
 	m.onControl = { |channel, number, value|
 		sent.add([channel, number, value]);
 		switch(number, 102, { put.("master_effect/1/parameter/10", value.max(1)) }, 103, { put.("master_effect/1/parameter/1", (value * 69 / 127).asInteger) },
-			105, { put.("master_effect/2/parameter/2", value); put.("master_effect/2/parameter/10", 127) }, 106, { put.("master_effect/3/parameter/1", 1); put.("master_effect/3/parameter/2", 8) },
+			105, { put.("master_effect/2/parameter/2", value); put.("master_effect/2/parameter/10", 127) }, 106, { put.("master_effect/3/parameter/1", (value > 0).binaryValue); put.("master_effect/3/parameter/2", 8) },
 			107, { put.("track/%/sound/insertion_a/parameter/%".format(channel + 1, if(channel == 0) { 1 } { 10 }), value.max(1).min(if(channel == 0) { 10 } { 127 })) })
 	};
 	m.onKnob = { |number, value| knobs.add([number, value]) };
@@ -41,7 +41,7 @@ var ticks = { |n| n.do { x.tick } };
 	// The page
 	u.selectPage(1); settle.value;
 	check.("track buttons", (1..8).collect { |i| light.("track/" ++ i)[1] }, [\full] ++ (\dim10 ! 7));
-	check.("mute row: only the tracks", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, true, true, true, true]);
+	check.("mute row: the tracks and the master", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, true, true, false, true]);
 	check.("no patterns there", (5..8).collect { |i| light.("pad/" ++ (56 + i)) }, ({ [0, \full] } ! 4));
 	press.(108); check.("arm row", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, false, true, false, false]);
 	check.("volume strips", [u.shown[4][1], u.shown[5], u.shown[6], u.shown[7]], [at.("usb_in/volume"), nil, nil, nil]);
@@ -59,7 +59,7 @@ var ticks = { |n| n.do { x.tick } };
 	by.(4, 0.25); check.("repeat on", [sent.asArray, mem.("master_effect/3/parameter/2"), text.value], [[[0, 106, 32]], 8, ["BEAT REPEAT", "25%"]]);
 	lift.(4); 0.02.wait; check.("and back", [mem.("master_effect/3/parameter/1"), mem.("master_effect/3/parameter/2"), knobs.asArray], [0, 4, [[106, 32], [106, 0]]]);
 	sent.clear; knobs.clear; down.(3); by.(3, -0.25); check.("low-pass closes from open", sent.asArray, [[0, 105, 95]]);
-	lift.(3); 0.02.wait; check.("open again", [mem.("master_effect/2/parameter/2"), mem.("master_effect/2/parameter/10"), knobs.last], [90, 1, [105, 127]]);
+	lift.(3); 0.12.wait; check.("open again", [mem.("master_effect/2/parameter/2"), mem.("master_effect/2/parameter/10"), knobs.last], [90, 1, [105, 127]]);
 	down.(0); down.(1); by.(0, 0.2); by.(1, 0.1); sent.clear; lift.(1); 0.02.wait;
 	check.("two of one effect: the other stays", [mem.("master_effect/1/parameter/1"), sent.asArray.collect(_[1]), mem.("master_effect/1/parameter/10") > 50], [30, [102], true]);
 	lift.(0); 0.02.wait; check.("then it returns too", mem.("master_effect/1/parameter/10"), 31);
@@ -123,7 +123,7 @@ var ticks = { |n| n.do { x.tick } };
 	{
 		var told = List.new, ctl = u.punches.controls, vals = { ctl.collect { |p| x.get(p) } }, rest = vals.value, seen, all = { (1..3).collect { |n| (1..2).collect { |k| mem.("master_effect/%/parameter/%".format(n, k)) } } }, before, sends, dur;
 		u.onPunch = { |n, on| told.add([n, on]) }; settle.value; before = all.value; sends = u.sections.take;
-		press.(111); check.("row", (1..8).collect { |i| light.("track_control/" ++ i)[0] }, [45, 0, 0, 0, 3, 3, 3, 3]);
+		press.(111); check.("row", (1..8).collect { |i| light.("track_control/" ++ i)[0] }, [45, 45, 45, 45, 3, 3, 3, 3]);
 		ticks.(96 - (x.ticks % 96)); knobs.clear;
 		8.do { |n|
 			var note = 68 + (n % 4), name = MasterPunches.list[n][0];

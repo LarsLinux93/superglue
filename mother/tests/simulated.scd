@@ -196,7 +196,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		up.(5); 0.05.wait; settle.value; check.("the other held one", solo.value, 5); up.(4); 0.05.wait; settle.value; check.("the solo from before", solo.value, 4);
 		press.(97); settle.value; tap.(0); check.("other page", [solo.value, light.("track_control/1")], [8, [45, \full]]);
 		tap.(0); check.("solo off", [solo.value, light.("button/solo")], [0, [1, \full]]);
-		tap.(6); check.("free columns do nothing", solo.value, 0); press.(109); 0.4.wait; settle.value
+		tap.(5); check.("free columns do nothing", solo.value, 0); press.(109); 0.4.wait; settle.value
 	}.value;
 
 	// Sections. Launch buttons are notes 112 to 119, and the clock is run by hand.
@@ -249,7 +249,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 			var filter = x.table.at("/seqtrak/track/1/sound/insertion_b/parameter/1"), type = x.table.at("/seqtrak/track/1/sound/insertion_b/type"), normal, value = { x.get(filter) };
 			(1..7).do { |t| x.set("/seqtrak/track/" ++ t ++ "/sound/insertion_b/type", 1711) }; settle.value; 0.4.wait; settle.value;
 			(1..7).do { |t| x.set("/seqtrak/track/" ++ t ++ "/sound/insertion_b/parameter/1", 256) }; settle.value; 0.4.wait; settle.value;
-			press.(111); check.("punch-in row", [light.("track_control/1"), light.("track_control/2"), light.("button/clip_stop")], [[9, \dim10], [0, \full], [1, \full]]);
+			press.(111); check.("punch-in row", [light.("track_control/1"), light.("track_control/2"), light.("button/clip_stop")], [[9, \dim10], [9, \dim10], [1, \full]]);
 			down.(64); ticks.(48); normal = value.value; check.("grows", normal > 256, true); ticks.(60); check.("further", value.value > normal, true);
 			up.(64); 0.05.wait; check.("back to normal", value.value, 256);
 			x.started; ticks.(24); press.(112); down.(64); ticks.(70); check.("at its height just before", value.value > 380, true);
