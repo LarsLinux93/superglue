@@ -72,10 +72,13 @@ var ticks = { |n| n.do { x.tick } };
 		hold.(3); ticks.(3); u.endPunches; let.(3); check.("a launch ends it", bends.last, [9, 8192]);
 		0.6.wait; settle.value; check.("the SEQTRAK is as before", all.value, before);
 
-		// Lost messages: every third one that sets something doesn't arrive. All must be back in the end, and stay known.
+		// Lost messages: every third one that sets something doesn't arrive, but never more than three in a row for one setting, as it is sent five times. All must be back in the end, and stay known.
 		{
-			var n = 0, usual = x.send, known;
-			x.send = { |b| if(b.size > 10 and: { (b[2] & 255) == 16r10 } and: { n = n + 1; n % 3 == 0 }) { lost = lost + 1 } { usual.(b) } };
+			var n = 0, usual = x.send, known, row = Dictionary.new;
+			x.send = { |b|
+				var sets = b.size > 10 and: { (b[2] & 255) == 16r10 }, a = if(sets) { b[6..8].asArray.asString.asSymbol };
+				if(sets and: { n = n + 1; n % 3 == 0 } and: { (row[a] ? 0) < 3 }) { lost = lost + 1; row[a] = (row[a] ? 0) + 1 } { if(sets) { row[a] = 0 }; usual.(b) }
+			};
 			2.do { |page|
 				u.selectPage(page); settle.value;
 				8.do { |c| hold.(c); 8.do { ticks.(12); 0.05.wait }; let.(c); 0.1.wait };

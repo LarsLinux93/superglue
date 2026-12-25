@@ -88,10 +88,12 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 			launch.(1); check.("also between sections", m.copyAll[vol], two);
 			record.(0.3); launch.(1); check.("changes that weren't stored are gone", m.copyAll[vol], two);
 			m.removeTrack(1); launch.(1); check.("removed, but still stored", m.copyAll[vol], two);
-			// Gliding away begins where the movement is.
-			s.length = 96; one = now.value; s.launch(1, false); while { s.waiting.notNil } { x.tick }; one = now.value;
-			s.selected[0] = 0; s.launch(0, true); while { s.waiting.notNil } { x.tick }; check.("glide begins at the movement", [m.has(vol), absdif(now.value, one) <= 2, one < 60], [false, true, true]);
-			ticks.(97); check.("and ends at the photo", now.value, 100);
+			// Gliding away begins where the movement is. Cancelled, it plays on.
+			s.length = 96; s.quantum = 96; s.glides = true; s.selected[0] = 0; one = now.value; s.launch(0); ticks.(1);
+			check.("glide begins at the movement", [m.has(vol), absdif(now.value, one) <= 2, one < 60], [true, true, true]);
+			ticks.(20); s.cancel; ticks.(1); check.("it plays on", now.value, two.wrapAt(x.ticks));
+			s.launch(0); while { s.waiting.notNil } { x.tick }; check.("and ends at the photo", [m.has(vol), now.value], [false, 100]);
+			s.quantum = 6; s.glides = false;
 			// Overview: clear and undo take them along.
 			s.remove(1, 0); check.("cleared", s.moves[1][0], nil); s.undoLast; check.("undone", s.moves[1][0][vol], two);
 			// A finger that stays on the strip during a launch

@@ -22,14 +22,16 @@ The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths
 **A moment is a photo of the arrangement:** pattern, mute, volume, pan, reverb and delay of all tracks, and the recorded movements. The music itself stays on the SEQTRAK.
 
 - **Duplicate + Launch** stores what you hear as the section's next moment. Later changes don't alter it.
-- **Launch** plays the section's selected moment at the next bar, or at another point set with Shift + track button. The display counts down to it.
+- **Launch** plays the section at the next bar, or at another point set with Shift + track button. **Fixed + Launch** waits until the section that plays has finished its loop. The display counts down to it.
 - **Holding Launch** shows the section's moments in the right-most column. **Overview** shows all of them, to choose, replace, clear and undo.
 - **Shift + Launch 5** saves the whole sound of the project: mixer, patterns, mutes, sound settings, effects and tempo. **Undo + Launch 5** brings it back, whatever happened since. Pressed again, it brings back the state saved before that.
-- **Saving also imports the SEQTRAK's scenes** if there are no moments yet: scenes 1 and 2 become section 1, scenes 3 and 4 section 2, and so on, with the levels of that time.
+- **Saving also imports the SEQTRAK's scenes** if there are no moments yet: scenes 1 and 2 become section 1 and its loop, scenes 3 and 4 section 2, and so on, with the levels of that time.
 - **Moments and saved states** are kept for each project until the box restarts superglue.
-- **Loops:** in Overview, hold one moment and press another. All moments between them play in order, each for its length. Tap the one that plays to stay on it, or launch anything else to leave the loop.
+- **Loops:** each section can have one. In Overview, hold one of its moments and press another: launching the section now plays all moments between them in order, each for its length. Tap a single moment to play only that one.
+- **Repeats:** hold Launch and turn the encoder, 1 to 64 times. They count in a sequence only, a section launched alone plays until you launch something else.
+- **Sequence:** hold one Launch button and press another. All sections between them play in order, each with its loop and repeats, and then again from the first. Launching a single section ends it.
 - **Length:** in Overview, hold a moment and turn the encoder: automatic, or 1 to 128 bars. With Shift it moves by single bars. Automatic is as long as the longest pattern that can be heard.
-- **Fixed** makes levels glide to the new moment instead of jumping.
+- **Fixed** switches glides on or off: levels then move before a change and arrive together with it, and tracks that end fade out. Fixed + track button sets how long. If the launch comes sooner than that, the glide is shorter.
 
 **Movements** are recorded from the strips of an armed track, and repeat every 1, 2, 4 or 8 bars. They belong to the setting and not to the strip, and each moment has its own.
 

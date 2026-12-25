@@ -1,15 +1,18 @@
 // Eight sections of eight moments. A moment is a photo of the arrangement: pattern, mute, volume, pan, reverb and delay
-// of every track, and the recorded movements. The music stays on the SEQTRAK. Each section has one selected moment, which it plays when launched.
-// A loop plays all moments from one to another, each for its length. The scenes of the SEQTRAK can be moments too.
+// of every track, and the recorded movements. The music stays on the SEQTRAK. A section plays its selected moment, or a loop of several.
+// Several sections can play in sequence, each as often as its number of repeats. The scenes of the SEQTRAK can be moments too.
 Sections {
 	classvar <rates, <rateNames, <paths;
 	var <seqtrak, <mover, <isPlaying, layers, <params;
 	var <moments, <moves, <>movements;    // moves: the movements of each moment, by setting. movements: those that play now
-	var <selected, <current, <waiting, <>quantum = 96, <>glides = false, <>length = 96, <excluded;
+	var <selected, <current, <>quantum = 96, <>glides = false, <>length = 96, <excluded;
 	var <lengths, patternSteps;    // lengths: of each moment in steps, nil: as long as its longest pattern
-	var <loop, since, fresh = false;    // loop: its first and last moment, counted from 0 to 63. since: when the moment that plays began
+	var <loops, <repeats, <sequence, <pass = 0;    // loops: first and last moment of each section, or nil. sequence: first and last section, or nil
+	var <queued, <step;    // the launch that waits, and the next change of a loop or sequence. A loop goes on while a launch waits
+	var since, ends, fresh = false;    // since: when the moment that plays began. ends: when its length is over
+	var gliding, carried, taken;    // gliding: where the glide goes. carried: settings with a movement. taken: those someone took over
 	var scenes, importing, listener;
-	var now = 0, photo, ending, loaded, books, watcher, <undo;
+	var now = 0, photo, loaded, books, watcher, <undo;
 	var <>onLand, <>onChange;    // called when a launch lands, and when there is something new to show
 
 	*initClass {
@@ -24,7 +27,7 @@ Sections {
 		layers = mover.layers;
 		params = paths.collect { |path| (1..11).collect { |t| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) } }.flat;
 		patternSteps = (1..11).collect { |t| (1..6).collect { |i| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/pattern_" ++ i ++ "_step") } };
-		books = IdentityDictionary.new; excluded = Set.new; ending = Set.new;
+		books = IdentityDictionary.new; excluded = Set.new; carried = List.new; taken = IdentitySet.new;
 		this.clear;
 		watcher = { |p| params.includes(p) or: { patternSteps.any(_.includes(p)) } or: { moves.any { |list| list.any { |m| m.notNil and: { m.keys.any { |q| q === p or: { q.typeParam === p } } } } } } };
 		seqtrak.watchers.add(watcher);
@@ -35,23 +38,27 @@ Sections {
 	}
 	free { importing !? { importing.stop }; seqtrak.onAnswer = seqtrak.onAnswer.removeFunc(listener); seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this) }
 
-	clear { moments = { nil ! 8 } ! 8; moves = { nil ! 8 } ! 8; lengths = { nil ! 8 } ! 8; loop = nil; selected = 0 ! 8; current = nil; waiting = nil; photo = nil; undo = nil; ending.clear }
+	clear {
+		// It belongs to another project from now on, so nothing goes back there.
+		params.drop(22).do { |p| mover.cancel(p) };
+		carried.do { |p| mover.cancel(p, \glide); layers.drop(p) };
+		carried = List.new; this.letGo;
+		moments = { nil ! 8 } ! 8; moves = { nil ! 8 } ! 8; lengths = { nil ! 8 } ! 8; loops = nil ! 8; repeats = 1 ! 8; selected = 0 ! 8;
+		sequence = nil; current = nil; queued = nil; step = nil; photo = nil; undo = nil
+	}
 
 	projectParam { ^seqtrak.table.at("/seqtrak/live/project") }
 	isEmpty { ^moments.flat.every(_.isNil) }
 	// What plays now is no moment any more. The next one is restored completely.
-	leave { ending.clear; loop = nil; waiting = nil; current = nil; photo = nil; onChange.value }
+	leave { this.unglide; sequence = nil; queued = nil; step = nil; current = nil; photo = nil; onChange.value }
 	isFilled { |section, moment| ^moments[section][moment].notNil }
 	isEmptySection { |section| ^moments[section].every(_.isNil) }
 
 	// --- storing ---
 
-	// The normal values, as they will be when running glides have ended. nil if the SEQTRAK hasn't told all of them yet.
+	// The normal values, without a glide that has begun. nil if the SEQTRAK hasn't told all of them yet.
 	take {
-		var values = params.collect { |p, i|
-			var t = i % 11 + 1;
-			if(ending.includes(t) and: { i < 33 and: { i >= 11 } }) { photo[i] } { mover.target(p) ? layers.normal(p) }
-		};
+		var values = params.collect { |p| mover.target(p) ? layers.normal(p) };
 		^if(values.includes(nil)) { nil } { values }
 	}
 
@@ -93,7 +100,8 @@ Sections {
 		lengths[section][i] = length;
 		moments[section][i] = values;
 		moves[section][i] = moving;
-		if(values.isNil and: { waiting.notNil } and: { waiting[\section] == section } and: { waiting[\moment] == i }) { waiting = nil };
+		step = nil;    // it could be another one now
+		if(values.isNil and: { queued.notNil } and: { queued[\section] == section } and: { queued[\moment] == i }) { queued = nil };
 		// The selected moment always exists, unless the section is empty.
 		if(this.isFilled(section, selected[section]).not) { selected[section] = moments[section].detectIndex(_.notNil) ? 0 }
 	}
@@ -101,79 +109,114 @@ Sections {
 
 	// --- launching ---
 
-	// Choosing in the section that plays also goes there, but only changes what differs between the two moments.
+	waiting { ^queued ? step }
+	remaining { ^this.waiting !? { |w| w[\at] - now } }
+
+	// Choosing in the section that plays also goes there, but only changes what differs between the two moments. The loop of the section is gone.
 	select { |section, moment|
 		if(this.isFilled(section, moment).not) { ^false };
-		selected[section] = moment;
-		if(current == [section, moment] and: { waiting.isNil or: { this.isStep } }) { loop = nil; if(this.isStep) { waiting = nil } };    // it stays
-		case
-		{ waiting.notNil and: { waiting[\section] == section } and: { waiting[\whole] } } { waiting[\moment] = moment; waiting[\loop] = nil }
-		{ current.notNil and: { current[0] == section } } {
-			if(current[1] != moment) { this.request(section, glides, false) } {
-				if(waiting.notNil and: { waiting[\section] == section }) { waiting = nil }    // back to the one that plays
-			}
-		};
-		onChange.value;
+		loops[section] = nil; selected[section] = moment;
+		this.go(section, moment);
 		^true
+	}
+	// What a section begins with has changed.
+	go { |section, moment|
+		step = nil;
+		if(queued.notNil and: { queued[\section] == section }) { if(queued[\whole]) { queued[\moment] = moment; ^onChange.value } { queued = nil } };
+		if(this.plays(section) and: { this.partsOf(section).includes(current[1]).not }) { ^this.request(section, false, moment, sequence) };
+		onChange.value
 	}
 
 	// The next filled one to the left or right
-	step { |section, by|
+	stepBy { |section, by|
 		var i = selected[section] + by;
 		while { i.inclusivelyBetween(0, 7) and: { this.isFilled(section, i).not } } { i = i + by };
 		^i.inclusivelyBetween(0, 7) and: { this.select(section, i) }
 	}
 
-	// Restores the whole photo. Again while it waits: cancel.
-	launch { |section, glide|
-		if(this.isFilled(section, selected[section]).not) { ^\empty };
-		if(waiting.notNil and: { waiting[\section] == section } and: { waiting[\moment] == selected[section] } and: { waiting[\whole] }) {
-			waiting = nil; onChange.value; ^\cancelled
+	// Restores the whole photo. Again while it waits: cancel. atEnd: when the section that plays has come to its end.
+	launch { |section, atEnd = false|
+		if(this.isEmptySection(section)) { ^\empty };
+		if(queued.notNil and: { queued[\section] == section } and: { queued[\whole] } and: { queued[\sequence].isNil } and: { queued[\asked] == atEnd }) {
+			this.cancel; ^\cancelled
 		};
-		this.request(section, glide ? glides, true);
+		this.request(section, true, this.startOf(section), nil, atEnd);
 		^\launched
 	}
+	cancel { if(this.waiting.notNil) { queued = nil; step = nil; onChange.value } }
 
-	cancel { if(waiting.notNil) { waiting = nil; onChange.value } }
-
-	// The SEQTRAK plays one moment after the other, from the upper left to the lower right. first and last: [section, moment].
-	// Returns how many there are. With less than two there is nothing to loop.
-	loopBetween { |first, last|
-		var range = [first, last].collect { |m| m[0] * 8 + m[1] }.sort, filled = this.filledIn(range), start;
-		if(filled.size > 1) {
-			start = [filled[0] div: 8, filled[0] % 8];
-			this.request(start[0], glides, current != start, start[1], range)
-		};
+	// Plays all sections between two, each with its loop and as often as its repeats, and begins again.
+	// Returns how many there are. With less than two there is no sequence.
+	playBetween { |a, b, atEnd = false|
+		var range = [a, b].sort, filled = this.sectionsIn(range);
+		if(filled.size > 1) { this.request(filled[0], true, this.startOf(filled[0]), range, atEnd) };
 		^filled.size
 	}
-	filledIn { |range| ^(range[0] .. range[1]).select { |i| this.isFilled(i div: 8, i % 8) } }
-	range { ^waiting !? { waiting[\loop] } ? loop }    // of the loop that plays or waits
-	inLoop { |section, moment| var range = this.range; ^range.notNil and: { (section * 8 + moment).inclusivelyBetween(range[0], range[1]) } }
-	isStep { ^waiting.notNil and: { waiting[\step] == true } }
+	sectionsIn { |range| ^(range[0] .. range[1]).reject { |s| this.isEmptySection(s) } }
+	inSequence { |section| var range = if(queued.notNil and: { queued[\whole] }) { queued[\sequence] } { sequence }; ^range.notNil and: { section.inclusivelyBetween(range[0], range[1]) } }
 
-	// The moment after the one that plays, or nil. Moments that are stored inside the loop meanwhile join it.
-	nextInLoop {
-		var filled = this.filledIn(loop), i = current[0] * 8 + current[1], next = filled.detect(_ > i) ? filled[0];
-		^if(next.notNil and: { next != i }) { [next div: 8, next % 8] }
+	request { |section, whole, moment, range, atEnd = false|
+		queued = (section: section, moment: moment, whole: whole, sequence: range, end: atEnd, asked: atEnd);
+		step = nil;
+		if(isPlaying.value.not) { ^this.land(queued) };
+		queued[\at] = if(atEnd and: { this.runs }) { this.passEnd } {
+			var q = quantum.max(6);    // the SEQTRAK changes patterns on a step at the earliest
+			queued[\end] = false;
+			(now + this.lead div: q) + 1 * q
+		};
+		onChange.value
 	}
+
+	// --- loops: every section can have one ---
+
+	// All moments between two, in order. Returns how many there are. With less than two there is nothing to loop.
+	setLoop { |section, a, b|
+		var range = [a, b].sort, filled = this.filledIn(section, range);
+		if(filled.size > 1) { loops[section] = range; selected[section] = filled[0]; this.go(section, filled[0]) };
+		^filled.size
+	}
+	setRepeats { |section, n| repeats[section] = n.clip(1, 64); step = nil; onChange.value }
+	filledIn { |section, range| ^(range[0] .. range[1]).select { |i| this.isFilled(section, i) } }
+	hasLoop { |section| ^loops[section].notNil and: { this.filledIn(section, loops[section]).notEmpty } }
+	// The moments a section plays. Those that are stored inside its loop meanwhile join it.
+	partsOf { |section| ^if(this.hasLoop(section)) { this.filledIn(section, loops[section]) } { [selected[section]] } }
+	startOf { |section| ^this.partsOf(section)[0] }
+	isChosen { |section, i| ^if(this.hasLoop(section)) { i.inclusivelyBetween(*loops[section]) } { selected[section] == i } }
+	stepsOfSection { |section| ^this.partsOf(section).collect { |i| this.stepsOf(section, i) }.sum }
+
+	// What follows the moment that plays: [section, moment], or nil if it just goes on.
+	follower {
+		var s = current[0], parts = this.partsNow, later = parts.detect(_ > current[1]), list, next;
+		if(queued.notNil and: { queued[\section] == s } and: { queued[\whole].not }) { ^nil };    // on its way to another moment
+		if(later.notNil) { ^[s, later] };
+		if(sequence.notNil and: { this.inside(s) } and: { pass + 1 >= repeats[s] }) {
+			list = this.sectionsIn(sequence);
+			next = list.detect(_ > s) ? list[0];
+			if(next.notNil and: { next != s }) { ^[next, this.startOf(next)] }
+		};
+		^if(parts[0] == current[1]) { nil } { [s, parts[0]] }
+	}
+	partsNow { ^if(this.hasLoop(current[0])) { this.partsOf(current[0]) } { [current[1]] } }
+	inside { |section| ^section.inclusivelyBetween(sequence[0], sequence[1]) }
+
+	runs { ^current.notNil and: { since.notNil } }
 	// Whole lengths since the moment began, so changing its length meanwhile keeps the beat.
 	changeAt {
 		var length = this.stepsOf(*current).max(4) * 6;
 		^since + ((now + this.lead - since) div: length + 1 * length)
 	}
-	// Ticks to the next launch or change, for what grows towards it.
-	untilNext { ^this.remaining ?? { if(loop.notNil and: { since.notNil } and: { this.nextInLoop.notNil }) { this.changeAt - now } } }
+	// When the section has played its loop once more
+	passEnd { ^this.changeAt + (this.partsNow.select(_ > current[1]).collect { |i| this.stepsOf(current[0], i).max(4) * 6 }.sum) }
 
-	// Its turn comes one bar before, so everything else can follow the countdown.
-	follow {
-		var at = this.changeAt, next;
-		if(at - now > 96) { ^this };
-		next = this.nextInLoop;
-		if(next.notNil) {
-			waiting = (section: next[0], moment: next[1], glide: glides, whole: false, step: true, at: at);
-			onChange.value
-		}
+	// What changes next, by hand or by itself: section, moment, time, whether it restores everything, whether it was launched. Or nil.
+	upcoming {
+		var next = if(this.runs) { this.follower }, at = if(next.notNil) { this.changeAt };
+		^case
+		{ next.notNil and: { queued.isNil or: { at < queued[\at] } } } { [next[0], next[1], at, false, false] }
+		{ queued.notNil } { [queued[\section], queued[\moment], queued[\at], queued[\whole], true] }
 	}
+	// Ticks to it, for what grows towards it.
+	untilNext { ^this.upcoming !? { |u| u[2] - now } }
 
 	// --- lengths, in steps ---
 
@@ -185,103 +228,123 @@ Sections {
 		if(heard.isEmpty) { heard = (0..10) };
 		^heard.collect { |t| patternSteps[t][values[t]] !? { |p| seqtrak.get(p) } ? 0 }.maxItem.max(0).asInteger !? { |n| if(n > 0) { n } { 128 } }
 	}
-	setLength { |section, i, steps| if(this.isFilled(section, i)) { lengths[section][i] = steps } }
-
-	request { |section, glide, whole, moment, range|
-		waiting = (section: section, moment: moment ? selected[section], glide: glide, whole: whole, loop: range);
-		if(isPlaying.value) {
-			var q = quantum.max(6);    // the SEQTRAK changes patterns on a step at the earliest
-			waiting[\at] = (now + this.lead div: q) + 1 * q;
-			onChange.value
-		} { this.land }
-	}
+	setLength { |section, i, steps| if(this.isFilled(section, i)) { lengths[section][i] = steps; step = nil } }
 
 	// The SEQTRAK decides on the next pattern shortly before its first note, so everything is sent about 40 ms earlier.
 	lead {
 		var tempo = seqtrak.get("/seqtrak/project/tempo") ? 120;
 		^(0.04 * tempo * 24 / 60).roundUp.asInteger.clip(1, 5)
 	}
-	remaining { ^waiting !? { waiting[\at] - now } }
-
 	tick { |count|
-		var restarted = count < now, playing = isPlaying.value;
+		var restarted = count < now, playing = isPlaying.value, lead = this.lead, next;
 		now = count;
 		if(restarted) { fresh = true };
 		// The one that plays starts again with the SEQTRAK. That it plays can be known a little later than its first tick.
-		if(this.isStep and: { restarted or: { playing.not } }) { waiting = nil; onChange.value };
-		if(loop.notNil) {
-			if(playing) {
-				if(restarted) { since = 0 };
-				if(since.isNil) { since = if(fresh) { 0 } { now } };
-				if(waiting.isNil) { this.follow }
-			} { since = nil; if(restarted.not and: { now > 48 }) { fresh = false } }
+		if(step.notNil and: { restarted or: { playing.not } }) { step = nil; onChange.value };
+		if(playing) {
+			if(restarted) { since = 0; ends = nil };
+			if(since.isNil and: { current.notNil }) { since = if(fresh) { 0 } { now } }
+		} { since = nil; ends = nil; if(restarted.not and: { now > 48 }) { fresh = false } };
+		case
+		{ queued.notNil and: { restarted or: { playing.not } or: { now + lead >= queued[\at] } } } { this.land(queued) }
+		{ step.notNil and: { now + lead >= step[\at] } } { this.land(step) }
+		{ ends.notNil and: { now + lead >= ends } } {
+			next = this.follower;
+			if(next.notNil) { this.land((section: next[0], moment: next[1], whole: false, step: true, at: ends)) } { since = ends; pass = pass + 1 }
 		};
-		if(waiting.notNil and: { restarted or: { playing.not } or: { now >= (waiting[\at] - this.lead) } }) { this.land }
+		if(playing and: { this.runs }) {
+			ends = this.changeAt;
+			if(queued.notNil and: { queued[\end] }) { queued[\at] = this.passEnd }
+		};
+		next = if(playing) { this.upcoming };
+		// It is announced one bar before.
+		if(next.notNil and: { next[4].not } and: { step.isNil } and: { next[2] - now <= 96 }) {
+			step = (section: next[0], moment: next[1], whole: false, step: true, at: next[2]);
+			onChange.value
+		};
+		this.steer(next)
 	}
 
-	land {
-		var w = waiting, next = moments[w[\section]][w[\moment]];
-		waiting = nil;
+	land { |w|
+		var next = moments[w[\section]][w[\moment]], same = this.plays(w[\section]);
+		if(w[\step] != true) { queued = nil; sequence = w[\sequence]; pass = 0 } {
+			pass = if(same) { if(w[\moment] <= current[1]) { pass + 1 } { pass } } { 0 }
+		};
+		step = nil;
 		onLand.value(w);
-		this.apply(next, w[\whole] or: { photo.isNil }, if(w[\glide]) { length } { 0 },
-			this.swapMovements(moves[w[\section]][w[\moment]] ? IdentityDictionary.new, w[\glide]));
+		movements !? { movements.replace(moves[w[\section]][w[\moment]] ? IdentityDictionary.new) };
+		this.apply(next, w[\whole] or: { photo.isNil });
 		current = [w[\section], w[\moment]]; photo = next;
-		selected[w[\section]] = w[\moment];
-		if(w[\step] != true) { loop = w[\loop] };    // launched by hand: the loop ends or begins
+		if(this.hasLoop(w[\section]).not) { selected[w[\section]] = w[\moment] };
 		since = if(isPlaying.value and: { w[\at].notNil }) { if(w[\at] - now > this.lead) { now } { w[\at] } };
+		ends = nil;
 		onChange.value(w)
 	}
 
-	// Only the movements of the new moment play on. A glide begins where a movement was, and not at the value below it.
-	// Returns the settings that this concerns.
-	swapMovements { |new, glide|
-		var from = IdentityDictionary.new;
-		if(movements.isNil) { ^from };
-		if(glide) {
-			movements.copyAll.keys.do { |p|
-				if(new[p].isNil and: { params.indexOf(p) !? { |i| i >= 22 and: { excluded.includes(i % 11 + 1).not } } ? false }) { from[p] = seqtrak.get(p) }
-			}
+	// A glide has arrived by now, except for what someone took over.
+	apply { |next, whole|
+		params.do { |p, i|
+			var value = next[i], old = mover.target(p);
+			if(whole.not and: { photo[i] == value }) { value = old };    // live changes stay
+			if(value.notNil and: { taken.includes(p).not }) { mover.cancel(p); layers.set(p, value) }
 		};
-		from.keysValuesDo { |p, raw| layers.set(p, raw) };
-		movements.replace(new);
-		^from
+		this.letGo
 	}
 
-	apply { |next, whole, ticks, moved|
-		var fades = { |t| ticks > 0 and: { excluded.includes(t).not } }, forced = ending.copy, fading = Set.new;
-		ending.clear;
+	// --- glides: the levels move before the change, and arrive together with it ---
+
+	steer { |next|
+		var place = if(glides and: { next.notNil } and: { next[2] - this.lead - now <= length }) { next };
+		if(place != gliding) {
+			this.unglide;
+			if(place.notNil) { this.glide(*place); gliding = place }
+		}
+	}
+	glide { |section, moment, at, whole|
+		var goal = moments[section][moment], new = moves[section][moment], ticks = (at - this.lead - now - 2).max(1);
+		whole = whole or: { photo.isNil };
 		params.do { |p, i|
-			var t = i % 11 + 1, kind = i div: 11, value = next[i];
-			if(whole or: { moved[p].notNil } or: { photo[i] != value } or: { mover.target(p).notNil } or: { kind.inclusivelyBetween(1, 2) and: { forced.includes(t) } }) {
-				case
-				{ kind == 0 } { layers.set(p, value) }
-				// A track that ends fades out first, and gets its volume back once it is muted.
-				{ kind == 1 } {
-					var volume = params[22 + t - 1];
-					if(value > 0 and: { layers.normal(p) == 0 } and: { fades.(t) }) {
-						ending.add(t); fading.add(t);
-						mover.add(volume, nil, 0, ticks, { ending.remove(t); layers.set(p, value); layers.set(volume, next[22 + t - 1]) })
-					} { layers.set(p, value) }
-				}
-				{ kind == 2 and: { fading.includes(t) } } { }
-				{ fades.(t) } { mover.add(p, nil, value, ticks) }
-				{ mover.cancel(p); layers.set(p, value) }
+			var t = i % 11, normal, to, silent = params[11 + t];
+			var changes = { |i| whole or: { photo[i] != goal[i] } };
+			if(i >= 22 and: { excluded.includes(t + 1).not } and: { layers.normal(silent) == 0 }) {    // of a silent track nothing would be heard
+				normal = mover.target(p) ? layers.normal(p);
+				to = if(changes.(i)) { goal[i] } { normal };
+				// A track that ends fades out, and gets its volume back once it is muted.
+				if(i < 33 and: { goal[11 + t] > 0 } and: { changes.(11 + t) }) { to = 0 };
+				if(movements !? { movements.has(p) } ? false) {
+					// From where the movement is. It plays on below, in case the launch is cancelled.
+					if(new.isNil or: { new[p].isNil } or: { to == 0 }) { carried.add(p); mover.add(p, \glide, to, ticks) }
+				} { if(normal.notNil and: { to != layers.normal(p) or: { mover.target(p).notNil } }) { mover.add(p, nil, to, ticks, normal) } }
 			}
 		}
 	}
+	// Cancelled, or another change comes first: the levels go back within a bar.
+	unglide {
+		if(gliding.isNil) { ^this };
+		params.do { |p, i| if(i >= 22) { mover.home(p) !? { |raw| mover.add(p, nil, raw, 96) } } };
+		this.letGo
+	}
+	letGo {
+		carried.do { |p| mover.cancel(p, \glide); layers.release(p, \glide) };
+		carried = List.new; taken.clear; gliding = nil
+	}
 
 	// A finger or a knob takes over.
-	grab { |p| mover.cancel(p) }
+	grab { |p|
+		if(mover.home(p).notNil or: { carried.includes(p) }) { taken.add(p) };
+		if(carried.includes(p)) { carried = carried.reject { |x| x === p }; mover.cancel(p, \glide); layers.release(p, \glide) };
+		mover.cancel(p)
+	}
 
 	// --- one set of moments per project, until superglue ends ---
 
 	open { |number|
 		if(number == loaded) { ^this };
 		if(loaded.notNil) {
-			books[loaded] = [moments, moves, lengths, selected];
+			books[loaded] = [moments, moves, lengths, selected, loops, repeats];
 			this.clear;
 			books[number] !? { |book|
-				#moments, moves, lengths, selected = book;
+				#moments, moves, lengths, selected, loops, repeats = book;
 				// Known beforehand, so that they play as soon as their moment is launched
 				movements !? { movements.ask(moves.flat.reject(_.isNil).collect { |m| m.keys.asArray }.flat) }
 			}
@@ -290,7 +353,7 @@ Sections {
 		onChange.value
 	}
 
-	// --- the scenes of the SEQTRAK: two for each section ---
+	// --- the scenes of the SEQTRAK: two for each section, as its loop ---
 
 	// Only for a project without moments. A scene has patterns, mutes and a length, the levels are those of now.
 	// done is called with the number of scenes, or nil if the SEQTRAK didn't tell them all.
@@ -313,7 +376,7 @@ Sections {
 						lengths[n div: 2][n % 2] = (data[0] << 7 | data[1]) !? { |steps| if(steps > 0) { steps } }
 					}
 				};
-				8.do { |s| selected[s] = moments[s].detectIndex(_.notNil) ? 0 };
+				8.do { |s| selected[s] = moments[s].detectIndex(_.notNil) ? 0; this.setLoop(s, 0, 1) };
 				onChange.value
 			};
 			scenes = nil; importing = nil;

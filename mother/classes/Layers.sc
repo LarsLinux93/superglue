@@ -72,24 +72,26 @@ Mover {
 	*new { |layers| ^super.newCopyArgs(layers).init }
 	init { moves = List.new }
 
-	add { |p, key, to, length, onEnd|
+	// home: the value it goes away from only for now. Then it waits at the end until someone decides.
+	add { |p, key, to, length, home|
 		var from = if(key.isNil) { layers.normal(p) } { layers.seqtrak.get(p) };
 		this.cancel(p, key);
 		if(from.isNil) { ^this };
-		if(length < 1) { this.put(p, key, to); onEnd.value; ^this };
-		moves = moves.add((param: p, key: key, from: from, to: to, start: now, length: length, last: from, onEnd: onEnd))
+		if(length < 1) { ^this.put(p, key, to) };
+		moves = moves.add((param: p, key: key, from: from, to: to, start: now, length: length, last: from, home: home))
 	}
 
 	put { |p, key, raw| if(key.isNil) { layers.set(p, raw) } { layers.hold(p, key, raw) } }
 	find { |p, key| ^moves.detect { |m| m[\param] === p and: { m[\key] == key } } }
 	cancel { |p, key| this.find(p, key) !? { |m| moves = moves.reject { |x| x === m } } }
-	// Where a normal value is going, or nil.
-	target { |p| ^this.find(p) !? { |m| m[\to] } }
+	home { |p| ^this.find(p) !? { |m| m[\home] } }
+	// The normal value a setting really has while it moves, or nil.
+	target { |p| ^this.find(p) !? { |m| m[\home] ? m[\to] } }
 	isEmpty { ^moves.isEmpty }
 
 	// Whoever had to wait is first at the next tick. The end is always on time.
 	tick {
-		var count = 0, ended = List.new, waited = List.new, moved = List.new;
+		var count = 0, waited = List.new, moved = List.new;
 		now = now + 1;
 		moves.do { |m|
 			var used = false, part = (now - m[\start] / m[\length]).min(1), raw = (m[\from] + (m[\to] - m[\from] * part)).round.asInteger;
@@ -97,9 +99,8 @@ Mover {
 				count = count + 1; m[\last] = raw; used = true;
 				this.put(m[\param], m[\key], raw)
 			};
-			if(part == 1) { ended.add(m) } { if(used) { moved.add(m) } { waited.add(m) } }
+			if(part < 1 or: { m[\home].notNil }) { if(used) { moved.add(m) } { waited.add(m) } }
 		};
-		moves = waited ++ moved;    // a new list, see SeqtrakQueue
-		ended.do { |m| m[\onEnd].value }
+		moves = waited ++ moved    // a new list, see SeqtrakQueue
 	}
 }

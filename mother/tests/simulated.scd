@@ -235,14 +235,16 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		down.(120); check.("lengths on the track buttons", [light.("track/4"), light.("track/8")], [[3, \full], [3, \dim10]]); press.(102); up.(120);
 		check.("two bars", [s.quantum, light.("track/1")[0]], [192, 9]); x.started; ticks.(3); press.(112); ticks.(1); check.("in bars", text.value[1], "in 2 bars"); press.(112); s.quantum = 96;
 
-		// A glide: patterns at once, the mixer moves, an ending track fades out first, excluded ones jump.
+		// A glide arrives with the launch: the mixer moves before, an ending track fades out, excluded ones and patterns jump.
 		x.started; ticks.(3); press.(112); ticks.(100); 0.05.wait; x.started; ticks.(3); 0.4.wait; settle.value;
-		down.(76); check.("glide lengths", light.("track/4"), [3, \full]); press.(103); check.("the kick is excluded", [press.(64), light.("track_control/1")][1], [9, \dim10]); press.(113); up.(76);
+		down.(76); check.("glide lengths", light.("track/4"), [3, \full]); press.(103); check.("the kick is excluded", [press.(64), light.("track_control/1")][1], [9, \dim10]); up.(76);
 		check.("Fixed was only borrowed", [s.glides, light.("track_control/1"), light.("track/1")[0]], [false, [9, \full], 9]);
-		ticks.(92); 0.05.wait; check.("jump and fade", [is.("1/pattern_select"), is.("1/volume"), is.("2/mute"), is.("2/volume") > 70], [4, 60, 0, true]);
-		ticks.(48); check.("half way", [absdif(is.("2/volume"), 40) < 5, is.("2/mute")], [true, 0]);
-		ticks.(60); 0.05.wait; check.("muted at the end, volume kept", [is.("2/mute"), is.("2/volume")], [125, 40]);
-		press.(76); check.("tap keeps glides on", [s.glides, light.("button/fixed")], [true, [1, \full]]); press.(76); check.("and off", s.glides, false); s.excluded.clear;
+		press.(76); check.("tap keeps glides on", [s.glides, light.("button/fixed")], [true, [1, \full]]);
+		press.(113); ticks.(46); check.("half way", [is.("1/pattern_select"), is.("1/volume"), absdif(is.("2/volume"), 40) < 5, is.("2/mute")], [0, 100, true, 0]);
+		press.(113); ticks.(97); check.("cancelled: back", [is.("2/volume"), is.("2/mute"), s.current], [80, 0, [0, 0]]);
+		x.started; ticks.(3); press.(113); ticks.(89); check.("faded out", [is.("2/volume") < 4, is.("2/mute"), is.("1/pattern_select")], [true, 0, 0]);
+		ticks.(4); 0.05.wait; check.("lands: muted, volume kept", [is.("1/pattern_select"), is.("1/volume"), is.("2/mute"), is.("2/volume")], [4, 60, 125, 40]);
+		press.(76); check.("and off", s.glides, false); s.excluded.clear;
 
 		// A punch-in grows, isn't stored, and ends by itself with the launch.
 		{

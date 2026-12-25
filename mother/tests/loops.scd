@@ -14,6 +14,9 @@ var tap = { |row, column| down.(row, column); up.(row, column) };
 var turn = { |by| apc.control(0, 90, if(by < 0) { by + 128 } { by }) };
 var at = { |row, column| apc.get("pad/" ++ (7 - row * 8 + column + 1) ++ "/light") };
 var launch5 = { |button| apc.noteOn(0, button, 127); apc.noteOn(0, 116, 127); apc.noteOff(0, 116); apc.noteOff(0, button); 0.02.wait };
+var launch = { |n| apc.noteOn(0, 112 + n, 127); apc.noteOff(0, 112 + n) }, fixed = { |n| apc.noteOn(0, 76, 127); launch.(n); apc.noteOff(0, 76) };
+var both = { |a, b| apc.noteOn(0, 112 + a, 127); apc.noteOn(0, 112 + b, 127); apc.noteOff(0, 112 + b); apc.noteOff(0, 112 + a) };
+var scene1 = { apc.get("scene/1/light") }, scene2 = { apc.get("scene/2/light") };
 var ticks = { |n| n.do { x.tick } }, start = { sim.turn("/seqtrak/live/playing", 1); 0.05.wait; x.started };
 var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patterns ++ [0] ++ mutes ++ (0 ! 8) };
 { try {
@@ -36,6 +39,7 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 	check.("patterns and mutes", [s.moments[0][1].keep(11), s.moments[0][1][11..21]], [1 ! 11, [125] ++ (0 ! 10)]);
 	check.("levels of now", s.moments[2][1][22..32], (1..11) + 50);
 	check.("selected", s.selected.keep(4), [0, 0, 1, 0]);
+	check.("each pair is a loop", s.loops.keep(4), [[0, 1], [0, 1], nil, nil]);
 	check.("lengths", [[0, 0], [0, 1], [1, 0], [1, 1], [2, 1]].collect { |m| s.stepsOf(*m) }, [16, 48, 32, 20, 128]);
 
 	// Overview: a tap chooses when the pad is released, holding and turning sets the length.
@@ -52,45 +56,76 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 	turn.(1); check.("without a pad nothing", s.stepsOf(0, 1), 32);
 	tap.(0, 1); check.("a tap chooses", [s.selected[0], text.value[1]], [1, "moment 2"]); tap.(0, 0);
 
-	s.setLength(0, 1, 32);
-	// A loop from 1.2 to 2.2, pressed the other way round: 2 bars, 2 bars, 20 steps. It begins at the next bar.
+	// A loop from 1.2 to 1.3, pressed the other way round: 2 bars each. It is only prepared, as another section or none plays.
+	s.put(0, 2, s.moments[0][0].copy.put(0, 2), nil, 32); s.setLength(0, 1, 32);
 	settle.value; start.value; ticks.(10); settle.value;
-	down.(1, 1); down.(0, 1); check.("loop", [text.value, s.waiting[\moment]], [["Loop 1.2-2.2", "3 moments"], 1]);
-	check.("its pads are lit", [at.(0, 0), at.(0, 1), at.(1, 0), at.(1, 1), at.(2, 1)], [[3, \dim25], [3, \blink8], [3, \full], [3, \full], [3, \dim25]]);
-	up.(0, 1); up.(1, 1); check.("releasing them chooses nothing", s.waiting[\moment], 1);
-	ticks.(84); check.("not yet", s.current, nil); ticks.(1); check.("begins", [s.current, is.("1/pattern_select"), is.("1/mute"), s.loop], [[0, 1], 1, 125, [1, 9]]);
-	check.("the rest is dim", [at.(0, 1), at.(2, 1), at.(1, 1)], [[3, \pulse4], [3, \dim25], [3, \full]]);
-	// 96 + 192 = 288 is the change to 2.1. It is announced one bar before.
-	check.("room for a punch-in to grow", s.untilNext, 288 - 94); 
+	down.(0, 2); down.(0, 1); check.("loop", [text.value, s.loops[0], s.waiting], [["Section 1", "loop 2-3"], [1, 2], nil]);
+	up.(0, 1); up.(0, 2); check.("releasing them chooses nothing", s.loops[0], [1, 2]);
+	check.("every section shows its loop", [at.(0, 0), at.(0, 1), at.(0, 2), at.(1, 0), at.(2, 1)], [[3, \dim25], [3, \full], [3, \full], [3, \full], [3, \full]]);
+	launch.(0); check.("begins with its first moment", s.waiting[\moment], 1);
+	ticks.(84); check.("not yet", s.current, nil); ticks.(1); check.("plays", [s.current, is.("1/pattern_select"), is.("1/mute"), at.(0, 1)], [[0, 1], 1, 125, [3, \pulse4]]);
+	// It lasts from 96 to 288. The change is announced one bar before.
+	check.("room for a punch-in to grow", s.untilNext, 288 - 94);
 	x.set("/seqtrak/track/5/volume", 99);
-	ticks.(96); check.("not announced yet", s.waiting, nil); ticks.(3); check.("announced", [s.waiting[\section], s.waiting[\moment], at.(1, 0), text.value], [1, 0, [3, \blink8], ["Section 2", "in 4"]]);
-	ticks.(91); check.("before", s.current, [0, 1]); ticks.(3); check.("next section", [s.current, s.selected[1], is.("1/pattern_select"), text.value], [[1, 0], 0, 3, ["Section 2", "moment 1"]]);
+	ticks.(96); check.("not announced yet", s.waiting, nil); ticks.(3); check.("announced", [s.waiting[\moment], at.(0, 2), scene1.value, text.value], [2, [3, \blink8], [1, \full], ["Section 1", "in 4"]]);
+	ticks.(92); check.("before", s.current, [0, 1]); ticks.(1); check.("next moment", [s.current, is.("1/pattern_select"), text.value[1]], [[0, 2], 2, "moment 3"]);
 	check.("your own changes stay", is.("5/volume"), 99);
-	ticks.(192); check.("third", [s.current, is.("1/pattern_select")], [[1, 1], 5]);    // from 480, 20 steps are 120 ticks
-	ticks.(118); check.("still", s.current, [1, 1]); ticks.(2); check.("round again", s.current, [0, 1]);
+	ticks.(192); check.("round again", s.current, [0, 1]);
+	// A length that is changed while it plays keeps the beat. It plays from 480.
+	ticks.(20); s.setLength(0, 1, 16); ticks.(1); check.("shorter", s.waiting !? { s.waiting[\at] }, 576); s.setLength(0, 1, 32); ticks.(1); check.("and back", s.waiting, nil);
+	// A tap on the one that plays stays there.
+	tap.(0, 1); check.("stays", [s.loops[0], s.waiting, s.current], [nil, nil, [0, 1]]); ticks.(378); check.("for good", s.current, [0, 1]);
+	// Now 878. A loop around what plays: it goes on, and changes at 1056.
+	down.(0, 0); down.(0, 1); up.(0, 0); up.(0, 1); check.("another loop", [s.waiting, s.loops[0], text.value[1]], [nil, [0, 1], "loop 1-2"]);
+	ticks.(175); check.("goes on", s.current, [0, 1]); ticks.(1); check.("and joins", s.current, [0, 0]);
+	down.(0, 3); down.(1, 1); check.("two sections", text.value[1], "one section"); up.(0, 3); up.(1, 1); s.setLoop(0, 0, 1); check.("the loop is still there", [s.loops[0], s.waiting], [[0, 1], nil]);
 
-	// A length that is changed while it plays keeps the beat.
-	// It plays from 600. With one bar it ends at the next whole bar after that.
-	s.setLength(0, 1, 16); ticks.(20); check.("shorter", s.waiting !? { s.waiting[\at] }, 696); s.setLength(0, 1, nil); ticks.(80); check.("changes", s.current, [1, 0]);
+	// Fixed + Launch waits for the end of the loop, which goes on meanwhile: 1056 + 96 + 192.
+	fixed.(1); check.("at the end", [s.waiting[\section], s.waiting[\moment], s.waiting[\at], s.glides], [1, 0, 1344, false]);
+	ticks.(1); check.("counts bars", text.value, ["Section 2", "in 4 bars"]);
+	ticks.(95); check.("the loop goes on", [s.current, s.waiting[\section], s.waiting[\at]], [[0, 1], 1, 1344]);
+	fixed.(1); check.("again cancels", [s.waiting, text.value[1]], [nil, "cancelled"]); fixed.(1); launch.(1); check.("without Fixed: earlier", s.waiting[\at], 1248); fixed.(1); check.("with it: later", s.waiting[\at], 1344);
+	s.setLength(0, 1, 16); ticks.(1); check.("follows the length", s.waiting[\at], 1248); s.setLength(0, 1, 32); ticks.(1); check.("again", s.waiting[\at], 1344);
+	ticks.(189); check.("last tick", s.current, [0, 1]); ticks.(1); check.("lands", [s.current, s.loops[0]], [[1, 0], [0, 1]]);
 
-	// Holding on: a tap on the one that plays ends the loop there.
-	tap.(1, 0); check.("stays", [s.loop, s.waiting, s.current], [nil, nil, [1, 0]]); ticks.(400); check.("for good", s.current, [1, 0]);
+	// Holding Launch and turning: how often it plays in a sequence.
+	apc.noteOn(0, 112, 127); check.("held", text.value, ["Section 1", "loop 1-2"]); turn.(1); check.("repeats", [text.value, s.repeats[0]], [["Section 1", "2x = 6 bars"], 2]); apc.noteOff(0, 112); check.("doesn't launch", s.waiting, nil);
+	apc.noteOn(0, 113, 127); turn.(-1); check.("at least one", text.value[1], "1x = 52 steps"); 2.do { turn.(60) }; check.("at most", s.repeats[1], 64); 2.do { turn.(-60) }; apc.noteOff(0, 113);
+	apc.noteOn(0, 119, 127); turn.(1); check.("an empty section", s.repeats[7], 1); apc.noteOff(0, 119);
 
-	// A launch by hand ends the loop when it lands. Cancelled, the loop goes on.
-	x.started; ticks.(10); down.(0, 0); down.(0, 1); up.(0, 0); up.(0, 1); ticks.(90); check.("another loop", [s.current, s.loop], [[0, 0], [0, 1]]);
-	apc.noteOn(0, 114, 127); apc.noteOff(0, 114); check.("launched", s.waiting[\section], 2); check.("loop still there", s.loop, [0, 1]);
-	apc.noteOn(0, 114, 127); apc.noteOff(0, 114); ticks.(95); check.("cancelled: goes on", s.current, [0, 1]);
-	apc.noteOn(0, 114, 127); apc.noteOff(0, 114); ticks.(100); check.("landed: over", [s.current, s.loop], [[2, 1], nil]);
+	// Sections 1 and 2 in sequence, pressed the other way round. Now 1342, it begins at 1440.
+	both.(1, 0); check.("sequence", [text.value, s.waiting[\section], s.sequence], [["Sections 1-2", "2 in sequence"], 0, nil]);
+	ticks.(96); check.("begins", [s.current, s.sequence, scene2.value], [[0, 0], [0, 1], [1, \dim50]]);
+	ticks.(288); check.("the first time over", [s.current, s.pass], [[0, 0], 1]);
+	ticks.(192); check.("announced later", s.waiting !? { s.waiting[\section] }, nil); ticks.(96); check.("the second section", [s.current, s.pass], [[1, 0], 0]);
+	ticks.(192); check.("its loop", s.current, [1, 1]); ticks.(119); check.("still", s.current, [1, 1]); ticks.(1); check.("the first again", [s.current, s.pass], [[0, 0], 0]);
+	// A launch that is cancelled changes nothing, one that lands ends the sequence.
+	launch.(2); launch.(2); check.("cancelled", [s.waiting, s.sequence], [nil, [0, 1]]); launch.(2); ticks.(72); check.("over", [s.current, s.sequence], [[2, 1], nil]); ticks.(1000); check.("a single moment stays", s.current, [2, 1]);
+	// A single moment is repeated too. Now 3398: begins at 3456, section 2 takes 312 ticks, section 3 twice 96.
+	s.setLength(2, 1, 16); s.setRepeats(2, 2); both.(1, 2); ticks.(56); check.("from 2 to 3", s.current, [1, 0]); ticks.(312); check.("section 3", s.current, [2, 1]);
+	ticks.(191); check.("twice", s.current, [2, 1]); ticks.(1); check.("round again", s.current, [1, 0]);
+	both.(5, 6); check.("nothing there", [text.value[1], s.waiting, s.sequence], ["nothing to do", nil, [1, 2]]);
 
-	// Stopping and starting: the moment that plays starts again, and the loop stays.
-	down.(0, 0); down.(0, 1); up.(0, 0); up.(0, 1); ticks.(100); check.("loops", s.loop, [0, 1]);
-	tap.(0, 5); s.setLength(0, 0, 32); sim.turn("/seqtrak/live/playing", 0); 0.05.wait; ticks.(300); check.("stopped: nothing moves", [s.current, s.waiting], [[0, 0], nil]);
-	x.started; ticks.(3); sim.turn("/seqtrak/live/playing", 1); 0.05.wait; ticks.(180); check.("a whole length from the start", s.current, [0, 0]); ticks.(12); check.("then the next", s.current, [0, 1]);
+	// Stopping and starting: the moment that plays starts again, and the sequence stays.
+	sim.turn("/seqtrak/live/playing", 0); 0.05.wait; ticks.(300); check.("stopped: nothing moves", [s.current, s.waiting], [[1, 0], nil]);
+	x.started; ticks.(3); sim.turn("/seqtrak/live/playing", 1); 0.05.wait; ticks.(187); check.("a whole length from the start", s.current, [1, 0]); ticks.(1); check.("then the next", [s.current, s.sequence], [[1, 1], [1, 2]]);
 
-	// Stored inside the loop: joins it. Emptied: left out.
-	apc.noteOn(0, 73, 127); tap.(0, 0); apc.noteOff(0, 73); ticks.(500); check.("one is left: it stays", [s.current, s.waiting], [[0, 1], nil]);
-	apc.noteOn(0, 77, 127); apc.noteOff(0, 77); check.("undone with its length", s.lengths[0][0], 32); ticks.(400); check.("both again", s.current[0], 0);
-	down.(5, 5); down.(6, 5); check.("nothing to loop", text.value[1], "nothing to do"); up.(5, 5); up.(6, 5);
+	// Emptied: left out of the loop. Brought back: joins it again.
+	launch.(1); ticks.(100); check.("section 2 alone", [s.current, s.sequence], [[1, 0], nil]);
+	apc.noteOn(0, 73, 127); tap.(1, 1); apc.noteOff(0, 73); ticks.(500); check.("one is left: it stays", [s.current, s.waiting], [[1, 0], nil]);
+	apc.noteOn(0, 77, 127); apc.noteOff(0, 77); check.("both again", 400.collect { ticks.(1); s.current[1] }.asSet, Set[0, 1]);
+
+	// Glides arrive together with the next moment of a loop. Track 2 goes from 52 to 20 in the last bar of 2.1, and back in the last bar of 2.2.
+	s.moments[1][1][23] = 20; s.setLength(1, 1, 32); s.glides = true; launch.(1); while { s.waiting.notNil } { ticks.(1) }; ticks.(200);
+	while { s.current[1] == 1 } { ticks.(1) }; check.("at its level", is.("2/volume"), 52); ticks.(94); check.("not yet", is.("2/volume"), 52); ticks.(49); check.("half way", is.("2/volume").inclusivelyBetween(33, 39), true);
+	check.("stored values don't glide", s.take[23], 52);
+	ticks.(47); check.("nearly there", [is.("2/volume") <= 21, s.current], [true, [1, 0]]); ticks.(2); check.("there", [is.("2/volume"), s.current], [20, [1, 1]]);
+	// A finger takes over, and the change leaves it alone.
+	ticks.(140); check.("on the way back", is.("2/volume") > 25, true); s.grab(x.table.at("/seqtrak/track/2/volume")); x.set("/seqtrak/track/2/volume", 77); ticks.(60); check.("yours stays", [is.("2/volume"), s.current], [77, [1, 0]]);
+	// Waiting for the end, with a glide of 2 bars
+	s.moments[2][1][24] = 13; s.length = 192; fixed.(2); ticks.(150); check.("glides too early", is.("3/volume"), 53); ticks.(140); check.("in the last bars", is.("3/volume").inclusivelyBetween(20, 45), true);
+	fixed.(2); ticks.(99); check.("cancelled: goes back", is.("3/volume"), 53);
+	s.glides = false; s.length = 96; s.setLength(0, 0, 32);
 
 	// Restoring: a mess in the mixer, in effects, with a movement, a held punch-in and the master bypassed.
 	{
@@ -123,7 +158,7 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 
 	// Another project has its own moments and states.
 	sim.log.clear; sim.turn("/seqtrak/live/project", 4); settle.value; 1.wait; settle.value;
-	check.("empty", [s.loop, s.isEmpty, u.states.saves.size, sim.log.any { |b| b[6] == 0x71 }], [nil, true, 0, false]);
-	sim.turn("/seqtrak/live/project", 3); settle.value; 0.5.wait; check.("and back", [s.isFilled(0, 0), u.states.saves.size], [true, 2])
+	check.("empty", [s.sequence, s.isEmpty, u.states.saves.size, sim.log.any { |b| b[6] == 0x71 }], [nil, true, 0, false]);
+	sim.turn("/seqtrak/live/project", 3); settle.value; 0.5.wait; check.("and back", [s.isFilled(0, 0), u.states.saves.size, s.loops[1], s.repeats[0]], [true, 2, [0, 1], 2])
 } { |e| failed = failed + 1; e.reportError };
 "% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock) )

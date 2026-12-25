@@ -6,7 +6,7 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale;
+	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale;
 	var padsHeld, padsUsed = false, undoUsed = false, <states;    // in Overview: the moments whose pads are held, the first one first
 	var <>silence;    // a function that ends all sounds at once
 	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 7 on the drum page, 8 to 15 on the other one
@@ -80,7 +80,7 @@ Surface {
 		sections.movements = movements;
 		states = States(seqtrak, mover, movements);
 		sections.onLand = { this.endPunches };
-		sections.onChange = { |landed| this.drawLaunch; if(landed.notNil and: { this.mayCount(landed) }) { this.showLanded(landed) } };
+		sections.onChange = { |landed| this.drawLaunch; if(landed.notNil and: { this.mayCount(landed) } and: { sections.queued.isNil }) { this.showLanded(landed) } };
 		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); punches.tick(count); pagePunches.tick; mover.tick; movements.tick(count); this.countdown };
 		watcher = { |p| shownSet.includes(p) };
 		seqtrak.watchers.add(watcher);
@@ -240,26 +240,24 @@ Surface {
 		}
 	}
 
-	// Dim = filled, bright = selected or in the loop, moving = plays or waits.
+	// Dim = filled, bright = selected or in the section's loop, moving = plays or waits.
 	drawMoment { |s, i, pad|
-		var next = sections.waiting;
 		apc.set("pad/" ++ (pad + 1) ++ "/light", case
 			{ sections.isFilled(s, i).not } { [\off] }
-			{ next.notNil and: { next[\section] == s } and: { next[\moment] == i } } { [\white, \blink8] }
+			{ [sections.queued, sections.step].any { |w| w.notNil and: { w[\section] == s } and: { w[\moment] == i } } } { [\white, \blink8] }
 			{ sections.current == [s, i] } { [\white, \pulse4] }
-			{ sections.inLoop(s, i) } { [\white, \full] }
-			{ [\white, if(sections.selected[s] == i and: { sections.range.isNil }) { \full } { \dim25 }] })
+			{ [\white, if(sections.isChosen(s, i)) { \full } { \dim25 }] })
 	}
 
-	// Launch buttons: off = empty, dim = filled, bright = plays, blinking = waits for its turn.
+	// Launch buttons: off = empty, dim = filled, half = in the sequence, bright = plays, blinking = waits for its turn.
 	drawLaunch {
 		var next = sections.waiting, soon = next.notNil and: { sections.remaining <= 96 };
 		8.do { |s|
 			apc.set("scene/" ++ (s + 1) ++ "/light", case
-				{ next.notNil and: { next[\section] == s } } { [1, if(soon) { \blink8 } { \blink4 }] }
+				{ next.notNil and: { next[\section] == s } and: { next[\step] != true or: { sections.plays(s).not } } } { [1, if(soon) { \blink8 } { \blink4 }] }
 				{ sections.isEmptySection(s) } { [\off] }
 				{ sections.current !? { sections.current[0] == s } ? false } { [1, \full] }
-				{ [1, \dim10] })
+				{ [1, if(sections.inSequence(s)) { \dim50 } { \dim10 }] })
 		};
 		if(this.overview) { this.drawPads } { if(launchHeld.notNil) { this.drawColumn(7) } };
 		#[up, down].do { |b| apc.set("button/" ++ b ++ "/light", [if(launchHeld.notNil) { 1 } { 0 }]) };
@@ -548,7 +546,8 @@ Surface {
 
 	// --- sections ---
 
-	// A tap launches, so that happens when the button is released. Holding it shows and chooses the moments.
+	// A tap launches, so that happens when the button is released. Holding it shows and chooses the moments, and the encoder sets
+	// the repeats. Another one meanwhile makes a sequence. With Fixed, a launch waits for the end of the section that plays.
 	launchButton { |s, on|
 		var result;
 		if(on and: { s == 7 } and: { this.isDown("shift") }) { ^this.panic };
@@ -561,16 +560,17 @@ Surface {
 				this.titleLater;
 				^this
 			};
-			this.leaveMoments;
-			launchHeld = s; launchUsed = false;
 			if(this.isDown("fixed")) { fixedUsed = true };
+			if(launchHeld.notNil and: { launchHeld != s }) { launchUsed = true; ^this.makeSequence(launchHeld, s) };
+			this.leaveMoments;
+			launchHeld = s; launchUsed = false; launchEnd = this.isDown("fixed");
 			this.drawColumn(7); this.drawLaunch; this.showSelected
 		} {
 			if(launchHeld != s) { ^this };
 			this.leaveMoments;
 			if(launchUsed.not and: { patterns.busy.notNil }) { launchUsed = true; this.write("Pattern", "wait") };
 			if(launchUsed.not) {
-				result = sections.launch(s, sections.glides or: { this.isDown("fixed") });
+				result = sections.launch(s, launchEnd or: { this.isDown("fixed") });
 				if(#[empty, cancelled].includes(result)) { this.write("Section " ++ (s + 1), result.asString) }
 			};
 			this.titleLater
@@ -605,7 +605,7 @@ Surface {
 	}
 
 	// Overview: a tap chooses a moment, so that happens when the pad is released. Holding it shows its length, and the encoder
-	// changes that. Another pad meanwhile makes a loop. With Duplicate or Clear held, a pad stores or empties its moment.
+	// changes that. Another pad of the section meanwhile makes a loop. With Duplicate or Clear held, a pad stores or empties its moment.
 	overviewPad { |s, i|
 		var line = "Section " ++ (s + 1);
 		if(launchHeld.notNil) { launchUsed = true };
@@ -627,11 +627,29 @@ Surface {
 	}
 
 	makeLoop { |a, b|
-		var place = { |m| (m[0] + 1).asString ++ "." ++ (m[1] + 1) }, ends = if(a[0] * 8 + a[1] > (b[0] * 8 + b[1])) { [b, a] } { [a, b] }, n;
+		var n;
+		if(a[0] != b[0]) { ^this.write("Loop", "one section") };
 		if(patterns.busy.notNil) { ^this.write("Pattern", "wait") };
-		n = sections.loopBetween(a, b);
-		this.write("Loop " ++ place.(ends[0]) ++ "-" ++ place.(ends[1]), if(n > 1) { n.asString ++ " moments" } { "nothing to do" })
+		n = sections.setLoop(a[0], a[1], b[1]);
+		this.write("Section " ++ (a[0] + 1), if(n > 1) { this.loopText(a[0]) } { "nothing to do" })
 	}
+	loopText { |s| var l = sections.loops[s]; ^"loop " ++ (l[0] + 1) ++ "-" ++ (l[1] + 1) }
+
+	makeSequence { |a, b|
+		var n, ends = [a, b].sort + 1;
+		if(patterns.busy.notNil) { ^this.write("Pattern", "wait") };
+		n = sections.playBetween(a, b, launchEnd or: { this.isDown("fixed") });
+		this.write("Sections " ++ ends[0] ++ "-" ++ ends[1], if(n > 1) { n.asString ++ " in sequence" } { "nothing to do" })
+	}
+
+	// How often a section plays in a sequence
+	turnRepeats { |by|
+		if(sections.isEmptySection(launchHeld)) { ^this };
+		launchUsed = true;
+		sections.setRepeats(launchHeld, sections.repeats[launchHeld] + by);
+		this.write("Section " ++ (launchHeld + 1), sections.repeats[launchHeld].asString ++ "x = " ++ this.barsText(sections.stepsOfSection(launchHeld) * sections.repeats[launchHeld]))
+	}
+	barsText { |steps| ^if(steps % 16 > 0) { steps.asString ++ " steps" } { (steps div: 16).asString ++ if(steps == 16) { " bar" } { " bars" } } }
 
 	// 0 to 128 bars, 0 is automatic. Shift changes it by single bars, also from the automatic length.
 	turnLength { |by|
@@ -649,10 +667,9 @@ Surface {
 		this.showLength(*m)
 	}
 	showLength { |s, i|
-		var steps, bars, text;
+		var text;
 		if(sections.isFilled(s, i).not) { ^this.write("Section " ++ (s + 1), "empty") };
-		steps = sections.stepsOf(s, i); bars = steps div: 16;
-		text = if(steps % 16 > 0) { steps.asString ++ " steps" } { bars.asString ++ if(bars == 1) { " bar" } { " bars" } };
+		text = this.barsText(sections.stepsOf(s, i));
 		if(sections.lengths[s][i].isNil) { text = "auto " ++ text };
 		this.write("Moment " ++ (s + 1) ++ "." ++ (i + 1), text)
 	}
@@ -664,14 +681,14 @@ Surface {
 	stepMoment { |by|
 		if(launchHeld.notNil) {
 			launchUsed = true;
-			if(sections.step(launchHeld, by)) { this.showSelected }
+			if(sections.stepBy(launchHeld, by)) { this.showSelected }
 		}
 	}
 	drawPads { 8.do { |c| this.drawColumn(c) } }
 
 	showSelected {
 		this.write("Section " ++ (launchHeld + 1),
-			if(sections.isEmptySection(launchHeld)) { "empty" } { "moment " ++ (sections.selected[launchHeld] + 1) })
+			case { sections.isEmptySection(launchHeld) } { "empty" } { sections.hasLoop(launchHeld) } { this.loopText(launchHeld) } { "moment " ++ (sections.selected[launchHeld] + 1) })
 	}
 	showLanded { |w| this.write("Section " ++ (w[\section] + 1), "moment " ++ (w[\moment] + 1)); this.titleLater }
 
@@ -725,7 +742,7 @@ Surface {
 			if(slot < 6 and: { patterns.busy != t }) { seqtrak.set(this.param(t, "pattern_select"), slot, this) };
 			^this
 		};
-		if(sections.waiting.notNil) { ^done.("").value(\waiting) };    // it could change the pattern in the middle
+		if(sections.waiting.notNil and: { sections.untilNext <= 192 }) { ^done.("").value(\waiting) };    // it could change the pattern in the middle
 		case
 		{ this.isDown("undo") and: { shift } } {
 			if(slot > 5) { ^this };
@@ -788,6 +805,7 @@ Surface {
 			^this.showQuantize
 		};
 		if(padsHeld.notEmpty) { ^this.turnLength(steps) };
+		if(launchHeld.notNil) { ^this.turnRepeats(steps) };
 		if(apc.get('button/tempo') == [127] and: { tempo.notNil }) { turned = true; this.setTempo(tempo + steps) }
 	}
 
