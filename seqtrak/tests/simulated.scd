@@ -110,6 +110,25 @@ client[\addr] = recorder.(got); other[\addr] = recorder.(otherGot);
 	me.sendMsg("/seqtrak/watch", "/seqtrak/track/7/volume"); 0.2.wait;
 	check.("answers over the network", n.collect { |m| m[1].round(0.001) }.asArray, [0.331]);
 
+	// Started without the SEQTRAK: nothing is sent, as it would reach other devices. Plugged in later, its values are read.
+	{
+		var y = Seqtrak.new(t), s2 = SeqtrakSimulator(y), there = nil, notes = List.new, seen = List.new, m, volume = "/seqtrak/track/2/volume";
+		var out = (uid: 0, sysex: { |self, bytes| seen.add(self.uid); s2.receive(bytes) },
+			noteOn: { |self ... a| notes.add([self.uid] ++ a) }, noteOff: { |self ... a| notes.add([self.uid] ++ a) });
+		y.watchers.add({ |p| p === t.at(volume) });
+		s2.memory[t.at(volume).address] = [55];
+		m = SeqtrakMIDI(y, out, { there });
+		y.read([t.at(volume)]); m.note(1, 60, 99); 1.5.wait;
+		check.("nothing is sent while away", [seen.size, notes.size, y.get(volume)], [0, 0, nil]);
+		there = (uid: 77); s2.silent = true; 1.5.wait; s2.silent = false; 3.5.wait;    // it needs a moment to start
+		check.("values after plugging in", y.get(volume), 55);
+		m.note(1, 60, 99); m.note(1, 60, 0); check.("only to the SEQTRAK", [notes.asArray, seen.asSet.asArray], [[[77, 1, 60, 99], [77, 1, 60, 0]], [77]]);
+		there = nil; 1.2.wait; seen.clear; y.set(volume, 60); 0.1.wait; check.("nothing after unplugging", seen.size, 0);
+		s2.memory[t.at(volume).address] = [33]; there = (uid: 78); 3.5.wait;
+		check.("new values and number", [y.get(volume), out[\uid]], [33, 78]);
+		m.free
+	}.value;
+
 	"% passed, % failed (% s)".format(passed, failed, (Main.elapsedTime - start).round(0.1)).postln;
 	failed.min(1).exit;
 } { |e| e.reportError; 1.exit } }.fork(AppClock);

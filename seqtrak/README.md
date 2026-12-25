@@ -3,7 +3,7 @@
 13,000 parameters with readable addresses, so a TouchOSC page needs no SysEx. [ADDRESSES.md](ADDRESSES.md) lists them all.
 
     x = Seqtrak.new;
-    SeqtrakMIDI(x, MIDIOut(0));    // after MIDIClient.init, with the SEQTRAK connected
+    SeqtrakMIDI(x, MIDIOut(0));    // after MIDIClient.init, the SEQTRAK can be plugged in later
     SeqtrakOSC(x);
 
     x.set("/seqtrak/track/5/volume", 90);

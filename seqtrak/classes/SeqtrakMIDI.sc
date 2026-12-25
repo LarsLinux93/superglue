@@ -1,33 +1,47 @@
 // Connects a Seqtrak to SuperCollider's MIDI. The caller chooses the output and has initialised MIDIClient.
-// It sends to the SEQTRAK only, even if other devices are connected to the same output.
+// It sends to the SEQTRAK only, even if other devices are connected to the same output, and nothing while it is away.
+// It can be plugged in at any time: its values are then read again.
 SeqtrakMIDI {
-	var <seqtrak, <out, functions, sources, searched = -10;
+	var <seqtrak, <out, <>finder, <connected = false, answered = false, looking = true, functions, sources;
 
-	*new { |seqtrak, out| ^super.newCopyArgs(seqtrak, out).init }
+	// finder: a function that returns the SEQTRAK's destination or nil, for tests
+	*new { |seqtrak, out, finder| ^super.newCopyArgs(seqtrak, out, finder).init }
 
 	init {
 		sources = IdentityDictionary.new;
 		out.latency = 0;    // otherwise notes come 0.2 s late
-		this.find;
-		seqtrak.send = { |bytes| if(bytes.size == 1) { out.start } { out.sysex(bytes) } };    // a single byte is Start
-		seqtrak.onSilence = seqtrak.onSilence.addFunc({ this.find });
+		finder = finder ?? { { MIDIClient.list; MIDIClient.destinations.detect { |d| d.device.containsi("seqtrak") } } };
+		seqtrak.send = { |bytes| if(connected) { if(bytes.size == 1) { out.start } { out.sysex(bytes) } } };    // a single byte is Start
+		this.look;
+		SystemClock.sched(1, { if(looking) { this.look; 1 } });
 		// SysEx names its device, controls and programs don't: other controllers may share the input.
 		functions = (
 			sysex: { |source, bytes| seqtrak.sysex(bytes) },
 			control: { |source, channel, number, value| if(this.isSeqtrak(source)) { seqtrak.control(channel, number, value) } },
 			program: { |source, channel, value| if(this.isSeqtrak(source)) { seqtrak.program(channel) } }
 		);
-		functions.keysValuesDo { |type, f| MIDIIn.addFuncTo(type, f) };
-		seqtrak.read(seqtrak.table.under("/seqtrak/live"));    // to notice later when the project changes
+		functions.keysValuesDo { |type, f| MIDIIn.addFuncTo(type, f) }
 	}
 
-	// Its number can change when it is plugged in again.
-	find {
-		if(Main.elapsedTime - searched > 2) {
-			searched = Main.elapsedTime;
-			MIDIClient.list;
+	// Without a destination, notes would go to every device on this output.
+	note { |channel, note, velocity|
+		if(connected) { if(velocity > 0) { out.noteOn(channel, note, velocity) } { out.noteOff(channel, note, 0) } }
+	}
+
+	look {
+		var found = finder.value, project = seqtrak.param("/seqtrak/live/project");
+		if(found.isNil) { connected = false; ^this };
+		// Its number can change when it is plugged in again.
+		if(connected.not or: { out.uid != found.uid }) {
+			out.uid = found.uid; connected = true; answered = false;
 			sources.clear;
-			MIDIClient.destinations.detect { |d| d.device.containsi("seqtrak") } !? { |d| out.uid = d.uid }
+			seqtrak.forget([project])
+		};
+		// It needs a moment to start, so ask until it answers. It may hold other values now.
+		if(answered.not) {
+			if(seqtrak.get(project).notNil) { answered = true; seqtrak.reload("/seqtrak") } {
+				seqtrak.read(seqtrak.table.under("/seqtrak/live"))    // also to notice when the project changes
+			}
 		}
 	}
 
@@ -40,5 +54,5 @@ SeqtrakMIDI {
 		^sources[source]
 	}
 
-	free { functions.keysValuesDo { |type, f| MIDIIn.removeFuncFrom(type, f) }; seqtrak.send = nil }
+	free { looking = false; functions.keysValuesDo { |type, f| MIDIIn.removeFuncFrom(type, f) }; seqtrak.send = nil }
 }

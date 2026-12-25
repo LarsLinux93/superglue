@@ -9,9 +9,7 @@ SeqtrakOSC(~seqtrak);
 APC64MIDI(~apc64);
 APC64OSC(~apc64);
 
-~surface = Surface(~seqtrak, ~apc64, { |channel, note, velocity|
-	if(velocity > 0) { ~seqtrakMIDI.out.noteOn(channel, note, velocity) } { ~seqtrakMIDI.out.noteOff(channel, note, 0) }
-});
+~surface = Surface(~seqtrak, ~apc64, { |channel, note, velocity| ~seqtrakMIDI.note(channel, note, velocity) });
 
 VisualizerMIDI(~seqtrakMIDI);    // notes and master effects, on the port "Midi Through"
 
