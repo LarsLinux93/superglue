@@ -94,11 +94,11 @@ var ticks = { |n| n.do { x.tick } };
 		sim.turn("/seqtrak/live/playing", 1); 0.05.wait;
 		// They belong to a moment, also in its file.
 		{
-			var s = u.sections, dir = "/tmp/superglue-master-" ++ 100000.rand, y, loop = v.copyAll[knob], other;
+			var s = u.sections, dir = "/tmp/superglue-master-" ++ 100000.rand, y, loop = v.copyAll[knob], other, beat = x.onTick;
 			s.clear; s.storeAt(0, 1); v.removeTrack(14); check.("removed", [v.has(knob), x.get(knob)], [false, -1]); s.storeAt(0, 0);
 			s.quantum = 6; s.selected[0] = 1; s.launch(0); while { s.waiting.notNil } { x.tick }; check.("launched", v.copyAll[knob], loop);
 			s.selected[0] = 0; s.launch(0); while { s.waiting.notNil } { x.tick }; check.("another without", [v.has(knob), x.get(knob)], [false, -1]);
-			other = Surface(x, apc, {}, dir); settle.value; other.sections.moments[0][1] = s.moments[0][1]; other.sections.moves[0][1] = s.moves[0][1]; other.sections.save; other.free;
+			other = Surface(x, apc, {}, dir); settle.value; other.sections.moments[0][1] = s.moments[0][1]; other.sections.moves[0][1] = s.moves[0][1]; other.sections.save; other.free; x.onTick = beat;
 			y = Sections(x, u.mover, { false }, dir); y.movements = v; y.load; check.("from the file", y.moves[0][1] !? { |a| a.keys.detect { |p| p.path == '/master/knob/5' } !? { |p| a[p] } }, loop); y.free;
 			File.deleteAll(dir)
 		}.value;
@@ -118,6 +118,55 @@ var ticks = { |n| n.do { x.tick } };
 	u.selectTrack(14); u.selectTrack(15); check.("also later", (x.norm(m.vj[7]) * 127).round.asInteger, 63);
 	press.(71); down.(0); by.(0, 0.2); ticks.(10); lift.(0); check.("vj movement", [u.movements.has(m.vj[0]), x.get(m.vj[0]) == 64], [true, false]);
 	u.movements.removeTrack(15); check.("removed: back to where it was", [x.get(m.vj[0]), visuals.last], [64, [0, 64]]);
+
+	// Master punch-ins
+	{
+		var told = List.new, ctl = u.punches.controls, vals = { ctl.collect { |p| x.get(p) } }, rest = vals.value, seen, all = { (1..3).collect { |n| (1..2).collect { |k| mem.("master_effect/%/parameter/%".format(n, k)) } } }, before, sends, dur;
+		u.onPunch = { |n, on| told.add([n, on]) }; settle.value; before = all.value; sends = u.sections.take;
+		press.(111); check.("row", (1..8).collect { |i| light.("track_control/" ++ i)[0] }, [45, 0, 0, 0, 3, 3, 3, 3]);
+		ticks.(96 - (x.ticks % 96)); knobs.clear;
+		8.do { |n|
+			var note = 68 + (n % 4), name = MasterPunches.list[n][0];
+			if(n > 3) { apc.noteOn(0, 120, 127) };
+			ticks.(96 - (x.ticks % 96)); apc.noteOn(0, note, 127);
+			if(n > 3) { apc.noteOff(0, 120) };
+			check.(name ++ " shown", [text.value, light.("track_control/" ++ (note - 63))[1]], [[name, Sections.rateNames[Sections.rates.indexOf(MasterPunches.list[n][1])]], \full]);
+			seen = 96.collect { var v = vals.value; x.tick; v };
+			check.(name ++ " moves", [seen.asSet.size > #[5, 5, 5, 5, 20, 1, 1, 20][n], seen.flat.every { |v| v.inclusivelyBetween(-1, 127) }], [true, true]);
+			switch(n,
+				0, { check.("one after the other", [0, 6, 12].collect { |t| seen[t].keep(3) }.collect { |v, i| v[i] }, [127, 127, 0].collect { |v, i| if(m.knobPosition(i) > 63) { 0 } { 127 } }) },
+				1, { check.("repeats every half bar", seen.copyRange(6, 47), seen.copyRange(54, 95)) },
+				2, { check.("its own lengths", [0, 18, 36, 54].collect { |t| seen[t][0] } .asSet.size, 1) },
+				3, { check.("grows", seen[95][5] > seen[10][5], true); check.("low-pass closes further", seen.collect(_[3]).keep(20).minItem > seen.collect(_[3]).drop(76).minItem, true) },
+				5, { check.("knobs left alone", seen.flop.keep(5).every { |v| v.asSet.size == 1 }, true) });
+			apc.noteOff(0, note); 0.02.wait; check.(name ++ " ends at rest", vals.value, rest)
+		};
+		check.("told the visualizer", told.asArray, [4, 5, 6, 7, 12, 13, 14, 15].collect { |n| [[n, true], [n, false]] }.flatten(1));
+		check.("but not what they change", knobs.size, 0);
+		0.6.wait; settle.value; check.("everything is back", [all.value, u.sections.take], [before, sends]);
+		// The rate, with the track buttons while it is held
+		{
+			var states = { |n| n.collect { x.tick; x.get(ctl[3]) }.separate { |a, b| a != b }.size }, usual, slow, quantum = u.sections.quantum;
+			ticks.(96 - (x.ticks % 96)); apc.noteOn(0, 70, 127); check.("rates on the track buttons", (1..8).collect { |i| light.("track/" ++ i) }, 8.collect { |i| [3, if(i == 6) { \full } { \dim10 }] });
+			usual = states.(96); press.(105); check.("chosen", [u.punches.rates[2], text.value, light.("track/6")[1], light.("track/7")[1]], [12, ["Polyrhythm", "1/8"], \full, \dim10]);
+			ticks.(96 - (x.ticks % 96)); slow = states.(96); check.("half as fast", (usual / slow).round(0.5), 2.0);
+			apc.noteOff(0, 70); check.("track buttons are back", [u.track, light.("track/8")[1], light.("track/7")], [15, \full, [3, \dim10]]);
+			apc.noteOn(0, 70, 127); check.("remembered", [text.value, u.punches.rates[3]], [["Polyrhythm", "1/8"], 24]);
+			apc.noteOn(0, 71, 127); press.(104); check.("the newest one", [u.punches.rates[2], u.punches.rates[3]], [12, 24]); press.(107); apc.noteOff(0, 71); check.("the other again", [u.punches.rates[3], light.("track/6")[1]], [3, \full]); apc.noteOff(0, 70);
+			// Shift chooses the punch-in, then the track buttons are for its rate and not for the launches.
+			apc.noteOn(0, 120, 127); apc.noteOn(0, 71, 127); press.(103); check.("with Shift", [u.punches.rates[7], u.sections.quantum], [96, quantum]); press.(102); check.("two bars", u.punches.rates[7], 192); apc.noteOff(0, 71); apc.noteOff(0, 120);
+			// Every rate of every one stays in range and ends at rest.
+			check.("all rates", 8.collect { |n| Sections.rates.every { |r| var ok; u.punches.setRate(n, r); u.punches.begin(n, 40); ok = 50.collect { x.tick; vals.value }.flat.every { |v| v.inclusivelyBetween(-1, 127) }; u.punches.end(n); 0.02.wait; ok and: { vals.value == rest } } }, true ! 8);
+			8.do { |n| u.punches.setRate(n, MasterPunches.list[n][1]) }; 0.6.wait; settle.value
+		}.value;
+		// Two at once, a finger on a strip above them, and a launch that ends them
+		u.selectTrack(14); apc.noteOn(0, 68, 127); apc.noteOn(0, 71, 127); ticks.(7); down.(4); by.(4, 0.1); seen = 24.collect { x.tick; x.get(ctl[4]) }; check.("the finger wins", [seen.asSet.size, knobs.size > 0], [1, true]);
+		lift.(4); apc.noteOff(0, 68); ticks.(5); u.endPunches; 0.02.wait; check.("all ended", [vals.value, light.("track_control/8")], [rest, [3, \dim10]]); apc.noteOff(0, 71);
+		knobs.clear; apc.noteOn(0, 69, 127); ticks.(20); u.letGo; check.("unplugged", [vals.value, knobs.size], [rest, 0]);
+		// How long a tick takes with the busiest one
+		apc.noteOn(0, 71, 127); m.onControl = {}; sends = { { 192.do { x.tick } }.bench(false) / 0.192 }; dur = sends.value; apc.noteOff(0, 71); "a tick takes % ms with Saws, % without".format(dur.round(0.01), sends.value.round(0.01)).postln;
+		0.6.wait; settle.value; u.onPunch = nil; press.(109)
+	}.value;
 
 	// Another project while a knob is held: nothing of the old one is written.
 	u.selectTrack(14); down.(4); by.(4, 0.2); sim.log.clear; sim.turn("/seqtrak/live/project", 3); 0.02.wait;

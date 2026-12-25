@@ -6,9 +6,9 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, fingers;
+	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, <punches, fingers, stale;
 	var <>silence;    // a function that ends all sounds at once
-	var <>onPunch;    // called when a punch-in begins or ends: its number (0 to 7 on the drum page, then 8 to 15) and true or false
+	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 3: drum page, 8 to 11: other page, 4 to 7 and 12 to 15: master, without and with Shift
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -67,6 +67,7 @@ Surface {
 		movements = Movements(layers, { seqtrak.get(this.transport[0]) == 1 });
 		movements.onChange = { this.drawRow; 8.do { |i| this.drawStrip(i) } };
 		master = Master(seqtrak, layers);
+		punches = MasterPunches(master, layers);
 		master.onReady = { if(track == 14) { this.rebuild } };
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 }, folder);
 		patterns = Patterns(seqtrak, { seqtrak.get(this.transport[0]) == 1 });
@@ -74,7 +75,7 @@ Surface {
 		sections.movements = movements;
 		sections.onLand = { this.endPunches };
 		sections.onChange = { |landed| this.drawLaunch; landed !? { this.showLanded(landed) } };
-		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); mover.tick; movements.tick(count); this.countdown };
+		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); punches.tick(count); mover.tick; movements.tick(count); this.countdown };
 		watcher = { |p| shownSet.includes(p) };
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this); apc.addDependant(this);
@@ -264,8 +265,9 @@ Surface {
 		apc.set("button/undo/light", [if(undo) { 1 } { 0 }, \dim10])
 	}
 
-	// Shift and Fixed borrow the track buttons for the lengths printed on them.
-	lengths { ^case { this.isDown("shift") } { \quantum } { this.isDown("fixed") } { \length } }
+	// A held master punch-in, Shift and Fixed borrow the track buttons for the lengths printed on them.
+	heldMaster { var h = rowHeld.reverse.detect { |h| h[\master].notNil }; ^h !? { h[\master] } }
+	lengths { ^case { this.heldMaster.notNil } { \rate } { this.isDown("shift") } { \quantum } { this.isDown("fixed") } { \length } }
 	isDown { |name| ^apc.get("button/" ++ name) == [127] }
 
 	drawTracks {
@@ -274,7 +276,7 @@ Surface {
 		8.do { |c|
 			var t = this.trackAt(c), lengths = this.lengths;
 			if(lengths.notNil) {
-				var now = if(lengths == \quantum) { sections.quantum } { sections.length };
+				var now = switch(lengths, \rate, { punches.rates[this.heldMaster] }, \quantum, { sections.quantum }, { sections.length });
 				apc.set("track/" ++ (c + 1) ++ "/light", [\white, if(Sections.rates[c] == now) { \full } { \dim10 }])
 			} { apc.set("track/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(t == track) { \full } { \dim10 }] }) }
 		}
@@ -298,7 +300,7 @@ Surface {
 			// While Fixed is held: which tracks glide. Punch-ins: the buttons that have an effect.
 			if(fixed) { bright = t !? { sections.excluded.includes(t).not } };
 			if(row == \punch and: { fixed.not }) {
-				t = if(c == 0) { this.groupTracks[0] };
+				t = case { c == 0 } { this.groupTracks[0] } { c > 3 } { 14 };
 				bright = t !? { rowHeld.any { |h| h[\punch] == c } }
 			};
 			if(row == \arm and: { fixed.not }) { bright = t !? { movements.armed.includes(t) or: { movements.isOn(t) } } };
@@ -477,9 +479,21 @@ Surface {
 		movements.toggle(t)
 	}
 
-	// Punch-ins on all tracks of the page. So far there is one: a high-pass that grows, up to a waiting launch or for one bar.
+	// Punch-ins. The right half plays the master channel and is the same on both pages, with Shift there are four more.
+	// The left half is for all tracks of the page. So far there is one: a high-pass.
+	// Those that grow do so up to a waiting launch, or for one bar.
 	punch { |column|
-		var h;
+		var h, length = sections.remaining !? { |r| (r - sections.lead).max(1) } ? 96, n;
+		if(column > 3) {
+			n = column - 4 + if(this.isDown("shift")) { 4 } { 0 };
+			h = (column: column, punch: column, master: n, number: if(n < 4) { 4 } { 8 } + n);
+			rowHeld.add(h);
+			punches.begin(n, length);
+			onPunch.value(h[\number], true);
+			this.write(MasterPunches.list[n][0], this.lengthName(punches.rates[n]));
+			this.drawTracks;
+			^this.drawRow
+		};
 		if(column != 0) { ^this };
 		h = (column: column, punch: column, number: page * 8 + column, time: Main.elapsedTime,
 			params: this.groupTracks.select { |t| t <= Master.last and: { seqtrak.text(this.filterType(t)) == "LP-HP FILTER" } }.collect { |t| this.filter(t) });
@@ -487,11 +501,12 @@ Surface {
 		if(h[\params].notEmpty) { onPunch.value(h[\number], true) };    // without that filter there is nothing to hear
 		h[\params].do { |p|
 			var v = seqtrak.valueOf(p);
-			mover.add(p, \punch, v.unnorm(highPass), sections.remaining !? { |r| (r - sections.lead).max(1) } ? 96)
+			mover.add(p, \punch, v.unnorm(highPass), length)
 		};
 		this.drawRow
 	}
 	endPunch { |h|
+		if(h[\master].notNil) { punches.end(h[\master]); onPunch.value(h[\number], false); this.drawTracks; ^this.titleLater };
 		h[\params].do { |p| mover.cancel(p, \punch); layers.release(p, \punch) };
 		if(h[\params].notEmpty) { onPunch.value(h[\number], false) }
 	}
@@ -587,6 +602,8 @@ Surface {
 	lengthName { |ticks| ^Sections.rateNames[Sections.rates.indexOf(ticks)] }
 
 	chooseLength { |i|
+		var n = this.heldMaster;
+		if(n.notNil) { punches.setRate(n, Sections.rates[i]); this.write(MasterPunches.list[n][0], Sections.rateNames[i]); ^this.drawTracks };
 		if(this.lengths == \quantum) { sections.quantum = Sections.rates[i]; this.write("Launch", Sections.rateNames[i]) } {
 			fixedUsed = true; sections.length = Sections.rates[i]; this.write("Glide", Sections.rateNames[i])
 		};
@@ -773,7 +790,7 @@ Surface {
 	update { |object, what, a, b, c|
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
-			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget };
+			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; rowHeld.select { |h| h[\master].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; this.drawRow };
 			layers.changedElsewhere(a, b, c);
 			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
 			this.valueChanged(a)
@@ -792,7 +809,16 @@ Surface {
 			this.columnOf(t) !? { |column| this.drawColumn(column) };
 			^this
 		};
-		shown.do { |s, i| if(s.notNil and: { s[1] === p }) { this.drawStrip(i) } }
+		shown.do { |s, i| if(s.notNil and: { s[1] === p }) {
+			if(touched[i].not and: { p.isOwn or: { layers.top(p) == \master } }) { this.drawSoon(i) } { this.drawStrip(i) }
+		} }
+	}
+
+	// Punch-ins and movements can change the master strips at every tick. Drawing takes longer than that is worth.
+	drawSoon { |i|
+		if(stale.notNil) { stale.add(i); ^this };
+		stale = Set[i];
+		SystemClock.sched(0.04, { var list = stale; stale = nil; list.do { |k| this.drawStrip(k) }; nil })
 	}
 
 	input { |path, value, values|

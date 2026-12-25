@@ -41,10 +41,10 @@ Master {
 	var <seqtrak, <layers;
 	var <knobs, <reverb, <delay, <insert, <vj;
 	var <>onControl;    // sends a control to the SEQTRAK: channel from 0, number, value
-	var <>onKnob;    // a master effect knob has moved: control number, value
+	var <>onKnob;    // a master effect knob has moved: control number, value. Not for punch-ins
 	var <>onVJ;    // a VJ control has moved: 0 to 7, value
 	var <>onReady;    // the effects' settings are known
-	var types, saved, moving, latest, sentAt, asked, looking = true, ready = false, tail;
+	var types, told, saved, moving, latest, sentAt, asked, looking = true, ready = false, tail;
 
 	*initClass {
 		// What the sliders of an effect change, from Yamaha's lists of presets: the first letters of its settings.
@@ -74,7 +74,7 @@ Master {
 	*new { |seqtrak, layers| ^super.newCopyArgs(seqtrak, layers).init }
 
 	init {
-		saved = IdentityDictionary.new; moving = IdentityDictionary.new; latest = IdentityDictionary.new; sentAt = IdentityDictionary.new;
+		told = Set.new; saved = IdentityDictionary.new; moving = IdentityDictionary.new; latest = IdentityDictionary.new; sentAt = IdentityDictionary.new;
 		asked = IdentityDictionary.new;
 		knobs = 5.collect { |k| OwnParam("/master/knob/" ++ (k + 1), 14, true, "%", { |raw| this.moveKnob(k, raw) }, { this.knobPosition(k) }) };
 		reverb = OwnParam("/master/reverb", 14, true, "%", { |raw| this.spaced(\reverb, raw, { |v| this.push("sound/reverb_send", v) }) });
@@ -142,7 +142,7 @@ Master {
 	// --- moving them ---
 
 	moveKnob { |k, raw|
-		var type = this.effectOf(k), others = knobs.select { |p, i| i != k and: { this.effectOf(i) === type } and: { moving[p].notNil } };
+		var type = this.effectOf(k), others;
 		if(raw >= 0) {
 			saved[type] ?? { saved[type] = this.keep(type) };
 			if(saved[type].isNil) { ^this };    // not known yet: it couldn't be put back
@@ -151,11 +151,15 @@ Master {
 			^this
 		};
 		if(moving.removeAt(knobs[k]).isNil) { ^this };
+		others = knobs.select { |p, i| this.effectOf(i) === type and: { moving[p].notNil } };
 		this.restore(type, saved[type], saved[type][\values].collect(_[0]));
-		onKnob.value(102 + k, this.knobPosition(k));
+		if(told.includes(k)) { told.remove(k); onKnob.value(102 + k, this.knobPosition(k)) };
 		if(others.isEmpty) { saved.removeAt(type) } { others.do { |p| this.sendKnob(knobs.indexOf(p), moving[p]) } }
 	}
-	sendKnob { |k, raw| onControl.value(0, 102 + k, raw); onKnob.value(102 + k, raw) }
+	sendKnob { |k, raw|
+		onControl.value(0, 102 + k, raw);
+		if((layers.top(knobs[k]) ? "").asString.beginsWith("punch").not) { told.add(k); onKnob.value(102 + k, raw) }
+	}
 
 	restore { |type, photo, list|
 		if(seqtrak.get(type) != photo[\type]) { ^this };    // another effect by now
@@ -213,7 +217,7 @@ Master {
 
 	// Another project: nothing to put back.
 	forget {
-		saved.clear; moving.clear; latest.clear; asked.clear; tail = nil; ready = false;
+		told.clear; saved.clear; moving.clear; latest.clear; asked.clear; tail = nil; ready = false;
 		["sound/reverb_send", "sound/variation_send"].do { |path| (1..last).do { |t| layers.drop(seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path)) } };
 		(knobs ++ [reverb, delay, insert]).do { |p| layers.drop(p); seqtrak.store(p, p.rest) }
 	}

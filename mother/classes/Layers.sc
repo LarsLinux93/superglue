@@ -10,6 +10,8 @@ Layers {
 	isHeld { |p| ^over[p].notNil }
 	normal { |p| ^if(this.isHeld(p)) { base[p] } { seqtrak.get(p) } }
 
+	// Who decides now, or nil
+	top { |p| ^over[p] !? { |list| if(list.isEmpty) { nil } { list.last[0] } } }
 	// The value that applies without this key and what lies above it
 	below { |p, key|
 		var list = over[p], i;
