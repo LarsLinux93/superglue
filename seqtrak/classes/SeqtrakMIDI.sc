@@ -2,13 +2,13 @@
 // It sends to the SEQTRAK only, even if other devices are connected to the same output, and nothing while it is away.
 // It can be plugged in at any time: its values are then read again.
 SeqtrakMIDI {
-	var <seqtrak, <out, <>finder, <connected = false, answered = false, looking = true, functions, sources;
+	var <seqtrak, <out, <>finder, <connected = false, answered = false, looking = true, functions, sources, sent;
 
 	// finder: a function that returns the SEQTRAK's destination or nil, for tests
 	*new { |seqtrak, out, finder| ^super.newCopyArgs(seqtrak, out, finder).init }
 
 	init {
-		sources = IdentityDictionary.new;
+		sources = IdentityDictionary.new; sent = IdentityDictionary.new;
 		out.latency = 0;    // otherwise notes come 0.2 s late
 		finder = finder ?? { { MIDIClient.list; MIDIClient.destinations.detect { |d| d.device.containsi("seqtrak") } } };
 		seqtrak.send = { |bytes| if(connected) { if(bytes.size == 1) { out.start } { out.sysex(bytes) } } };    // a single byte is Start
@@ -17,7 +17,7 @@ SeqtrakMIDI {
 		// SysEx names its device, controls and programs don't: other controllers may share the input.
 		functions = (
 			sysex: { |source, bytes| seqtrak.sysex(bytes) },
-			control: { |source, channel, number, value| if(this.isSeqtrak(source)) { seqtrak.control(channel, number, value) } },
+			control: { |source, channel, number, value| if(this.isSeqtrak(source) and: { this.isEcho(channel, number).not }) { seqtrak.control(channel, number, value) } },
 			program: { |source, channel, value| if(this.isSeqtrak(source)) { seqtrak.program(channel) } },
 			sysrt: { |source, index|
 				if((index == 8 or: { index == 10 }) and: { this.isSeqtrak(source) }) { if(index == 8) { seqtrak.tick } { seqtrak.started } } }
@@ -31,7 +31,9 @@ SeqtrakMIDI {
 	}
 
 	// channel from 0
-	control { |channel, number, value| if(connected) { out.control(channel, number, value) } }
+	control { |channel, number, value| if(connected) { sent[channel << 7 | number] = Main.elapsedTime; out.control(channel, number, value) } }
+	// The SEQTRAK repeats the controls that it gets. Those are not from its own knobs.
+	isEcho { |channel, number| ^sent[channel << 7 | number] !? { |time| Main.elapsedTime - time < 0.25 } ? false }
 
 	bend { |channel, value| if(connected) { out.bend(channel, value) } }    // 0 to 16383, 8192 is the middle
 

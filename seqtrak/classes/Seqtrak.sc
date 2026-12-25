@@ -5,7 +5,7 @@
 // or \device. Changes of an effect type also announce its parameters again, as their meaning changes.
 Seqtrak {
 	classvar <>gap = 0.004, <>timeout = 0.5, <>settle = 0.3;
-	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads, expected, readBacks, due;
+	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads, expected, readBacks, due, guarded;
 	var <readingBack = false;    // true while a value arrives that was asked for after our own change
 	var <watchers;    // functions that say whether a parameter is being shown somewhere
 	var <>onSilence;    // called when a parameter doesn't answer twice
@@ -19,7 +19,7 @@ Seqtrak {
 		table = argTable; send = argSend;
 		values = IdentityDictionary.new; written = IdentityDictionary.new; waiting = IdentityDictionary.new; texts = IdentityDictionary.new;
 		writes = List.new; reads = List.new; readSet = IdentitySet.new;
-		watchers = List.new; reloads = Dictionary.new; expected = IdentityDictionary.new; readBacks = IdentitySet.new; due = IdentityDictionary.new;
+		watchers = List.new; reloads = Dictionary.new; expected = IdentityDictionary.new; readBacks = IdentitySet.new; due = IdentityDictionary.new; guarded = IdentitySet.new;
 	}
 
 	isWatched { |p| ^watchers.any { |f| f.(p) } }
@@ -131,6 +131,10 @@ Seqtrak {
 		(list.select(_.isEffectType) ++ list.reject(_.isEffectType)).do { |p| readSet.add(p); reads.add([p, 0]) };
 		this.run
 	}
+
+	// While a control moves these settings, the device reports where they are. That isn't their value: keep the one from before.
+	guard { |list| guarded.addAll(list) }
+	unguard { |list| guarded.removeAll(list) }
 
 	cancelReads { |keep| // keep: a function that says which parameters are still wanted
 		reads = List.newFrom(reads.select { |r| var k = keep.(r[0]); if(k.not) { readSet.remove(r[0]) }; k })
@@ -248,6 +252,7 @@ Seqtrak {
 	answer { |p, data|
 		var old = values[p], wanted, own;
 		if(waiting.removeAt(p).notNil) { readSet.remove(p) };
+		if(guarded.includes(p)) { ^this };
 		// Our own newer value is still on its way: this one is out of date.
 		if(written[p].notNil) { ^this };
 		wanted = expected.removeAt(p);
@@ -257,7 +262,7 @@ Seqtrak {
 		// Recording ends with playing.
 		if(p.path == '/seqtrak/live/playing') { this.read([this.param("/seqtrak/live/recording")]) };
 		// Another project: everything else is out of date.
-		if(p.path == '/seqtrak/live/project' and: { old.notNil } and: { old != values[p] }) { this.reload("/seqtrak") }
+		if(p.path == '/seqtrak/live/project' and: { old.notNil } and: { old != values[p] }) { guarded.clear; this.unexpect(expected.keys.asArray); this.reload("/seqtrak") }
 	}
 
 	control { |channel, number, value|
@@ -265,7 +270,7 @@ Seqtrak {
 		if(c.isNil) { ^this };
 		if(c[0]) {
 			p = table.at(c[1]);
-			if(p.notNil and: { written[p].isNil }) { this.store(p, p.value.clip(value), \device) }
+			if(p.notNil and: { written[p].isNil } and: { guarded.includes(p).not }) { this.store(p, p.value.clip(value), \device) }
 		} { this.reload(c[1]) }
 	}
 
@@ -285,8 +290,10 @@ Seqtrak {
 			if(reloads[path] == stamp) {
 				var list = table.under(path);
 				reloads.removeAt(path);
-				this.read(list.select { |p| this.isWatched(p) and: { p.path.asString.beginsWith("/seqtrak/live").not } });
-				this.forget(list.reject { |p| this.isWatched(p) or: { p.path.asString.beginsWith("/seqtrak/live") } })
+				// Effect types are read and not forgotten: everything else depends on them.
+				this.read(list.select { |p| (p.isEffectType or: { this.isWatched(p) }) and: { p.path.asString.beginsWith("/seqtrak/live").not } });
+				// What is on its way to the device is known, and so is what a control moves for a while.
+				this.forget(list.reject { |p| p.isEffectType or: { this.isWatched(p) } or: { written[p].notNil } or: { guarded.includes(p) } or: { p.path.asString.beginsWith("/seqtrak/live") } })
 			};
 			nil
 		})

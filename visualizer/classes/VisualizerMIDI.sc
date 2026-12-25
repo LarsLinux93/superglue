@@ -23,7 +23,7 @@ VisualizerMIDI {
 			noteOff: { |source, channel, note, velocity|
 				if(this.isTrack(source, channel)) { out.noteOff(channel, note, velocity) } },
 			control: { |source, channel, number, value|
-				if(controls.includes(number) and: { seqtrakMIDI.isSeqtrak(source) }) { out.control(channel, number, value) } }
+				if(controls.includes(number) and: { seqtrakMIDI.isSeqtrak(source) } and: { seqtrakMIDI.isEcho(channel, number).not }) { out.control(channel, number, value) } }
 		);
 		functions.keysValuesDo { |type, f| MIDIIn.addFuncTo(type, f) };
 		16.do { |n| this.punch(n, false) }    // in case one was held when SuperCollider was restarted

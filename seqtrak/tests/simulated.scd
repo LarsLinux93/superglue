@@ -126,6 +126,7 @@ client[\addr] = recorder.(got); other[\addr] = recorder.(otherGot);
 		there = nil; 1.2.wait; seen.clear; y.set(volume, 60); 0.1.wait; check.("nothing after unplugging", seen.size, 0);
 		s2.memory[t.at(volume).address] = [33]; there = (uid: 78); 3.5.wait;
 		check.("new values and number", [y.get(volume), out[\uid]], [33, 78]);
+		there = there ?? { (uid: 7) }; m.look; m.control(3, 107, 5); check.("echo of our own control", [m.isEcho(3, 107), m.isEcho(3, 108), m.isEcho(4, 107)], [true, false, false]); 0.3.wait; check.("later it is a knob", m.isEcho(3, 107), false);
 		m.free
 	}.value;
 

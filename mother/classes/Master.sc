@@ -157,7 +157,7 @@ Master {
 	moveKnob { |k, raw|
 		var type = this.effectOf(k), others;
 		if(raw >= 0) {
-			saved[type] ?? { saved[type] = this.keep(type); saved[type] !? { |photo| seqtrak.unexpect(photo[\values].collect(_[0])) } };
+			saved[type] ?? { this.takeOver(type) };
 			if(saved[type].isNil) { ^this };    // not known yet: it couldn't be put back
 			moving[knobs[k]] = raw;
 			this.sendKnob(k, raw);
@@ -167,8 +167,17 @@ Master {
 		others = knobs.select { |p, i| this.effectOf(i) === type and: { moving[p].notNil } };
 		if(others.isEmpty) { onControl.value(0, 102 + k, this.knobPosition(k)) };    // at once, then exactly
 		this.restore(type, saved[type], saved[type][\values].collect(_[0]), others.isEmpty);
+		if(others.isEmpty) { seqtrak.unguard(saved[type][\values].collect(_[0])) };
 		if(told.includes(k)) { told.remove(k); onKnob.value(102 + k, this.knobPosition(k)) };
 		if(others.isEmpty) { saved.removeAt(type) } { seqtrak.unexpect(saved[type][\values].collect(_[0])); others.do { |p| this.sendKnob(knobs.indexOf(p), moving[p]) } }
+	}
+	// Remembers what an effect is set to, and leaves it to a control.
+	takeOver { |type|
+		var list;
+		saved[type] = saved[type] ?? { this.keep(type) };
+		if(saved[type].isNil) { ^this };
+		list = saved[type][\values].collect(_[0]);
+		seqtrak.unexpect(list); seqtrak.guard(list)
 	}
 	sendKnob { |k, raw|
 		onControl.value(0, 102 + k, raw);
@@ -186,10 +195,10 @@ Master {
 		var rest;
 		tail = nil;
 		if(raw > 0) {
-			if(insertsMoved.not) { insertsMoved = true; (1..last).do { |t| (saved[types[t + 2]] ?? { this.keep(types[t + 2]) }) !? { |photo| saved[types[t + 2]] = photo; seqtrak.unexpect(photo[\values].collect(_[0])) } } };
+			if(insertsMoved.not) { insertsMoved = true; (1..last).do { |t| this.takeOver(types[t + 2]) } };
 			^(1..last).do { |t|
 				var type = types[t + 2];
-				saved[type] ?? { saved[type] = this.keep(type) };
+				saved[type] ?? { this.takeOver(type) };
 				if(saved[type].notNil) { onControl.value(t - 1, 107, raw) }
 			}
 		};
@@ -197,14 +206,14 @@ Master {
 		(1..last).do { |t|
 			var type = types[t + 2], photo = saved[type], known = this.slider(type, 0);
 			photo !? {
-				known !? { this.restore(type, photo, [known]) };
+				known !? { this.restore(type, photo, [known]); seqtrak.unguard([known]) };
 				photo[\values].do { |v| if(v[0] !== known) { rest.add([type, photo, v[0]]) } }
 			}
 		};
 		tail = rest;
 		SystemClock.sched(0, {
 			if(tail !== rest) { nil } {
-				min(2, rest.size).do { var r = rest.removeAt(0); this.restore(r[0], r[1], [r[2]]) };
+				min(2, rest.size).do { var r = rest.removeAt(0); this.restore(r[0], r[1], [r[2]]); seqtrak.unguard([r[2]]) };
 				if(rest.notEmpty) { 0.008 } { (1..last).do { |t| saved.removeAt(types[t + 2]) }; tail = nil; nil }
 			}
 		})
@@ -254,6 +263,7 @@ Master {
 
 	// Another project: nothing to put back.
 	forget {
+		saved.do { |photo| photo !? { seqtrak.unguard(photo[\values].collect(_[0])) } };
 		told.clear; saved.clear; moving.clear; latest.clear; asked.clear; tail = nil; ready = false; insertsMoved = false;
 		(this.switches ++ muted).do { |p| layers.drop(p) }; bypassed = false; alone = false; muted = nil;
 		["sound/reverb_send", "sound/variation_send"].do { |path| (1..last).do { |t| layers.drop(seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path)) } };

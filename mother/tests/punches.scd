@@ -30,12 +30,16 @@ var ticks = { |n| n.do { x.tick } };
 	(1..9).do { |t| put.("track/%/sound/pitch_bend_range_upper".format(t), 66); put.("track/%/sound/pitch_bend_range_lower".format(t), 62) }; put.("dx/pitch_bend_sensitivity", 66);
 	apc.check; 0.3.wait;
 	u = Surface(x, apc, { |channel, note, velocity| played.add([channel, note, velocity]) }); m = u.master;
-	// The knobs change settings on the device, which doesn't tell.
+	// The knobs change settings on the device. It reports these, and repeats the control.
 	m.onControl = { |channel, number, value|
 		sent.add([channel, number, value]);
 		switch(number, 102, { put.("master_effect/1/parameter/10", value.max(1)) }, 103, { put.("master_effect/1/parameter/1", (value * 69 / 127).asInteger) },
 			105, { put.("master_effect/2/parameter/2", value); put.("master_effect/2/parameter/10", 127) }, 106, { put.("master_effect/3/parameter/1", (value > 0).binaryValue); put.("master_effect/3/parameter/2", 8) },
-			107, { put.("track/%/sound/insertion_a/parameter/%".format(channel + 1, if(channel == 0) { 1 } { 10 }), value.max(1).min(if(channel == 0) { 10 } { 127 })) })
+			107, { put.("track/%/sound/insertion_a/parameter/%".format(channel + 1, if(channel == 0) { 1 } { 10 }), value.max(1).min(if(channel == 0) { 10 } { 127 })) });
+		switch(number, 102, { ["master_effect/1/parameter/10"] }, 103, { ["master_effect/1/parameter/1"] }, 104, { [] }, 105, { ["master_effect/2/parameter/2", "master_effect/2/parameter/10"] },
+			106, { ["master_effect/3/parameter/1", "master_effect/3/parameter/2"] }, 107, { ["track/%/sound/insertion_a/parameter/%".format(channel + 1, if(channel == 0) { 1 } { 10 })] })
+			.do { |path| sim.report(at.(path).address) };
+		SystemClock.sched(0.002, { x.control(channel, number, value); nil })
 	};
 	m.onKnob = { |number, value| knobs.add([number, value]) };
 	m.onVJ = { |i, value| visuals.add([i, value]) };

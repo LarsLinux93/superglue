@@ -4,13 +4,14 @@ var check = { |what, value, expected|
 	if(value == expected) { passed = passed + 1 } { failed = failed + 1; "FAILED %: got %, expected %".format(what, value, expected).postln }
 };
 { try {
-	v = VisualizerMIDI((isSeqtrak: { |self, source| source == 1 }), (
+	v = VisualizerMIDI((isSeqtrak: { |self, source| source == 1 }, isEcho: { |self, channel, number| channel == 9 }), (
 		noteOn: { |self, channel, note, velocity| sent.add([\on, channel, note, velocity]) },
 		noteOff: { |self, channel, note, velocity| sent.add([\off, channel, note, velocity]) },
 		control: { |self, channel, number, value| sent.add([\control, channel, number, value]) }));
 	check.("begins with all punch-ins off", sent.asArray, 16.collect { |n| [\off, 14, n, 0] }); sent.clear;
 	[1, 2].do { |source|
 		MIDIIn.doNoteOnAction(source, 9, 60, 87); MIDIIn.doNoteOffAction(source, 9, 60, 0);
+		MIDIIn.doControlAction(1, 9, 105, 50);    // the echo of a punch-in
 		[7, 74, 101, 102, 103, 104, 105, 106, 107, 120, 123].do { |n| MIDIIn.doControlAction(source, 0, n, 50) };
 		MIDIIn.doBendAction(source, 0, 9000); MIDIIn.doTouchAction(source, 0, 50); MIDIIn.doProgramAction(source, 0, 3);
 		if(source == 1) {
