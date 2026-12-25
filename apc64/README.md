@@ -37,7 +37,7 @@ You receive these. If you send one, it counts as a touch, so a TouchOSC page can
 | `/apc64/strip/1/show` | The position of the strip's light, 0 to 1 |
 | `/apc64/display/1` and `2` | A line of up to 14 characters |
 | `/apc64/display/show` | 1: this text, 0: the APC64's own menus |
-| `/apc64/display/light` | Colour |
+| `/apc64/display/light` | Colour. The APC64 also uses it for the root notes in its Note view |
 | `/apc64/view` | Switches to `session`, `note`, `chord`, `step` or `custom` |
 
 - **Colours:** `off` `dimwhite` `grey` `white` `red` `orange` `yellow` `lime` `green` `mint` `teal` `cyan` `blue` `purple` `magenta` `pink`, or a number from 0 to 127 of Ableton's palette.

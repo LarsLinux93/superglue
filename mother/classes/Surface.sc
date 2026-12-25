@@ -143,6 +143,8 @@ Surface {
 	color { |t| ^tracks[t - 1][1] }
 
 	drumView { ^apc.get('view') == [\drum] }
+	// In the other views the APC64 lights the pads itself.
+	ourPads { ^#[session, drum].includes((apc.get('view') ? [\session])[0]) }
 	// In the drum view the 16 pads at the bottom left play a drum, at its original pitch (60).
 	// The first one plays it as it is, for the others see padColumns.
 	// On the sampler track the first seven play its seven samples, which are on the notes from 60.
@@ -155,6 +157,7 @@ Surface {
 	// Pattern 1 is at the top. The two lowest rows are free.
 	drawColumn { |column|
 		var t = this.trackAt(column), now = t !? { seqtrak.get(this.param(t, "pattern_select")) };
+		if(this.ourPads.not) { ^this };
 		if(this.drumView) {
 			8.do { |row|
 				var n = row * 8 + column;
@@ -170,6 +173,7 @@ Surface {
 
 	drawTracks {
 		apc.set("drums", [if(track < 8 or: { track == 11 }) { 1 } { 0 }]);
+		apc.set("display/light", [this.color(track)]);    // also the root notes in Note view
 		8.do { |c|
 			var t = this.trackAt(c);
 			apc.set("track/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(t == track) { \full } { \dim10 }] })

@@ -134,7 +134,11 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	// In its own views the display belongs to the APC64, except for a moment after a touch.
 	check.("menus in Drum", asim.daw, false); press.(122); settle.value; check.("answers in Drum", asim.daw, true);
 	1.7.wait; check.("menus in Drum again", asim.daw, false); asim.pressView(0); 0.3.wait;
-	check.("our text in Session", asim.daw, true); asim.pressView(2); 0.3.wait;
+	check.("our text in Session", asim.daw, true); asim.pressView(5); 0.3.wait; asim.log.clear; asim.pressView(2); 0.3.wait;
+	press.(100); settle.value; sim.turn("/seqtrak/track/8/pattern_select", 3); 0.2.wait;
+	check.("leaves the keys alone", asim.log.count { |b| b[0].inclusivelyBetween(0x90, 0x9F) and: { b[1] < 64 } }, 0);
+	check.("colour of the root notes", [asim.log.reverse.detect { |b| b[0] == 0xB0 and: { b[1] == 0x59 } } !? { |b| b[2] }], apc.get("track/1/light").keep(1));
+	press.(103); settle.value; asim.pressView(0); 0.3.wait; check.("patterns again", light.("pad/33"), [45, \full]); asim.pressView(2); 0.3.wait;
 	check.("menus in Note", asim.daw, false);
 	asim.log.clear; press.(100); settle.value; sim.turn("/seqtrak/track/8/volume", 77); 0.2.wait;
 	check.("stays with the APC64", [asim.daw, asim.log.any { |b| b[0] == 0xF0 and: { b[4] == 0x10 } }], [false, false]);
