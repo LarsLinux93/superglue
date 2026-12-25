@@ -75,6 +75,18 @@ Seqtrak {
 		^raw
 	}
 
+	// For a change that has to arrive before the next note: it doesn't wait in line.
+	setNow { |p, raw, source|
+		p = this.param(p);
+		raw = this.set(p, raw, source);
+		if(raw.notNil and: { p.isText.not } and: { writes.includes(p) }) {
+			writes.remove(p);
+			this.sendParam(16r10, p, p.encode(raw));
+			this.readBack(p)
+		};
+		^raw
+	}
+
 	setNorm { |p, norm, source|
 		var v, types;
 		p = this.param(p);

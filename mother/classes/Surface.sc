@@ -1,10 +1,10 @@
 // What the APC64's controls mean: patterns on the pads, track buttons, and strips with several pages.
 // The lights show what the SEQTRAK says, not what was pressed.
 Surface {
-	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1";
+	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3;
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
-	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps;
+	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, throws, thrown;
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -42,6 +42,7 @@ Surface {
 	init {
 		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; position = nil ! 8; touched = false ! 8;
 		held = IdentityDictionary.new; hits = IdentityDictionary.new; taps = List.new;
+		throws = IdentityDictionary.new; thrown = IdentityDictionary.new;
 		watcher = { |p| shownSet.includes(p) };
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this); apc.addDependant(this);
@@ -55,6 +56,7 @@ Surface {
 	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
 	param { |t, path| ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
+	sends { |t| ^[this.param(t, "sound/reverb_send"), this.param(t, "sound/variation_send")] }
 	name { ^tracks[track - 1][0].asString }
 
 	kind { ^case { track < 8 } { \drum } { track < 10 } { \synth } { track == 10 } { \dx } { \sampler } }
@@ -113,6 +115,7 @@ Surface {
 			\device, { ["lfo/tempo_sync", "lfo/box1_destination"] },
 			{ [] }
 		).collect { |path| this.param(track, "sound/" ++ path) };
+		if(track < 8) { extra = extra ++ this.sends(track) };    // the drum pads need them at once
 		shownSet = IdentitySet.newFrom(
 			(1..11).collect { |t| this.param(t, "pattern_select") } ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
 		);
@@ -132,7 +135,8 @@ Surface {
 	color { |t| ^tracks[t - 1][1] }
 
 	drumView { ^apc.get('view') == [\drum] }
-	// In the drum view the 16 pads at the bottom left play a drum, at its original pitch (60).
+	// In the drum view the 16 pads at the bottom left play a drum, at its original pitch (60): the first as it is,
+	// further right with more reverb, further up with more delay.
 	// On the sampler track the first seven play its seven samples, which are on the notes from 60.
 	drumNote { |n|
 		var i = n div: 8 * 4 + (n % 8);
@@ -146,7 +150,7 @@ Surface {
 		if(this.drumView) {
 			8.do { |row|
 				var n = row * 8 + column;
-				apc.set("pad/" ++ (n + 1) ++ "/light", if(this.drumNote(n).notNil) { [this.color(track), \dim50] } { [\off] })
+				apc.set("pad/" ++ (n + 1) ++ "/light", if(this.drumNote(n).notNil) { [this.color(track), if(n == 0 or: { track == 11 }) { \full } { \dim50 }] } { [\off] })
 			};
 			^this
 		};
@@ -325,6 +329,7 @@ Surface {
 		if(before.isNil) { ^this };
 		position[i] = (position[i] + (finger - before * if(apc.get('button/shift') == [127]) { 0.2 } { 1 })).clip(0.0, 1.0);
 		seqtrak.setNorm(s[1], position[i], this);
+		if(throws[s[1]].notNil) { throws[s[1]] = seqtrak.get(s[1]) ! 2 };
 		this.showValue(i)
 	}
 
@@ -341,14 +346,48 @@ Surface {
 	}
 
 	hit { |n, velocity|
-		if(velocity > 0) { this.drumNote(n) !? { |note| hits[n] = [track, note] } };
-		hits[n] !? { |h| notes.value(h[0] - 1, h[1], velocity) };
-		if(velocity == 0) { hits.removeAt(n) }
+		var h;
+		if(velocity > 0) {
+			this.drumNote(n) !? { |note| hits[n] = [track, note]; if(track < 8) { this.throw(track, n % 8, n div: 8) } }
+		};
+		h = hits[n];
+		h !? { notes.value(h[0] - 1, h[1], velocity) };
+		if(velocity == 0) { hits.removeAt(n); h !? { this.endThrow(h[0]) } }
+	}
+
+	// The SEQTRAK has one reverb and one delay send per track, so they change just before the hit. throws keeps the
+	// normal value and the one sent.
+	throw { |t, right, up|
+		thrown[t] = Main.elapsedTime;
+		this.sends(t).do { |p, i|
+			var normal = if(throws[p].notNil) { throws[p][0] } { seqtrak.get(p) };
+			normal !? {
+				throws[p] = [normal, (normal + ((127 - normal) * ([right, up][i] / 3))).round.asInteger];
+				seqtrak.setNow(p, throws[p][1], this)
+			}
+		}
+	}
+
+	// Back to normal when the last pad is released, but not before a short tap could be heard in the effect.
+	endThrow { |t|
+		var time = thrown[t];
+		if(time.isNil or: { hits.any { |h| h[0] == t } }) { ^this };
+		SystemClock.sched((time + shortest - Main.elapsedTime).max(0), {
+			if(thrown[t] == time and: { hits.any { |h| h[0] == t }.not }) {
+				thrown.removeAt(t);
+				this.sends(t).do { |p| throws.removeAt(p) !? { |v| seqtrak.setNow(p, v[0], this) } }
+			};
+			nil
+		})
 	}
 
 	update { |object, what, a, b, c|
 		if(what != \value) { ^this };
-		if(object === seqtrak) { this.valueChanged(a) } { this.input(a.asString.split($/), b[0], b) }
+		if(object === seqtrak) {
+			// Changed elsewhere during a throw: that is the new normal value. But not if it's only our own coming back.
+			if(c !== this and: { throws[a].notNil } and: { b != throws[a][1] }) { throws[a][0] = b };
+			this.valueChanged(a)
+		} { this.input(a.asString.split($/), b[0], b) }
 	}
 
 	valueChanged { |p|

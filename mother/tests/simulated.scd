@@ -91,9 +91,29 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	// In the drum view 16 pads play the selected drum with velocity, and never switch patterns.
 	press.(96); press.(101); settle.value; asim.pressView(5); 0.3.wait; played.clear; sim.log.clear;
 	check.("drum lights", [asim.pads[0], asim.pads[27], asim.pads[4], asim.pads[32], asim.pads[56]], [13, 13, 0, 0, 0]);
-	apc.noteOn(6, 18, 85); apc.noteOff(6, 18); apc.noteOn(6, 40, 99); apc.noteOff(6, 40); settle.value;
+	apc.noteOn(6, 0, 85); apc.noteOff(6, 0); apc.noteOn(6, 40, 99); apc.noteOff(6, 40); settle.value;
 	check.("drum hit", played.asArray, [[1, 60, 85], [1, 60, 0]]);
-	check.("no pattern switched", sim.log.size, 0);
+	check.("the first pad changes nothing", sim.log.size, 0);
+	// Right: more reverb, up: more delay, and back when released.
+	{
+		var send = { |t| ["reverb", "variation"].collect { |s| sim.memory[x.table.at("/seqtrak/track/%/sound/%_send".format(t, s)).address][0] } };
+		var order = List.new, real = u.notes;
+		["reverb", "variation"].do { |s, i| x.set("/seqtrak/track/2/sound/%_send".format(s), [10, 40][i]) }; settle.value; 0.4.wait; settle.value;
+		u.notes = { |channel, note, velocity| order.add(send.(2)); real.(channel, note, velocity) };
+		apc.noteOn(6, 3, 85); check.("reverb before the note", order.last, [127, 40]);
+		0.4.wait; check.("while held", send.(2), [127, 40]);
+		apc.noteOff(6, 3); 0.05.wait; check.("back to normal", send.(2), [10, 40]);
+		apc.noteOn(6, 24, 85); check.("delay", order.last, [10, 127]);
+		apc.noteOn(6, 9, 85); check.("in between, from the normal values", order.last, [49, 69]);
+		apc.noteOff(6, 24); apc.noteOff(6, 9); 0.1.wait; check.("a short tap can be heard", send.(2), [49, 69]);
+		apc.noteOn(6, 0, 85); check.("next hit dry at once", order.last, [10, 40]); apc.noteOff(6, 0); 0.4.wait; check.("normal", send.(2), [10, 40]);
+		apc.noteOn(6, 27, 85); { |q| x.forget(q); x.read(q) }.(u.sends(2)); 0.5.wait; settle.value; apc.noteOff(6, 27); 0.1.wait;
+		check.("reading it back isn't a new value", send.(2), [10, 40]);
+		apc.noteOn(6, 27, 85); 0.5.wait; settle.value; sim.turn("/seqtrak/track/2/sound/reverb_send", 60); 0.1.wait;
+		apc.noteOff(6, 27); 0.1.wait; check.("a new normal value from the SEQTRAK", send.(2), [60, 40]);
+		apc.noteOn(6, 27, 85); press.(102); 0.4.wait; apc.noteOff(6, 27); 0.1.wait; check.("another track selected meanwhile", send.(2), [60, 40]);
+		press.(101); u.notes = real; settle.value; 0.4.wait; settle.value
+	}.value;
 	apc.noteOn(6, 0, 50); asim.pressView(0); apc.noteOff(6, 0); 0.3.wait;
 	check.("ends after leaving the view", played.last, [1, 60, 0]);
 	check.("patterns are back", light.("pad/57")[0], 9);
