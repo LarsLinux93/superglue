@@ -4,14 +4,38 @@ SuperCollider code that turns a Yamaha SEQTRAK, an AKAI APC64 and TouchOSC into 
 
 These are tools I'm building for my own use, with a lot of help from Claude, Anthropic's AI model. It writes much of the code and tests it on my devices. Expect things to change, to fit my setup and to be missing. You're welcome to look around and borrow ideas.
 
-## Goals
+## What works now
 
-- **Play the SEQTRAK from the APC64:** start patterns and scenes, mix, and add punch-in effects from the pads and faders.
-- **Go beyond 6 patterns per track:** keep a larger library on the box and write patterns into the SEQTRAK while it plays. The idea is four live patterns per track plus two buffers for new material.
-- **Arrange a whole song:** 64 scenes, played by hand or followed automatically, with automation and rare events.
-- **Edit sounds in depth from TouchOSC:** every documented parameter with real names and values, without any SysEx on the TouchOSC side.
-- **Add to the SEQTRAK's sound:** SuperCollider plays along through its USB track.
-- **Drive visuals:** send Pixilang what is happening in the music over MIDI.
+The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths, DX and sampler. A column is a track, and the lights show what the SEQTRAK is doing.
+
+| Control | What it does |
+|---|---|
+| Pads in Session view | Choose one of a track's six patterns |
+| Pads in drum view | Play a drum, each pad with a different amount of short decay, reverb, delay or filter. The pads beside them repeat a held drum in time |
+| Touch strips | Volume, pan, sends, EQ, insert effect and sound settings, with real names and values on the display |
+| Control Row | Mute, solo, arm for recording movements, or punch-in effects. Tap to switch, hold to do it only for that time |
+| Launch buttons | Eight sections of a song with eight moments each |
+| Clear, Undo, Duplicate | Clear, bring back, copy and double patterns while everything plays |
+| Quantize, Tempo + encoder | The SEQTRAK's recording quantize and tempo |
+| Shift + Launch 8 | Panic: stops playback and all sounds |
+
+**A moment is a photo of the arrangement:** pattern, mute, volume, pan, reverb and delay of all tracks, and the recorded movements. The music itself stays on the SEQTRAK.
+
+- **Duplicate + Launch** stores what you hear as the section's next moment. Later changes don't alter it.
+- **Launch** plays the section's selected moment at the next bar, or at another point set with Shift + track button. The display counts down to it.
+- **Holding Launch** shows the section's moments in the right-most column. **Overview** shows all of them, to choose, replace, clear and undo.
+- **Fixed** makes levels glide to the new moment instead of jumping.
+
+**Movements** are recorded from the strips of an armed track, and repeat every 1, 2, 4 or 8 bars. They belong to the setting and not to the strip, and each moment has its own.
+
+**Cleared or replaced patterns** stay on the box until it restarts, two for each track. The two lowest pad rows show them, and Undo brings them back.
+
+## Next
+
+- **More punch-in effects.** So far there is one, a high-pass filter that grows towards the next launch.
+- **A sound engine in SuperCollider** that covers the transition while the SEQTRAK switches projects.
+- **Visuals played from the APC64's Custom mode,** beside the ones that follow the music.
+- **TouchOSC pages** for editing sounds in depth. The OSC side for it works already.
 
 ## How it fits together
 
@@ -19,12 +43,13 @@ These are tools I'm building for my own use, with a lot of help from Claude, Ant
 |---|---|---|
 | [`seqtrak/`](seqtrak/README.md) | Every documented SEQTRAK parameter over OSC, and its current state | works |
 | [`apc64/`](apc64/README.md) | Every APC64 control, light and display line over OSC, in DAW mode | works |
+| `mother/` | What the controls mean: everything described above | works, growing |
 | `visualizer/` | The SEQTRAK's notes and master effect CCs (102 to 106) for a visualizer, on the MIDI port "Midi Through" | works |
 | `touchosc/` | TouchOSC pages | planned |
-| `mother/` | What the controls mean: patterns, track selection, transport and strip pages on the APC64. Later the sequencer, state and mixer | started |
 
-- **Device folders make no musical decisions.** They translate between a device and readable names. What a pad or a scene means is decided in `mother/`.
-- **The SEQTRAK has the last word** on its own settings. The box knows the library and which pattern is loaded where.
+- **Device folders make no musical decisions.** They translate between a device and readable names. What a pad or a button means is decided in `mother/`.
+- **The SEQTRAK has the last word** on its own settings and patterns. The box only remembers moments and what was removed.
+- **Every folder has simulated tests** that run without the devices, for example `mother/tests/run`.
 
 ## License
 
