@@ -132,7 +132,9 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	check.("sampler notes", played.asArray.select { |p| p[2] > 0 }, [60, 63, 64, 66].collect { |n| [10, n, 70] });
 
 	// In its own views the display belongs to the APC64, except for a moment after a touch.
-	press.(122); settle.value; check.("our text in Drum", asim.daw, true); asim.pressView(2); 0.3.wait;
+	check.("menus in Drum", asim.daw, false); press.(122); settle.value; check.("answers in Drum", asim.daw, true);
+	1.7.wait; check.("menus in Drum again", asim.daw, false); asim.pressView(0); 0.3.wait;
+	check.("our text in Session", asim.daw, true); asim.pressView(2); 0.3.wait;
 	check.("menus in Note", asim.daw, false);
 	asim.log.clear; press.(100); settle.value; sim.turn("/seqtrak/track/8/volume", 77); 0.2.wait;
 	check.("stays with the APC64", [asim.daw, asim.log.any { |b| b[0] == 0xF0 and: { b[4] == 0x10 } }], [false, false]);

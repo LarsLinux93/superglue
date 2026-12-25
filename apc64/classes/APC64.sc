@@ -106,8 +106,8 @@ APC64 {
 		^true
 	}
 
-	// Views in which the APC64 runs its pads and display itself.
-	ownView { ^#[session, drum].includes(state['view'] !? { |v| v[0] } ? \session).not }
+	// Views in which the APC64 has menus of its own on the display. In the drum view it still leaves the pads to us.
+	ownView { ^(state['view'] !? { |v| v[0] } ? \session) != \session }
 
 	// Something that happens, without a lasting value.
 	event { |path, values, source| this.changed(\value, path, values, source); ^true }
