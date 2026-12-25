@@ -107,7 +107,7 @@ APC64 {
 	}
 
 	// Views in which the APC64 has menus of its own on the display. In the drum view it still leaves the pads to us.
-	ownView { ^(state['view'] !? { |v| v[0] } ? \session) != \session }
+	ownView { ^#[session, overview].includes(state['view'] !? { |v| v[0] } ? \session).not }
 
 	// Something that happens, without a lasting value.
 	event { |path, values, source| this.changed(\value, path, values, source); ^true }
@@ -218,7 +218,7 @@ APC64 {
 			if(view.notNil) {
 				state['view'] = [view];
 				this.changed(\value, 'view', [view], \device);
-				if(view == \session or: { view == \drum }) { this.redrawLater }    // the host's pads
+				if(#[session, overview, drum].includes(view)) { this.redrawLater }    // the host's pads
 			}
 		}
 	}

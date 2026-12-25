@@ -216,7 +216,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		press.(112); 0.05.wait; check.("launch restores the photo", [is.("1/pattern_select"), is.("1/volume"), is.("2/volume"), is.("2/mute"), light.("scene/1")], [0, 100, 80, 0, [1, \full]]);
 		// Holding borrows the row.
 		0.4.wait; settle.value; now = pads.(0);
-		down.(112); check.("moments in the row", pads.(0).keep(3), [[3, \full], [3, \dim25], [0, \full]]);
+		down.(112); check.("moments in the row", pads.(0).keep(3), [[3, \pulse4], [3, \dim25], [0, \full]]);
 		apc.noteOn(6, 58, 127); apc.noteOff(6, 58); check.("an empty moment", [s.selected[0], text.value[1]], [0, "empty"]);
 		set.("1/volume", 90); apc.noteOn(6, 57, 127); apc.noteOff(6, 57); up.(112); 0.05.wait;
 		check.("the other moment, only what differs", [is.("1/pattern_select"), is.("2/volume"), is.("1/volume")], [2, 40, 90]);
@@ -265,6 +265,23 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		asim.pressView(2); 0.3.wait; asim.log.clear; down.(112); check.("shown", [text.value, asim.daw], [["Section 1", "moment 1"], true]); press.(97); check.("right", s.selected[0], 1); up.(112);
 		check.("keys untouched", asim.log.count { |b| b[0].inclusivelyBetween(0x90, 0x9F) and: { b[1] < 64 } }, 0);
 		asim.pressView(0); 0.3.wait;
+
+		// Overview: all moments at once.
+		s.clear; sim.turn("/seqtrak/live/playing", 0); set.("1/volume", 100); set.("1/pattern_select", 1); settle.value; asim.pressView(1); 0.3.wait;
+		{
+			var pad = { |row, column| apc.noteOn(6, 7 - row * 8 + column, 127); apc.noteOff(6, 7 - row * 8 + column); 0.03.wait }, at = { |row, column| pads.(row)[column] };
+			check.("empty", [asim.pads.sum, asim.daw], [0, true]);
+			pad.(2, 0); check.("nothing there, patterns untouched", [text.value[1], is.("1/pattern_select")], ["empty", 1]);
+			down.(74); pad.(2, 0); set.("1/volume", 50); pad.(2, 3); up.(74); check.("stored where pressed", [at.(2, 0), at.(2, 3), at.(2, 1), at.(3, 0), text.value], [[3, \full], [3, \dim25], [0, \full], [0, \full], ["Section 3", "stored 4"]]);
+			pad.(2, 3); check.("only prepared", [s.selected[2], is.("1/volume"), at.(2, 3)], [3, 50, [3, \full]]);
+			set.("1/volume", 70); press.(114); 0.05.wait; check.("launched", [is.("1/volume"), at.(2, 3)], [50, [3, \pulse4]]);
+			pad.(2, 0); 0.05.wait; check.("goes there while it plays", [is.("1/volume"), at.(2, 0)], [100, [3, \pulse4]]);
+			set.("1/volume", 30); down.(74); pad.(2, 0); up.(74); check.("replaced", s.moments[2][0][22], 30);
+			press.(77); check.("undone", s.moments[2][0][22], 100); press.(77); check.("and back", s.moments[2][0][22], 30);
+			down.(73); pad.(2, 0); up.(73); check.("cleared", [at.(2, 0), s.selected[2], text.value[1]], [[0, \full], 3, "cleared 1"]);
+			press.(77); check.("clearing undone", s.moments[2][0][22], 30);
+			asim.pressView(0); 0.3.wait; check.("patterns again", light.("pad/57")[0], 9)
+		}.value;
 
 		// Kept in a file per project
 		{

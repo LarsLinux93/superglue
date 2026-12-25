@@ -164,7 +164,8 @@ Surface {
 
 	drumView { ^apc.get('view') == [\drum] }
 	// In the other views the APC64 lights the pads itself.
-	ourPads { ^#[session, drum].includes((apc.get('view') ? [\session])[0]) }
+	overview { ^apc.get('view') == [\overview] }
+	ourPads { ^#[session, overview, drum].includes((apc.get('view') ? [\session])[0]) }
 	// In the drum view the 16 pads at the bottom left play a drum, at its original pitch (60).
 	// The first one plays it as it is, for the others see padColumns.
 	// On the sampler track the first seven play its seven samples, which are on the notes from 60.
@@ -181,7 +182,8 @@ Surface {
 	drawColumn { |column|
 		var t = this.trackAt(column), now = t !? { seqtrak.get(this.param(t, "pattern_select")) };
 		if(this.ourPads.not) { ^this };
-		if(launchHeld.notNil) { this.drawMoment(column) };
+		if(this.overview) { ^8.do { |s| this.drawMoment(column, s) } };
+		if(launchHeld.notNil) { this.drawMoment(column, launchHeld) };
 		if(this.drumView) {
 			8.do { |row|
 				var n = row * 8 + column, rate = this.rateAt(n);
@@ -198,10 +200,15 @@ Surface {
 		}
 	}
 
-	// While a Launch button is held, the row beside it shows the eight moments of that section.
-	drawMoment { |column|
-		apc.set("pad/" ++ (7 - launchHeld * 8 + column + 1) ++ "/light",
-			if(sections.isFilled(launchHeld, column)) { [\white, if(sections.selected[launchHeld] == column) { \full } { \dim25 }] } { [\off] })
+	// A row of eight moments: in Overview for every section, elsewhere while its Launch button is held.
+	// Dim = filled, bright = selected, moving = plays or waits.
+	drawMoment { |column, s|
+		var next = sections.waiting;
+		apc.set("pad/" ++ (7 - s * 8 + column + 1) ++ "/light", case
+			{ sections.isFilled(s, column).not } { [\off] }
+			{ next.notNil and: { next[\section] == s } and: { next[\moment] == column } } { [\white, \blink8] }
+			{ sections.current == [s, column] } { [\white, \pulse4] }
+			{ [\white, if(sections.selected[s] == column) { \full } { \dim25 }] })
 	}
 
 	// Launch buttons: off = empty, dim = filled, bright = plays, blinking = waits for its turn.
@@ -214,7 +221,10 @@ Surface {
 				{ sections.current !? { sections.current[0] == s } ? false } { [1, \full] }
 				{ [1, \dim10] })
 		};
-		if(launchHeld.notNil and: { this.ourPads }) { 8.do { |c| this.drawMoment(c) } }
+		if(this.overview) { this.drawPads } { if(launchHeld.notNil and: { this.ourPads }) { 8.do { |c| this.drawMoment(c, launchHeld) } } };
+		apc.set("button/duplicate/light", [1, \dim10]);
+		apc.set("button/clear/light", [if(this.overview) { 1 } { 0 }, \dim10]);
+		apc.set("button/undo/light", [if(sections.undo.notNil) { 1 } { 0 }, \dim10])
 	}
 
 	// Shift and Fixed borrow the track buttons for the lengths printed on them.
@@ -465,6 +475,20 @@ Surface {
 			this.titleLater
 		}
 	}
+
+	// Overview: choose a moment, or with Duplicate or Clear held store it or empty it.
+	overviewPad { |s, i|
+		var line = "Section " ++ (s + 1);
+		if(launchHeld.notNil) { launchUsed = true };
+		case
+		{ this.isDown("duplicate") } { this.write(line, if(sections.storeAt(s, i).isNil) { "not ready" } { "stored " ++ (i + 1) }) }
+		{ this.isDown("clear") } { this.write(line, if(sections.remove(s, i)) { "cleared " ++ (i + 1) } { "empty" }) }
+		{ this.write(line, if(sections.select(s, i)) { "moment " ++ (i + 1) } { "empty" }) };
+		this.titleLater
+	}
+	undo {
+		sections.undoLast !? { |u| this.write("Section " ++ (u[0] + 1), "undone " ++ (u[1] + 1)); this.titleLater }
+	}
 	leaveMoments { if(launchHeld.notNil) { launchHeld = nil; this.drawPads } }
 	drawPads { 8.do { |c| this.drawColumn(c) } }
 
@@ -651,7 +675,8 @@ Surface {
 		if(path == ["button", "fixed"]) { ^this.fixedButton(value > 0) };
 		if(path == ["button", "shift"]) { ^this.drawTracks };
 		if(path == ["encoder"]) { ^this.turn(value) };
-		if(path == ["view"]) { launchHeld = nil; 8.do { |column| this.drawColumn(column) }; this.rest; ^this };
+		if(path == ["view"]) { launchHeld = nil; this.drawPads; this.drawLaunch; this.rest; ^this };
+		if(path[0] == "pad" and: { value > 0 } and: { this.overview }) { ^this.overviewPad(7 - (n div: 8), n % 8) };
 		if(path[0] == "pad" and: { value > 0 } and: { launchHeld.notNil } and: { 7 - (n div: 8) == launchHeld }) {
 			launchUsed = true;
 			if(sections.select(launchHeld, n % 8)) { this.showSelected } { this.write("Moment " ++ (n % 8 + 1), "empty") };
@@ -662,7 +687,7 @@ Surface {
 		switch(path[0].asSymbol,
 			\pad, {
 				t = this.trackAt(n % 8);
-				if(t.notNil and: { n >= 16 }) { seqtrak.set(this.param(t, "pattern_select"), 7 - (n div: 8), this) }
+				if(t.notNil and: { n >= 16 } and: { this.ourPads }) { seqtrak.set(this.param(t, "pattern_select"), 7 - (n div: 8), this) }
 			},
 			\track, { if(this.lengths.notNil) { ^this.chooseLength(n) }; this.selectTrack(this.trackAt(n)) },
 			\button, {
@@ -671,6 +696,7 @@ Surface {
 				{ b == \play } { this.play(true) }
 				{ b == \stop } { this.play(false) }
 				{ b == \rec } { this.record }
+				{ b == \undo } { this.undo }
 				{ b == \clip_stop } { row = \punch; this.drawRow }
 				{ #[mute, solo].includes(b) } { row = b; this.drawRow }
 				{ b == \left } { this.selectPage(0) }

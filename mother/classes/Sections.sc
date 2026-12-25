@@ -4,7 +4,7 @@ Sections {
 	classvar <rates, <rateNames, <paths;
 	var <seqtrak, <mover, <isPlaying, folder, layers, <params;
 	var <moments, <selected, <current, <waiting, <>quantum = 96, <>glides = false, <>length = 96, <excluded;
-	var now = 0, photo, ending, loaded, watcher;
+	var now = 0, photo, ending, loaded, watcher, <undo;
 	var <>onLand, <>onChange;    // called when a launch lands, and when there is something new to show
 
 	*initClass {
@@ -28,7 +28,7 @@ Sections {
 	}
 	free { seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this) }
 
-	clear { moments = { nil ! 8 } ! 8; selected = 0 ! 8; current = nil; waiting = nil; photo = nil; ending.clear }
+	clear { moments = { nil ! 8 } ! 8; selected = 0 ! 8; current = nil; waiting = nil; photo = nil; undo = nil; ending.clear }
 
 	nameParam { ^seqtrak.table.at("/seqtrak/project/project_name") }
 	projectParam { ^seqtrak.table.at("/seqtrak/live/project") }
@@ -48,17 +48,48 @@ Sections {
 
 	// Only ever fills an empty moment. Returns its number, \full, or nil if there was nothing to store yet.
 	store { |section|
-		var i = moments[section].indexOf(nil), values;
-		if(i.isNil) { ^\full };
-		values = this.take;
+		var i = moments[section].indexOf(nil);
+		^if(i.isNil) { \full } { this.storeAt(section, i) }
+	}
+
+	// Replaces what was there.
+	storeAt { |section, i|
+		var values = this.take;
 		if(values.isNil) { ^nil };
-		if(this.isEmptySection(section)) { selected[section] = i };
-		moments[section][i] = values;
-		if(current !? { current[0] == section } ? false) { selected[section] = i; current = [section, i]; photo = values };
+		this.put(section, i, values);
+		if(this.plays(section)) { selected[section] = i; current = [section, i]; photo = values };
 		this.save;
 		onChange.value;
 		^i
 	}
+
+	remove { |section, i|
+		if(this.isFilled(section, i).not) { ^false };
+		this.put(section, i, nil);
+		this.save;
+		onChange.value;
+		^true
+	}
+
+	// Takes back the last store or removal. Again: brings it back.
+	undoLast {
+		var u = undo;
+		if(u.isNil) { ^nil };
+		this.put(u[0], u[1], u[2]);
+		if(u[2].notNil and: { current == [u[0], u[1]] }) { photo = u[2] };
+		this.save;
+		onChange.value;
+		^u
+	}
+
+	put { |section, i, values|
+		undo = [section, i, moments[section][i]];
+		moments[section][i] = values;
+		if(values.isNil and: { waiting.notNil } and: { waiting[\section] == section } and: { waiting[\moment] == i }) { waiting = nil };
+		// The selected moment always exists, unless the section is empty.
+		if(this.isFilled(section, selected[section]).not) { selected[section] = moments[section].detectIndex(_.notNil) ? 0 }
+	}
+	plays { |section| ^current.notNil and: { current[0] == section } }
 
 	// --- launching ---
 
