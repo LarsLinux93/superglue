@@ -7,7 +7,7 @@ var check = { |what, value, expected|
 	v = VisualizerMIDI((isSeqtrak: { |self, source| source == 1 }, isEcho: { |self, channel, number| channel == 9 }), (
 		noteOn: { |self, channel, note, velocity| sent.add([\on, channel, note, velocity]) },
 		noteOff: { |self, channel, note, velocity| sent.add([\off, channel, note, velocity]) },
-		control: { |self, channel, number, value| sent.add([\control, channel, number, value]) }));
+		control: { |self, channel, number, value| sent.add([\control, channel, number, value]) }), 3);
 	check.("begins with all punch-ins off", sent.asArray, 16.collect { |n| [\off, 14, n, 0] }); sent.clear;
 	[1, 2].do { |source|
 		MIDIIn.doNoteOnAction(source, 9, 60, 87); MIDIIn.doNoteOffAction(source, 9, 60, 0);
@@ -22,6 +22,13 @@ var check = { |what, value, expected|
 	v.punch(8, true); v.punch(8, false); check.("punch-in", sent.asArray, [[\on, 14, 8, 127], [\off, 14, 8, 0]]); sent.clear;
 	v.knob(105, 40); v.knob(107, 40); v.vj(0, 5); v.vj(7, 127);
 	check.("knobs and VJ controls", sent.asArray, [[\control, 0, 105, 40], [\control, 14, 20, 5], [\control, 14, 27, 127]]); sent.clear;
+	// The level comes from its own port (source 3) only, and nothing from there is passed on.
+	{
+		var heard = List.new; v.onLevel = { |value| heard.add([\level, value]) }; v.onBand = { |i, value| heard.add([i, value]) };
+		[31, 32, 33, 30, 20, 27, 34, 102].do { |n| MIDIIn.doControlAction(3, 14, n, 70) };
+		MIDIIn.doControlAction(3, 13, 30, 70); MIDIIn.doControlAction(2, 14, 30, 70); MIDIIn.doControlAction(1, 14, 30, 70); MIDIIn.doNoteOnAction(3, 14, 2, 127); MIDIIn.doNoteOnAction(3, 0, 60, 127);
+		check.("level and bands", [heard.asArray, sent.size], [[[0, 70], [1, 70], [2, 70], [\level, 70]], 0])
+	}.value;
 	v.free; MIDIIn.doNoteOnAction(1, 9, 60, 87); check.("freed", sent.size, 0)
 } { |e| failed = failed + 1; e.reportError };
 "% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock) )

@@ -6,7 +6,7 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, fingers, stale;
+	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale;
 	var <>silence;    // a function that ends all sounds at once
 	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 7 on the drum page, 8 to 15 on the other one
 
@@ -68,6 +68,10 @@ Surface {
 		movements.onChange = { this.drawRow; 8.do { |i| this.drawStrip(i) } };
 		master = Master(seqtrak, layers);
 		punches = MasterPunches(master, layers); pagePunches = PagePunches(seqtrak, layers, mover, master);
+		// Column 7 of the synth page, the master, has no patterns.
+		meter = Meter.new;
+		meter.onChange = { if(page == 1 and: { this.sessionView }) { this.drawColumn(6) } };
+		meter.onReturn = { master.repeatVJ };
 		master.extras = { pagePunches.needs };
 		master.onReady = { if(track == 14) { this.rebuild } };
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 }, folder);
@@ -83,7 +87,7 @@ Surface {
 		this.rebuild; this.drawAll
 	}
 
-	free { seqtrak.onTick = nil; master.free; sections.free; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
+	free { seqtrak.onTick = nil; master.free; meter.free; sections.free; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
 
 	// The track in a column from 0, or nil.
 	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { column + 8 } }
@@ -228,6 +232,7 @@ Surface {
 			};
 			^this
 		};
+		if(this.trackAt(column) == 14) { ^meter.lights.do { |light, row| apc.set("pad/" ++ (row * 8 + column + 1) ++ "/light", light) } };
 		8.do { |row|
 			apc.set("pad/" ++ (7 - row * 8 + column + 1) ++ "/light",
 				if(t.isNil or: { row > 5 and: { patterns.lost(t)[row - 6].isNil } }) { [\off] } { [this.color(t), if(row == now or: { row > 5 and: { this.isDown("undo") } }) { \full } { \dim10 }] })

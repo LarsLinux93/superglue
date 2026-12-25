@@ -48,6 +48,8 @@ The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths
 
 Those that grow do so up to the next launch, or for one bar. Pumping needs a compressor with a side chain as the last master effect.
 
+**The level of the whole mix** is on column 7 of the synth page, as long as the visualizer runs. The height is the level, 6 dB per pad. The colours show what it is made of: orange for bass, green for mids, cyan for highs. The top pad blinks white when it clips.
+
 **Mute and Solo on the master** (button 7 on the synth page): Mute switches off the first three master effects, Solo leaves only the kick and the bass. The bass is every synth with a sound from the category Bass, otherwise SYNTH1.
 
 **Master punch-ins** play the values of the master strips in time with the beat, whatever effects are loaded. They are buttons 5 to 8 of the punch-in row, four on each page. While one is held, the track buttons set its rate, from 8 bars to 1/32, and it remembers that until the box restarts.
@@ -79,7 +81,7 @@ Those that grow do so up to the next launch, or for one bar. Pumping needs a com
 
 - **Device folders make no musical decisions.** They translate between a device and readable names. What a pad or a button means is decided in `mother/`.
 - **The SEQTRAK has the last word** on its own settings and patterns. The box only remembers moments and what was removed.
-- **The visualizer gets** the SEQTRAK's notes with velocity (channels 1 to 11), and its master effect CCs (102 to 106). Everything that is only for the visuals is on channel 15: the VJ strips as CC 20 to 27, and a note for as long as a punch-in effect is active: 0 to 7 for the buttons on the drum page, 8 to 15 on the other one. Nothing from the APC64 is passed on: its Custom mode reaches the visualizer through its own port, "APC64 Custom".
+- **The visualizer gets** the SEQTRAK's notes with velocity (channels 1 to 11), and its master effect CCs (102 to 106). Everything that is only for the visuals is on channel 15: the VJ strips as CC 20 to 27, and a note for as long as a punch-in effect is active: 0 to 7 for the buttons on the drum page, 8 to 15 on the other one. It answers there with the level of the sound: CC 30, and CC 31 to 33 for bass, mids and highs. Nothing from the APC64 is passed on: its Custom mode reaches the visualizer through its own port, "APC64 Custom".
 - **Every folder has simulated tests** that run without the devices, for example `mother/tests/run`.
 
 ## License

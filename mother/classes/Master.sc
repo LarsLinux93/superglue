@@ -46,7 +46,7 @@ Master {
 	var <>onReady;    // the effects' settings are known
 	var <>extras;    // a function that returns other settings that have to be known
 	var <bypassed = false, <alone = false, muted, insertsMoved = false;
-	var types, told, saved, moving, latest, sentAt, asked, looking = true, ready = false, tail;
+	var types, movedVJ, told, saved, moving, latest, sentAt, asked, looking = true, ready = false, tail;
 
 	*initClass {
 		// What the sliders of an effect change, from Yamaha's lists of presets: the first letters of its settings.
@@ -76,13 +76,13 @@ Master {
 	*new { |seqtrak, layers| ^super.newCopyArgs(seqtrak, layers).init }
 
 	init {
-		told = Set.new; saved = IdentityDictionary.new; moving = IdentityDictionary.new; latest = IdentityDictionary.new; sentAt = IdentityDictionary.new;
+		told = Set.new; movedVJ = IdentityDictionary.new; saved = IdentityDictionary.new; moving = IdentityDictionary.new; latest = IdentityDictionary.new; sentAt = IdentityDictionary.new;
 		asked = IdentityDictionary.new;
 		knobs = 5.collect { |k| OwnParam("/master/knob/" ++ (k + 1), 14, true, "%", { |raw| this.moveKnob(k, raw) }, { this.knobPosition(k) }) };
 		reverb = OwnParam("/master/reverb", 14, true, "%", { |raw| this.spaced(\reverb, raw, { |v| this.push("sound/reverb_send", v) }) });
 		delay = OwnParam("/master/delay", 14, true, "%", { |raw| this.spaced(\delay, raw, { |v| this.push("sound/variation_send", v) }) });
 		insert = OwnParam("/master/insert", 14, true, "%", { |raw| this.spaced(\insert, raw, { |v| this.moveInserts(v) }) });
-		vj = vjControls.collect { |c, i| OwnParam.lasting("/vj/" ++ (i + 1), 15, c[1], c[2], { |raw| onVJ.value(i, raw) }) };
+		vj = vjControls.collect { |c, i| OwnParam.lasting("/vj/" ++ (i + 1), 15, c[1], c[2], { |raw| movedVJ[i] = raw; onVJ.value(i, raw) }) };
 		(knobs ++ [reverb, delay, insert] ++ vj).do { |p| p.addTo(seqtrak) };
 		types = (1..3).collect { |n| seqtrak.table.at("/seqtrak/master_effect/" ++ n ++ "/type") }
 			++ (1..last).collect { |t| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/sound/insertion_a/type") };
@@ -92,6 +92,8 @@ Master {
 
 	// name and setting for each strip
 	strips { ^knobs.collect { |p, k| [this.knobName(k), p] } ++ [["All reverb", reverb], ["All delay", delay], ["All inserts", insert]] }
+	// The visualizer begins at rest. Only what was moved here: the others may have been set elsewhere.
+	repeatVJ { movedVJ.keysValuesDo { |i, raw| onVJ.value(i, raw) } }
 	vjStrips { ^vj.collect { |p, i| [vjControls[i][0], p] } }
 
 	// --- what the effects are set to ---

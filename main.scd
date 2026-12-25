@@ -18,6 +18,8 @@ APC64OSC(~apc64);
 ~surface.master.onControl = { |channel, number, value| ~seqtrakMIDI.control(channel, number, value) };
 ~surface.pagePunches.onBend = { |channel, value| ~seqtrakMIDI.bend(channel, value) };
 ~surface.master.onKnob = { |number, value| ~visualizer.knob(number, value) };
+~visualizer.onLevel = { |value| ~surface.meter.level = value };
+~visualizer.onBand = { |i, value| ~surface.meter.band(i, value) };
 ~surface.master.onVJ = { |i, value| ~visualizer.vj(i, value) };
 ~surface.onPunch = { |number, on| ~visualizer.punch(number, on) };
 
