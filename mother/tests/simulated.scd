@@ -214,14 +214,15 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		check.("three photos", [s.isFilled(0, 1), s.isFilled(1, 0), s.isFilled(1, 1), light.("scene/1"), light.("scene/3")], [true, true, false, [1, \dim10], [0, \full]]);
 		// Stopped: at once.
 		press.(112); 0.05.wait; check.("launch restores the photo", [is.("1/pattern_select"), is.("1/volume"), is.("2/volume"), is.("2/mute"), light.("scene/1")], [0, 100, 80, 0, [1, \full]]);
-		// Holding borrows the row.
-		0.4.wait; settle.value; now = pads.(0);
-		down.(112); check.("moments in the row", pads.(0).keep(3), [[3, \pulse4], [3, \dim25], [0, \full]]);
-		apc.noteOn(6, 58, 127); apc.noteOff(6, 58); check.("an empty moment", [s.selected[0], text.value[1]], [0, "empty"]);
-		set.("1/volume", 90); apc.noteOn(6, 57, 127); apc.noteOff(6, 57); up.(112); 0.05.wait;
+		// Holding shows the moments in column 8, and covers no patterns.
+		0.4.wait; settle.value; now = 8.collect { |i| pads.(i).keep(7) };
+		down.(112); check.("moments at the side", 3.collect { |i| pads.(i)[7] }, [[3, \pulse4], [3, \dim25], [0, \full]]);
+		check.("patterns stay", 8.collect { |i| pads.(i).keep(7) }, now); check.("arrows", light.("button/up"), [1, \full]);
+		apc.noteOn(6, 47, 127); apc.noteOff(6, 47); check.("an empty moment", [s.selected[0], text.value[1]], [0, "empty"]);
+		set.("1/volume", 90); apc.noteOn(6, 55, 127); apc.noteOff(6, 55); up.(112); 0.05.wait;
 		check.("the other moment, only what differs", [is.("1/pattern_select"), is.("2/volume"), is.("1/volume")], [2, 40, 90]);
-		settle.value; check.("patterns are back", pads.(0) == now, false); check.("pattern lights", light.("pad/57")[0], 9);
-		down.(112); press.(96); up.(112); 0.05.wait; check.("left while held", [s.selected[0], u.page, is.("2/volume")], [0, 0, 80]);
+		settle.value; check.("column 8 is dark again", [8.collect { |i| pads.(i)[7][0] }.sum, light.("button/up")[0]], [0, 0]);
+		down.(112); press.(95); up.(112); 0.05.wait; check.("up while held", [s.selected[0], u.page, is.("2/volume")], [0, 0, 80]);
 		press.(112); 0.05.wait; check.("launch again restores all", is.("1/volume"), 100);
 
 		// Playing: at the next bar, about 40 ms early, with a countdown.
@@ -261,8 +262,11 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		check.("the photo has the normal value", [s.moments[2][0][11], is.("1/mute")], [0, 0]);
 		8.do { |i| s.moments[7][i] = s.moments[0][0] }; down.(74); press.(119); up.(74); check.("full", text.value, ["Section 8", "full"]);
 
-		// In Note view there is no row to borrow, only the display.
-		asim.pressView(2); 0.3.wait; asim.log.clear; down.(112); check.("shown", [text.value, asim.daw], [["Section 1", "moment 1"], true]); press.(97); check.("right", s.selected[0], 1); up.(112);
+		// In drum view column 8 is free too, beside the rates.
+		press.(100); settle.value; asim.pressView(5); 0.3.wait; now = 8.collect { |i| pads.(i).keep(7) }; down.(112);
+		check.("in drum view", [light.("pad/64"), light.("pad/56"), 8.collect { |i| pads.(i).keep(7) } == now], [[3, \pulse4], [3, \dim25], true]); down.(111); up.(111); press.(109); up.(112); u.sections.launch(0); 
+		// In Note view there is no column to use, only the display.
+		asim.pressView(2); 0.3.wait; asim.log.clear; down.(112); check.("shown", [text.value, asim.daw], [["Section 1", "moment 1"], true]); press.(94); check.("down", s.selected[0], 1); up.(112);
 		check.("keys untouched", asim.log.count { |b| b[0].inclusivelyBetween(0x90, 0x9F) and: { b[1] < 64 } }, 0);
 		asim.pressView(0); 0.3.wait;
 
