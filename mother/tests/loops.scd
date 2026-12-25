@@ -14,6 +14,7 @@ var tap = { |row, column| down.(row, column); up.(row, column) };
 var turn = { |by| apc.control(0, 90, if(by < 0) { by + 128 } { by }) };
 var at = { |row, column| apc.get("pad/" ++ (7 - row * 8 + column + 1) ++ "/light") };
 var launch5 = { |button| apc.noteOn(0, button, 127); apc.noteOn(0, 116, 127); apc.noteOff(0, 116); apc.noteOff(0, button); 0.02.wait };
+var save = { apc.noteOn(0, 120, 127); apc.noteOn(0, 75, 127); apc.noteOff(0, 75); apc.noteOff(0, 120); 0.02.wait };
 var launch = { |n| apc.noteOn(0, 112 + n, 127); apc.noteOff(0, 112 + n) }, fixed = { |n| apc.noteOn(0, 76, 127); launch.(n); apc.noteOff(0, 76) };
 var both = { |a, b| apc.noteOn(0, 112 + a, 127); apc.noteOn(0, 112 + b, 127); apc.noteOff(0, 112 + b); apc.noteOff(0, 112 + a) };
 var scene1 = { apc.get("scene/1/light") }, scene2 = { apc.get("scene/2/light") };
@@ -32,7 +33,7 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 	// Nothing is asked by itself. Saving makes the scenes moments, two in each section, with the levels of now.
 	check.("no scenes yet", [s.isEmpty, sim.log.any { |b| b[6] == 0x71 }], [true, false]);
 	launch5.(77); check.("nothing saved", text.value, ["Restore", "nothing saved"]);
-	launch5.(120); check.("reads", text.value, ["Save", "reading"]);
+	save.value; check.("reads", text.value, ["Save", "reading"]);
 	while { u.states.busy or: { s.isEmpty } } { 0.05.wait }; 0.05.wait; check.("saved", [text.value, u.states.saves.size], [["Saved", "5 scenes"], 1]);
 	("saved % settings".format(u.states.saves[0][\values].size)).postln;
 	check.("two in each section", s.moments.collect { |m| m.collect(_.notNil).keep(3) }.keep(4), [[true, true, false], [true, true, false], [false, true, false], [false, false, false]]);
@@ -131,7 +132,7 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 	{
 		var mem = { |path| var p = x.table.at("/seqtrak/" ++ path); p.decode(sim.memory[p.address]) }, before, list, done = { while { u.states.busy } { 0.05.wait }; 0.05.wait }, type, param, other;
 		sim.turn("/seqtrak/live/playing", 0); settle.value; 0.4.wait; settle.value;
-		launch5.(120); done.value; check.("saved again", [text.value[0], u.states.saves.size], ["Saved", 2]);
+		save.value; done.value; check.("saved again", [text.value[0], u.states.saves.size], ["Saved", 2]);
 		check.("only once", s.lengths[0][0], 32);    // the moments stayed
 		before = sim.memory.deepCopy; type = x.table.at("/seqtrak/track/8/sound/insertion_a/type"); param = x.table.at("/seqtrak/master_effect/2/parameter/3");
 		[["track/1/volume", 3], ["track/4/mute", 125], ["track/2/pattern_select", 5], ["track/3/sound/filter_cutoff_frequency", 7], ["project/tempo", 200], ["reverb/return", 5]].do { |c| x.set("/seqtrak/" ++ c[0], c[1]) };
@@ -145,7 +146,7 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 		check.("told", [text.value[0], text.value[1].endsWith("changed")], ["Restored", true]);
 		check.("nothing on top", [u.master.bypassed, u.movements.has(x.table.at("/seqtrak/track/9/pan")), s.current], [false, false, nil]);
 		// Again: the one before
-		x.set("/seqtrak/track/1/volume", 88); settle.value; 0.4.wait; settle.value; launch5.(120); done.value; check.("two are kept", u.states.saves.size, 2);
+		x.set("/seqtrak/track/1/volume", 88); settle.value; 0.4.wait; settle.value; save.value; done.value; check.("two are kept", u.states.saves.size, 2);
 		launch5.(77); done.value; check.("nothing changed since: the one before", mem.("track/1/volume"), 51);
 		launch5.(77); done.value; check.("and the last again", mem.("track/1/volume"), 88);
 		// Another sound on a track keeps its settings.
@@ -156,9 +157,23 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 		apc.noteOn(0, 77, 127); check.("not yet", s.isFilled(0, 0), false); apc.noteOff(0, 77); check.("undone", s.isFilled(0, 0), true)
 	}.value;
 
-	// Another project has its own moments and states.
-	sim.log.clear; sim.turn("/seqtrak/live/project", 4); settle.value; 1.wait; settle.value;
-	check.("empty", [s.sequence, s.isEmpty, u.states.saves.size, sim.log.any { |b| b[6] == 0x71 }], [nil, true, 0, false]);
-	sim.turn("/seqtrak/live/project", 3); settle.value; 0.5.wait; check.("and back", [s.isFilled(0, 0), u.states.saves.size, s.loops[1], s.repeats[0]], [true, 2, [0, 1], 2])
+	// Another project: all sections are gone. While it opens, the SEQTRAK doesn't answer. After that, what plays is read first.
+	{
+		var last = Main.elapsedTime, worst = 0, long = List.new, begun = Main.elapsedTime, beating = true, changed, answers, t0, questions = { sim.log.count { |b| b.size == 10 and: { b[2] == 0x30 } } }, all;
+		sim.turn("/seqtrak/live/playing", 0); settle.value; launch.(0); check.("filled before", s.isEmpty, false);
+		// The engine's controls have to go on during all of it, so nothing may block for long.
+		SystemClock.sched(0, { var n = Main.elapsedTime; if(n - last > 0.05) { long.add([(last - begun).round(0.01), ((n - last) * 1000).round]) }; worst = max(worst, n - last); last = n; if(beating) { 0.002 } });  0.05.wait; worst = 0; long.clear; changed = Main.elapsedTime - begun;
+		sim.log.clear; put.("track/4/mute", 125); put.("track/11/pattern_select", 5); sim.silent = true; sim.turn("/seqtrak/live/project", 4); 0.05.wait;
+		check.("gone at once", [s.isEmpty, s.current, s.loops.any(_.notNil), s.repeats.maxItem, scene1.value[0]], [true, nil, false, 1, 0]);
+		check.("tells that it loads", text.value, ["Project 5", "loading"]); save.value; check.("too early to save", [text.value, u.states.busy], [["Save", "wait"], false]);
+		2.wait; check.("only one question at a time", questions.value < 30, true);
+		sim.silent = false; answers = t0 = Main.elapsedTime; while { is.("4/mute") != 125 or: { is.("11/pattern_select") != 5 } and: { Main.elapsedTime - t0 < 5 } } { 0.005.wait }; t0 = Main.elapsedTime - t0;
+		"mutes and patterns after % s, change at %, answers at %, blocked for % ms at most: %".format(t0.round(0.01), changed.round(0.01), (answers - begun).round(0.01), (worst * 1000).round, long).postln; check.("soon there", t0 < 0.5, true);
+		settle.value; 1.wait; settle.value; beating = false; check.("nothing blocks for long", worst < 0.08, true); check.("scenes only when saving", [s.isEmpty, u.states.saves.size, sim.log.any { |b| b[6] == 0x71 }], [true, 0, false]);
+		save.value; while { u.states.busy or: { s.isEmpty } } { 0.05.wait }; 0.05.wait; check.("its scenes", [text.value, s.loops[0], s.moments[0][0][11 + 3]], [["Saved", "5 scenes"], [0, 1], 0]);
+		sim.turn("/seqtrak/live/project", 3); settle.value; 0.5.wait; settle.value; check.("back: empty too, but the saved states are there", [s.isEmpty, u.states.saves.size], [true, 2]);
+		// Changed twice in a row
+		sim.silent = true; sim.turn("/seqtrak/live/project", 5); 0.3.wait; sim.turn("/seqtrak/live/project", 6); 0.3.wait; sim.silent = false; 0.5.wait; settle.value; check.("the last one counts", [x.isLoading, is.("4/mute")], [false, 125])
+	}.value
 } { |e| failed = failed + 1; e.reportError };
 "% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock) )

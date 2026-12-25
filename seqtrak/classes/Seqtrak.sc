@@ -7,6 +7,7 @@ Seqtrak {
 	classvar <>gap = 0.004, <>timeout = 0.5, <>settle = 0.3;
 	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads, expected, readBacks, due, guarded;
 	var <readingBack = false;    // true while a value arrives that was asked for after our own change
+	var loading = false, probe, sifting = 0, live, urgent;    // loading: it opens another project and doesn't answer for some seconds
 	var <watchers;    // functions that say whether a parameter is being shown somewhere
 	var <>onSilence;    // called when a parameter doesn't answer twice
 	var <>onAnswer;    // called with every address and its data, also those that aren't parameters
@@ -18,7 +19,11 @@ Seqtrak {
 	init { |argTable, argSend|
 		table = argTable; send = argSend;
 		values = IdentityDictionary.new; written = IdentityDictionary.new; waiting = IdentityDictionary.new; texts = IdentityDictionary.new;
-		writes = List.new; reads = SeqtrakQueue.new; readSet = IdentitySet.new;
+		writes = List.new; probe = table.at("/seqtrak/project/tempo"); live = IdentitySet.newFrom(table.under("/seqtrak/live"));
+		table.under("/seqtrak");    // it remembers the list, which takes too long to make while something plays
+		urgent = IdentitySet[table.at("/seqtrak/project/solo_track")];
+		(1..11).do { |t| ["pattern_select", "mute", "volume"].do { |n| urgent.add(table.at("/seqtrak/track/" ++ t ++ "/" ++ n)) } };
+		reads = SeqtrakQueue.new; readSet = IdentitySet.new;
 		watchers = List.new; reloads = Dictionary.new; expected = IdentityDictionary.new; readBacks = IdentitySet.new; due = IdentityDictionary.new; guarded = IdentitySet.new;
 	}
 
@@ -125,12 +130,19 @@ Seqtrak {
 		^v !? { this.set(p, v.unnorm(norm), source) }
 	}
 
-	// Ask the device. The answers arrive as updates. Effect types come first, as the rest needs them.
+	// Ask the device. The answers arrive as updates. What plays comes first, then effect types, as the rest needs them.
 	read { |list|
 		list = list.asArray.reject { |p| p.isOwn or: { readSet.includes(p) } };
-		(list.select(_.isEffectType) ++ list.reject(_.isEffectType)).do { |p| readSet.add(p); reads.add([p, 0]) };
+		if(list.size > 1) {
+			var parts = { List.new } ! 3;
+			list.do { |p| parts[this.urgency(p)].add(p) };
+			list = parts.flat
+		};
+		list.do { |p| readSet.add(p); reads.add([p, 0]) };
 		this.run
 	}
+
+	urgency { |p| ^if(urgent.includes(p)) { 0 } { if(p.isEffectType) { 1 } { 2 } } }
 
 	// While a control moves these settings, the device reports where they are. That isn't their value: keep the one from before.
 	guard { |list| guarded.addAll(list) }
@@ -141,7 +153,7 @@ Seqtrak {
 	}
 
 	forget { |list| list.do { |p| if(writes.includes(p).not) { values.removeAt(p); expected.removeAt(p) } } }
-	pending { ^writes.size + reads.size + waiting.size }
+	pending { ^writes.size + reads.size + waiting.size + sifting }
 
 	run {
 		if(running.not) {
@@ -169,7 +181,7 @@ Seqtrak {
 			^true
 		};
 		// Keep a limited number of questions open, so a silent device isn't flooded.
-		if(reads.notEmpty and: { waiting.size < 16 }) {
+		if(this.isLoading.not and: { reads.notEmpty } and: { waiting.size < 16 }) {
 			item = reads.next;
 			waiting[item[0]] = [now, item[1]];
 			if(item[0].isText) { texts[item[0].address] = [item[0], List.new] };
@@ -255,6 +267,7 @@ Seqtrak {
 		if(guarded.includes(p)) { ^this };
 		// Our own newer value is still on its way: this one is out of date.
 		if(written[p].notNil) { ^this };
+		if(this.isLoading and: { p === probe }) { this.loaded };
 		wanted = expected.removeAt(p);
 		if(wanted.notNil and: { wanted[1] > 0 } and: { p.decode(data) != wanted[0] }) { ^this.resend(p, wanted[0], true, wanted[1] - 1) };
 		own = readBacks.includes(p); readBacks.remove(p);
@@ -262,8 +275,21 @@ Seqtrak {
 		// Recording ends with playing.
 		if(p.path == '/seqtrak/live/playing') { this.read([this.param("/seqtrak/live/recording")]) };
 		// Another project: everything else is out of date.
-		if(p.path == '/seqtrak/live/project' and: { old.notNil } and: { old != values[p] }) { guarded.clear; this.unexpect(expected.keys.asArray); this.reload("/seqtrak") }
+		if(p.path == '/seqtrak/live/project' and: { old.notNil } and: { old != values[p] }) { guarded.clear; this.unexpect(expected.keys.asArray); this.load }
 	}
+
+	// Questions that it gets while it opens a project are lost. So only one is asked again and again until it answers, and then everything.
+	load {
+		var end = Main.elapsedTime + 20, mine = Object.new;
+		loading = mine; this.cancelReads { false };
+		waiting.keys.do { |p| readSet.remove(p) }; waiting.clear; texts.clear;
+		this.changed(\loading, true);
+		SystemClock.sched(0, {
+			case { loading !== mine } { nil } { Main.elapsedTime > end } { this.loaded; nil } { this.sendParam(16r30, probe, []); 0.1 }
+		})
+	}
+	loaded { loading = false; this.read(urgent.select { |p| this.isWatched(p) }); this.reload("/seqtrak", 0); this.changed(\loading, false) }
+	isLoading { ^loading != false }
 
 	control { |channel, number, value|
 		var c = table.control(channel, number), p;
@@ -283,19 +309,36 @@ Seqtrak {
 
 	// These values may be out of date: read what is shown somewhere, forget the rest.
 	// Many knob messages in a row lead to one reading, shortly after the last.
-	reload { |path|
+	reload { |path, wait = 0.2|
 		var stamp = Main.elapsedTime;
 		reloads[path] = stamp;
-		SystemClock.sched(0.2, {
+		SystemClock.sched(wait, {
 			if(reloads[path] == stamp) {
-				var list = table.under(path);
 				reloads.removeAt(path);
-				// Effect types are read and not forgotten: everything else depends on them.
-				this.read(list.select { |p| (p.isEffectType or: { this.isWatched(p) }) and: { p.path.asString.beginsWith("/seqtrak/live").not } });
-				// What is on its way to the device is known, and so is what a control moves for a while.
-				this.forget(list.reject { |p| p.isEffectType or: { this.isWatched(p) } or: { written[p].notNil } or: { guarded.includes(p) } or: { p.path.asString.beginsWith("/seqtrak/live") } })
+				this.sift(table.under(path))
 			};
 			nil
+		})
+	}
+	// A project has 13000 settings. They are looked through in small parts, as notes, the clock and the controls go on meanwhile.
+	sift { |list|
+		var i = 0, wanted = List.new;
+		sifting = sifting + 1;
+		SystemClock.sched(0, {
+			var end = Main.elapsedTime + 0.004, gone = List.new;
+			while { i < list.size and: { Main.elapsedTime < end } } {
+				list.copyRange(i, i + 49).do { |p|
+					case
+					{ live.includes(p) } { }
+					// Effect types are read and not forgotten: everything else depends on them.
+					{ p.isEffectType or: { this.isWatched(p) } } { wanted.add(p) }
+					// What is on its way to the device is known, and so is what a control moves for a while.
+					{ written[p].isNil and: { guarded.includes(p).not } } { gone.add(p) }
+				};
+				i = i + 50
+			};
+			this.forget(gone);
+			if(i < list.size) { 0.003 } { sifting = sifting - 1; this.read(wanted); nil }
 		})
 	}
 }

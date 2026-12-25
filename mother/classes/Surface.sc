@@ -551,7 +551,6 @@ Surface {
 	launchButton { |s, on|
 		var result;
 		if(on and: { s == 7 } and: { this.isDown("shift") }) { ^this.panic };
-		if(on and: { s == 4 } and: { this.isDown("shift") }) { ^this.saveState };
 		if(on and: { s == 4 } and: { this.isDown("undo") }) { undoUsed = true; ^this.restoreState };
 		if(on) {
 			if(this.isDown("duplicate")) {
@@ -577,9 +576,9 @@ Surface {
 		}
 	}
 
-	// Shift + Launch 5, labelled Save. Without moments, the scenes of the SEQTRAK become some, with the levels that were saved.
+	// Shift + Quantize, labelled Record. (Shift + Launch 5, labelled Save, never arrives: the APC64 saves its own project then.) Without moments, the scenes of the SEQTRAK become some, with the levels that were saved.
 	saveState {
-		if(states.busy) { ^this.write("Save", "wait") };
+		if(states.busy or: { seqtrak.isLoading }) { ^this.write("Save", "wait") };
 		this.write("Save", "reading");
 		states.save { |result|
 			if(result.isNumber.not) { this.write("Save", "not ready") } {
@@ -592,7 +591,7 @@ Surface {
 	// Undo + Launch 5. Everything that was put on top of the sound ends too.
 	restoreState {
 		if(states.saves.isEmpty) { this.write("Restore", "nothing saved"); ^this.titleLater };
-		if(states.busy) { ^this.write("Restore", "wait") };
+		if(states.busy or: { seqtrak.isLoading }) { ^this.write("Restore", "wait") };
 		if(patterns.busy.notNil) { ^this.write("Pattern", "wait") };
 		this.endPunches; sections.leave;
 		if(master.bypassed) { master.bypass(false) }; if(master.alone) { master.solo(false) };
@@ -770,7 +769,7 @@ Surface {
 	}
 
 	// How the SEQTRAK quantizes recordings, in all projects
-	quantizeButton { |on| if(on) { this.showQuantize } { this.titleLater } }
+	quantizeButton { |on| if(on) { if(this.isDown("shift")) { this.saveState } { this.showQuantize } } { this.titleLater } }
 	showQuantize {
 		this.write("Rec quantize", ["off", "1/32", "1/16 triplet", "1/16", "1/8 triplet", "1/8"][seqtrak.get(this.quantizeParam) ? -1] ? "not ready")
 	}
@@ -911,6 +910,7 @@ Surface {
 	}
 
 	update { |object, what, a, b, c|
+		if(what == \loading) { ^this.showLoading(a) };
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
 			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; rowHeld.select { |h| h[\switch].notNil }.do { |h| rowHeld.remove(h) }; this.drawRow };
@@ -919,6 +919,9 @@ Surface {
 			this.valueChanged(a)
 		} { this.input(a.asString.split($/), b[0], b) }
 	}
+
+	// Until then the lights still show the project before.
+	showLoading { |on| if(on) { this.write("Project " ++ ((seqtrak.get("/seqtrak/live/project") ? 0) + 1), "loading") } { this.titleLater } }
 
 	valueChanged { |p|
 		var t;

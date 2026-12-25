@@ -289,11 +289,12 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 			asim.pressView(0); 0.3.wait; check.("patterns again", light.("pad/57")[0], 9)
 		}.value;
 
-		// Kept for each project
+		// Another project discards them
 		{
 			var y = Sections(x, Mover(Layers(x)), { false }); y.open(1); y.store(4); y.store(4);
-			y.open(2); check.("another project has its own", y.isEmpty, true); y.store(0);
-			y.open(1); check.("and back", [y.moments[4].collect(_.notNil).keep(3), y.isFilled(0, 0)], [[true, true, false], false]); y.free
+			y.open(1); check.("the same project", y.isEmpty, false);
+			y.open(2); check.("another project", y.isEmpty, true); y.store(0);
+			y.open(1); check.("and back", y.isEmpty, true); y.free
 		}.value;
 		s.clear; sim.turn("/seqtrak/live/playing", 0); 0.4.wait; settle.value; press.(97); settle.value; 0.4.wait; settle.value
 	}.value;

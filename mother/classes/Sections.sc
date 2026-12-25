@@ -12,7 +12,7 @@ Sections {
 	var since, ends, fresh = false;    // since: when the moment that plays began. ends: when its length is over
 	var gliding, carried, taken;    // gliding: where the glide goes. carried: settings with a movement. taken: those someone took over
 	var scenes, importing, listener;
-	var now = 0, photo, loaded, books, watcher, <undo;
+	var now = 0, photo, loaded, watcher, watched, <undo;
 	var <>onLand, <>onChange;    // called when a launch lands, and when there is something new to show
 
 	*initClass {
@@ -27,9 +27,9 @@ Sections {
 		layers = mover.layers;
 		params = paths.collect { |path| (1..11).collect { |t| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) } }.flat;
 		patternSteps = (1..11).collect { |t| (1..6).collect { |i| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/pattern_" ++ i ++ "_step") } };
-		books = IdentityDictionary.new; excluded = Set.new; carried = List.new; taken = IdentitySet.new;
+		excluded = Set.new; carried = List.new; taken = IdentitySet.new;
 		this.clear;
-		watcher = { |p| params.includes(p) or: { patternSteps.any(_.includes(p)) } or: { moves.any { |list| list.any { |m| m.notNil and: { m.keys.any { |q| q === p or: { q.typeParam === p } } } } } } };
+		watcher = { |p| this.watched.includes(p) };    // called for every setting of a project, so it has to be fast
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this);
 		listener = { |address, data| if(scenes.notNil and: { address >> 8 == 16r7140 } and: { address & 127 < 16 }) { scenes[address & 127] = data } };
@@ -44,7 +44,16 @@ Sections {
 		carried.do { |p| mover.cancel(p, \glide); layers.drop(p) };
 		carried = List.new; this.letGo;
 		moments = { nil ! 8 } ! 8; moves = { nil ! 8 } ! 8; lengths = { nil ! 8 } ! 8; loops = nil ! 8; repeats = 1 ! 8; selected = 0 ! 8;
-		sequence = nil; current = nil; queued = nil; step = nil; photo = nil; undo = nil
+		sequence = nil; current = nil; queued = nil; step = nil; photo = nil; undo = nil; watched = nil
+	}
+
+	// Everything a moment holds, with the settings its movements belong to
+	watched {
+		^watched ?? {
+			watched = IdentitySet.new; watched.addAll(params); watched.addAll(patternSteps.flat);
+			moves.flat.do { |m| m !? { m.keysDo { |p| watched.add(p); p.typeParam !? { |type| watched.add(type) } } } };
+			watched
+		}
 	}
 
 	projectParam { ^seqtrak.table.at("/seqtrak/live/project") }
@@ -99,7 +108,7 @@ Sections {
 		undo = [section, i, moments[section][i], moves[section][i], lengths[section][i]];
 		lengths[section][i] = length;
 		moments[section][i] = values;
-		moves[section][i] = moving;
+		moves[section][i] = moving; watched = nil;
 		step = nil;    // it could be another one now
 		if(values.isNil and: { queued.notNil } and: { queued[\section] == section } and: { queued[\moment] == i }) { queued = nil };
 		// The selected moment always exists, unless the section is empty.
@@ -336,19 +345,10 @@ Sections {
 		mover.cancel(p)
 	}
 
-	// --- one set of moments per project, until superglue ends ---
-
+	// The SEQTRAK decides: with another project, all sections and moments are gone.
 	open { |number|
 		if(number == loaded) { ^this };
-		if(loaded.notNil) {
-			books[loaded] = [moments, moves, lengths, selected, loops, repeats];
-			this.clear;
-			books[number] !? { |book|
-				#moments, moves, lengths, selected, loops, repeats = book;
-				// Known beforehand, so that they play as soon as their moment is launched
-				movements !? { movements.ask(moves.flat.reject(_.isNil).collect { |m| m.keys.asArray }.flat) }
-			}
-		};
+		if(loaded.notNil) { this.clear };
 		loaded = number;
 		onChange.value
 	}
