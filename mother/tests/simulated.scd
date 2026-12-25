@@ -90,7 +90,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 
 	// In the drum view 16 pads play the selected drum with velocity, and never switch patterns.
 	press.(96); press.(101); settle.value; asim.pressView(5); 0.3.wait; played.clear; sim.log.clear;
-	check.("drum lights", [asim.pads[0], asim.pads[27], asim.pads[4], asim.pads[32], asim.pads[56]], [13, 13, 0, 0, 0]);
+	check.("drum lights", [asim.pads[0], asim.pads[27], asim.pads[4], asim.pads[32], asim.pads[56]], [13, 13, 3, 0, 0]);
 	apc.noteOn(6, 0, 85); apc.noteOff(6, 0); apc.noteOn(6, 40, 99); apc.noteOff(6, 40); settle.value;
 	check.("drum hit", played.asArray, [[1, 60, 85], [1, 60, 0]]);
 	check.("the first pad changes nothing", sim.log.size, 0);
@@ -118,6 +118,33 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		apc.noteOff(6, 25); 0.1.wait; check.("a new normal value from the SEQTRAK", now.value, [64, 60, 40, 64]);
 		apc.noteOn(6, 25, 85); press.(102); 0.4.wait; apc.noteOff(6, 25); 0.1.wait; check.("another track selected meanwhile", now.value, [64, 60, 40, 64]);
 		press.(101); u.notes = real; settle.value; 0.4.wait; settle.value
+	}.value;
+	// Note repeat, with a clock by hand.
+	{
+		var ticks = { |n| n.do { x.tick } }, hits = { played.select { |p| p[2] > 0 }.size }, tap = { |n| apc.noteOn(6, n, 100); apc.noteOff(6, n) };
+		var starts = { |n| n.collect { var before = hits.value; x.tick; hits.value - before }.indicesOfEqual(1) };
+		var send = { sim.memory[x.table.at("/seqtrak/track/2/sound/reverb_send").address][0] }, normal = send.value;
+		check.("rate lights", [4, 6, 28, 30, 7].collect { |n| asim.pads[n] }, [3, 3, 3, 0, 0]);
+		sim.turn("/seqtrak/live/playing", 0); 0.1.wait; played.clear;
+		apc.noteOn(6, 0, 85); ticks.(48); check.("no rate, no repeat", hits.value, 1); apc.noteOff(6, 0);
+		tap.(20); check.("a tap keeps the rate", [u.repeat.rate, light.("pad/21"), light.("pad/5")], [6, [3, \full], [3, \dim10]]);
+		ticks.(4); played.clear; apc.noteOn(6, 0, 85); check.("stopped: counts from the hit", starts.(24), [5, 11, 17, 23]);
+		check.("same velocity, on and off in turn", played.asArray, [[1, 60, 85], [1, 60, 0]].wrapExtend(8) ++ [[1, 60, 85]]);
+		apc.noteOff(6, 0); check.("ends silent", played.last, [1, 60, 0]); played.clear; ticks.(24); check.("released", played.size, 0);
+		// While it plays the repeats are on the beat, and never right after the first hit.
+		sim.turn("/seqtrak/live/playing", 1); 0.1.wait; x.started; ticks.(5); apc.noteOn(6, 0, 70); check.("on the beat", starts.(20), [7, 13, 19]);
+		apc.noteOn(6, 13, 100); check.("hold borrows", u.repeat.rate, 8); check.("triplets", starts.(24), [7, 15, 23]); 0.35.wait;
+		apc.noteOff(6, 13); check.("back to the kept rate", u.repeat.rate, 6);
+		x.started; check.("start in between", starts.(13), [0, 6, 12]);
+		// The effect stays, and follows the pad that repeats.
+		apc.noteOn(6, 25, 85); 0.4.wait; ticks.(12); check.("effect while repeating", send.value > normal, true);
+		played.clear; ticks.(12); check.("one pad per drum", hits.value, 2);
+		apc.noteOff(6, 25); 0.4.wait; check.("the other pad's effect", send.value, normal);
+		played.clear; ticks.(12); check.("goes on", hits.value, 2); apc.noteOff(6, 0);
+		tap.(20); check.("another tap turns it off", [u.repeat.rate, light.("pad/21")], [nil, [3, \dim10]]);
+		// Pulled out while repeating
+		tap.(28); apc.noteOn(6, 0, 85); u.letGo; played.clear; ticks.(24); check.("stops without the APC64", played.size, 0); apc.noteOff(6, 0); tap.(28);
+		sim.turn("/seqtrak/live/playing", 0); 0.4.wait; settle.value
 	}.value;
 	apc.noteOn(6, 0, 50); asim.pressView(0); apc.noteOff(6, 0); 0.3.wait;
 	check.("ends after leaving the view", played.last, [1, 60, 0]);

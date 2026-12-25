@@ -4,7 +4,7 @@ Surface {
 	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns;
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
-	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, throws, thrown;
+	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, throws, thrown, <repeat;
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -51,13 +51,18 @@ Surface {
 		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; position = nil ! 8; touched = false ! 8;
 		held = IdentityDictionary.new; hits = IdentityDictionary.new; taps = List.new;
 		throws = IdentityDictionary.new; thrown = IdentityDictionary.new;
+		repeat = NoteRepeat({ |t, note, velocity|
+			if(velocity > 0 and: { thrown[t].notNil }) { thrown[t] = Main.elapsedTime };
+			notes.value(t - 1, note, velocity)
+		}, { seqtrak.get(this.transport[0]) == 1 });
+		seqtrak.onTick = { |count| repeat.tick(count) };
 		watcher = { |p| shownSet.includes(p) };
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this); apc.addDependant(this);
 		this.rebuild; this.drawAll
 	}
 
-	free { seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
+	free { seqtrak.onTick = nil; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
 
 	// The track in a column from 0, or nil.
 	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { if(column < 4) { column + 8 } } }
@@ -154,14 +159,20 @@ Surface {
 		^if(track == 11) { if(i < 7) { 60 + i } } { 60 }
 	}
 
+	// The 16 pads next to them choose how fast a held drum repeats: ticks per note, or nil.
+	rateAt { |n| ^if(n < 32 and: { n % 8 > 3 }) { NoteRepeat.rates[n div: 8][n % 8 - 4] } }
+
 	// Pattern 1 is at the top. The two lowest rows are free.
 	drawColumn { |column|
 		var t = this.trackAt(column), now = t !? { seqtrak.get(this.param(t, "pattern_select")) };
 		if(this.ourPads.not) { ^this };
 		if(this.drumView) {
 			8.do { |row|
-				var n = row * 8 + column;
-				apc.set("pad/" ++ (n + 1) ++ "/light", if(this.drumNote(n).notNil) { [this.color(track), if(n == 0 or: { track == 11 }) { \full } { #[dim25, dim50, dim60, dim75][row] }] } { [\off] })
+				var n = row * 8 + column, rate = this.rateAt(n);
+				apc.set("pad/" ++ (n + 1) ++ "/light", case
+					{ this.drumNote(n).notNil } { [this.color(track), if(n == 0 or: { track == 11 }) { \full } { #[dim25, dim50, dim60, dim75][row] }] }
+					{ rate.notNil } { [\white, if(rate == repeat.rate) { \full } { \dim10 }] }
+					{ [\off] })
 			};
 			^this
 		};
@@ -358,14 +369,30 @@ Surface {
 	}
 
 	hit { |n, velocity|
-		var h;
+		var h, rate = this.rateAt(n);
+		if(rate.notNil) {
+			if(velocity > 0) { repeat.press(rate) } { repeat.release(rate) };
+			if(this.drumView) { (4..6).do { |c| this.drawColumn(c) } };
+			^this
+		};
 		if(velocity > 0) {
 			this.drumNote(n) !? { |note| hits[n] = [track, note]; if(track < 8) { this.throw(track, n % 8, n div: 8) } }
 		};
 		h = hits[n];
 		h !? { notes.value(h[0] - 1, h[1], velocity) };
-		if(velocity == 0) { hits.removeAt(n); h !? { this.endThrow(h[0]) } }
+		if(h.notNil and: { velocity > 0 }) { repeat.add(n, h[0], h[1], velocity) };
+		if(velocity == 0) {
+			hits.removeAt(n); repeat.remove(n);
+			h !? {
+				// Another held pad goes on repeating: back to its effect.
+				if(h[0] < 8 and: { repeat.rate.notNil }) { repeat.newest(h[0]) !? { |k| this.throw(h[0], k % 8, k div: 8) } };
+				this.endThrow(h[0])
+			}
+		}
 	}
+
+	// The APC64 is gone, so nobody can release its pads.
+	letGo { hits.keys.asArray.do { |n| this.hit(n, 0) }; repeat.clear }
 
 	// The SEQTRAK has these settings once per track, so they change just before the hit. throws keeps the normal
 	// value and the one sent.
@@ -421,6 +448,7 @@ Surface {
 		var n = (path[1] ? "0").asInteger - 1, t;
 		if(#["light", "show"].any { |x| x == path.last }) { ^this };
 		if(path[0] == "strip") { if(path.size == 3) { this.touch(n, value > 0) } { this.slide(n, value) }; ^this };
+		if(path == ["connected"] and: { value == 0 }) { ^this.letGo };
 		if(path == ["notes"]) { ^this.playNote(values[0], values[1]) };
 		if(path == ["button", "tempo"]) { ^this.tempoButton(value > 0) };
 		if(path == ["encoder"]) { ^this.turn(value) };

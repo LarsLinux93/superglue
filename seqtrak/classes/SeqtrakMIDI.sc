@@ -18,7 +18,9 @@ SeqtrakMIDI {
 		functions = (
 			sysex: { |source, bytes| seqtrak.sysex(bytes) },
 			control: { |source, channel, number, value| if(this.isSeqtrak(source)) { seqtrak.control(channel, number, value) } },
-			program: { |source, channel, value| if(this.isSeqtrak(source)) { seqtrak.program(channel) } }
+			program: { |source, channel, value| if(this.isSeqtrak(source)) { seqtrak.program(channel) } },
+			sysrt: { |source, index|
+				if((index == 8 or: { index == 10 }) and: { this.isSeqtrak(source) }) { if(index == 8) { seqtrak.tick } { seqtrak.started } } }
 		);
 		functions.keysValuesDo { |type, f| MIDIIn.addFuncTo(type, f) }
 	}

@@ -8,6 +8,7 @@ Seqtrak {
 	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads;
 	var <watchers;    // functions that say whether a parameter is being shown somewhere
 	var <>onSilence;    // called when a parameter doesn't answer twice
+	var <>onTick, ticks = -1;    // called 24 times per quarter note, with the ticks since the last start
 
 	// send: a function that sends an Int8Array to the device
 	*new { |table, send| ^super.new.init(table ?? { SeqtrakTable.new }, send) }
@@ -232,6 +233,10 @@ Seqtrak {
 			if(p.notNil and: { written[p].isNil }) { this.store(p, p.value.clip(value), \device) }
 		} { this.reload(c[1]) }
 	}
+
+	// Its clock also runs while it is stopped. The first tick after a start is the first beat.
+	tick { ticks = ticks + 1; onTick.value(ticks) }
+	started { ticks = -1 }
 
 	// A new sound on one track.
 	program { |channel| if(channel < 11) { this.reload("/seqtrak/track/" ++ (channel + 1)) } }
