@@ -125,6 +125,8 @@ Sections {
 		^\launched
 	}
 
+	cancel { if(waiting.notNil) { waiting = nil; onChange.value } }
+
 	request { |section, glide, whole|
 		waiting = (section: section, moment: selected[section], glide: glide, whole: whole);
 		if(isPlaying.value) {

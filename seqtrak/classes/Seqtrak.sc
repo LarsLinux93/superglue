@@ -8,7 +8,8 @@ Seqtrak {
 	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads;
 	var <watchers;    // functions that say whether a parameter is being shown somewhere
 	var <>onSilence;    // called when a parameter doesn't answer twice
-	var <>onTick, ticks = -1;    // called 24 times per quarter note, with the ticks since the last start
+	var <>onAnswer;    // called with every address and its data, also those that aren't parameters
+	var <>onTick, <ticks = -1;    // called 24 times per quarter note, with the ticks since the last start
 
 	// send: a function that sends an Int8Array to the device
 	*new { |table, send| ^super.new.init(table ?? { SeqtrakTable.new }, send) }
@@ -170,8 +171,10 @@ Seqtrak {
 		})
 	}
 
-	sendParam { |command, p, data, byte = 0|
-		send.value(Int8Array.newFrom([16rF0, 16r43, command, 16r7F, 16r1C, 16r0C] ++ (p.addressBytes + [0, 0, byte]) ++ data ++ [16rF7]))
+	sendParam { |command, p, data, byte = 0| this.sendRaw(command, p.address + byte, data) }
+	// command: 16r10 sets, 16r30 asks. For addresses that aren't parameters, such as notes.
+	sendRaw { |command, address, data|
+		send.value(Int8Array.newFrom([16rF0, 16r43, command, 16r7F, 16r1C, 16r0C, address >> 16, address >> 8 & 127, address & 127] ++ data ++ [16rF7]))
 	}
 
 	// The device answers a request for a text with a single byte, so ask for one after the other up to its end.
@@ -204,9 +207,10 @@ Seqtrak {
 	sysex { |bytes|
 		var p, data, address;
 		bytes = Array.newFrom(bytes).collect { |b| b & 255 };
-		if(bytes.size < 11 or: { bytes.keep(6) != [16rF0, 16r43, 16r10, 16r7F, 16r1C, 16r0C] }) { ^this };
+		if(bytes.size < 10 or: { bytes.keep(6) != [16rF0, 16r43, 16r10, 16r7F, 16r1C, 16r0C] }) { ^this };
 		address = bytes[6] << 16 | (bytes[7] << 8) | bytes[8];
-		data = bytes.copyRange(9, bytes.size - 2);
+		data = if(bytes.size > 10) { bytes.copyRange(9, bytes.size - 2) } { [] };    // empty: there is nothing
+		onAnswer.value(address, data);
 		if(data.size == 1 and: { texts[address].notNil }) { ^this.textByte(address, data[0]) };
 		p = table.atAddress(address);
 		if(p.isNil or: { data.size != p.size }) { ^this };

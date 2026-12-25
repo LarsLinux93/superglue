@@ -41,6 +41,7 @@ BLOCKS = {
     'sampler_sample': ('sampler/pad/{e}', '', ''),
 }
 READ_ONLY = {'system_general'}
+SETTABLE = {'/seqtrak/system/record_quantize_value'}  # the exception: the Quantize button sets it
 SHOWN = {'n': -2}  # master effects are 3..6 in the address and 1..4 on the device; the rest count from 0
 PARTS = {'drum': range(0, 7), 'synth': (7, 8), 'dx': (9,), 'sampler': (10,)}
 
@@ -105,7 +106,7 @@ for b in load('address_map.json')['blocks']:
             var = '|'.join(f"{k},{1 << shifts[k]},{SHOWN.get(k, 1)},"
                            + ';'.join(map(str, xs)) for k, xs in v.items())
             rows.append([full, a['high'], a['mid']['const'], var, a['low'] + p['offset'], p['size'], p['encoding'],
-                         'r' if b['id'] in READ_ONLY else 'rw', slot, effect] + desc)
+                         'r' if b['id'] in READ_ONLY and full not in SETTABLE else 'rw', slot, effect] + desc)
             n = 1
             for xs in v.values():
                 n *= len(xs)

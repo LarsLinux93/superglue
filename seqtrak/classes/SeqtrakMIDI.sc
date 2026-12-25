@@ -30,6 +30,9 @@ SeqtrakMIDI {
 		if(connected) { if(velocity > 0) { out.noteOn(channel, note, velocity) } { out.noteOff(channel, note, 0) } }
 	}
 
+	// All sounds off, then all notes off
+	silence { if(connected) { 11.do { |channel| out.control(channel, 120, 0); out.control(channel, 123, 0) } } }
+
 	look {
 		var found = finder.value, project = seqtrak.param("/seqtrak/live/project");
 		if(found.isNil) { connected = false; ^this };

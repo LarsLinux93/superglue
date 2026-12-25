@@ -6,7 +6,8 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats;
+	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns;
+	var <>silence;    // a function that ends all sounds at once
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -61,6 +62,8 @@ Surface {
 		}, { seqtrak.get(this.transport[0]) == 1 });
 		layers = Layers(seqtrak); mover = Mover(layers);
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 }, folder);
+		patterns = Patterns(seqtrak, { seqtrak.get(this.transport[0]) == 1 });
+		patterns.onChange = { this.drawEditing; this.drawPads };
 		sections.onLand = { this.endPunches };
 		sections.onChange = { |landed| this.drawLaunch; landed !? { this.showLanded(landed) } };
 		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); mover.tick; this.countdown };
@@ -76,6 +79,7 @@ Surface {
 	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { if(column < 4) { column + 8 } } }
 	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
+	quantizeParam { ^seqtrak.table.at("/seqtrak/system/record_quantize_value") }
 	solo { ^seqtrak.table.at("/seqtrak/project/solo_track") }
 	param { |t, path| ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
 	padParams { |t| ^padColumns.collect { |c| this.param(t, "sound/" ++ c[0]) } }
@@ -145,7 +149,7 @@ Surface {
 		if(track < 8) { extra = extra ++ this.padParams(track) };    // the drum pads need them at once
 		shownSet = IdentitySet.newFrom(
 			(1..11).collect { |t| [this.param(t, "pattern_select"), this.param(t, "mute")] }.flat
-			++ this.groupTracks.collect { |t| [this.filterType(t), this.filter(t)] }.flat ++ [this.solo] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
+			++ this.groupTracks.collect { |t| [this.filterType(t), this.filter(t)] }.flat ++ [this.solo, this.quantizeParam] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
 		);
 		seqtrak.read(shownSet.asArray);
 		8.do { |i| this.drawStrip(i) }
@@ -178,7 +182,7 @@ Surface {
 	// The 16 pads next to them choose how fast a held drum repeats: ticks per note, or nil.
 	rateAt { |n| ^if(n < 32 and: { n % 8 > 3 }) { NoteRepeat.rates[n div: 8][n % 8 - 4] } }
 
-	// Pattern 1 is at the top. The two lowest rows are free.
+	// Pattern 1 is at the top. The two lowest rows show what was cleared or replaced: the newest, and the one before.
 	drawColumn { |column|
 		var t = this.trackAt(column), now = t !? { seqtrak.get(this.param(t, "pattern_select")) };
 		if(this.ourPads.not) { ^this };
@@ -197,7 +201,7 @@ Surface {
 		};
 		8.do { |row|
 			apc.set("pad/" ++ (7 - row * 8 + column + 1) ++ "/light",
-				if(t.isNil or: { row > 5 }) { [\off] } { [this.color(t), if(row == now) { \full } { \dim10 }] })
+				if(t.isNil or: { row > 5 and: { patterns.lost(t)[row - 6].isNil } }) { [\off] } { [this.color(t), if(row == now or: { row > 5 and: { this.isDown("undo") } }) { \full } { \dim10 }] })
 		}
 	}
 
@@ -223,9 +227,16 @@ Surface {
 		};
 		if(this.overview) { this.drawPads } { if(launchHeld.notNil) { this.drawColumn(7) } };
 		#[up, down].do { |b| apc.set("button/" ++ b ++ "/light", [if(launchHeld.notNil) { 1 } { 0 }]) };
+		this.drawEditing
+	}
+
+	sessionView { ^(apc.get('view') ? [\session])[0] == \session }
+	// Undo is lit when there is something to bring back: a moment in Overview, a pattern in Session view.
+	drawEditing {
+		var undo = if(this.overview) { sections.undo.notNil } { this.sessionView and: { this.groupTracks.any { |t| patterns.lost(t).notEmpty } } };
 		apc.set("button/duplicate/light", [1, \dim10]);
-		apc.set("button/clear/light", [if(this.overview) { 1 } { 0 }, \dim10]);
-		apc.set("button/undo/light", [if(sections.undo.notNil) { 1 } { 0 }, \dim10])
+		apc.set("button/clear/light", [if(this.overview or: { this.sessionView }) { 1 } { 0 }, \dim10]);
+		apc.set("button/undo/light", [if(undo) { 1 } { 0 }, \dim10])
 	}
 
 	// Shift and Fixed borrow the track buttons for the lengths printed on them.
@@ -248,6 +259,7 @@ Surface {
 		#[volume, pan, sends, channel, device, off].do { |m|
 			apc.set("button/" ++ if(m == \off) { "strips_off" } { m } ++ "/light", [1, if(m == mode) { \full } { \dim10 }])
 		};
+		apc.set("button/quantize/light", [1, if((seqtrak.get(this.quantizeParam) ? 0) > 0) { \full } { \dim10 }]);
 		apc.set("button/left/light", [if(page == 1) { 1 } { 0 }]);
 		apc.set("button/right/light", [if(page == 0) { 1 } { 0 }])
 	}
@@ -450,6 +462,7 @@ Surface {
 	// A tap launches, so that happens when the button is released. Holding it shows and chooses the moments.
 	launchButton { |s, on|
 		var result;
+		if(on and: { s == 7 } and: { this.isDown("shift") }) { ^this.panic };
 		if(on) {
 			if(this.isDown("duplicate")) {
 				result = sections.store(s);
@@ -464,6 +477,7 @@ Surface {
 		} {
 			if(launchHeld != s) { ^this };
 			this.leaveMoments;
+			if(launchUsed.not and: { patterns.busy.notNil }) { launchUsed = true; this.write("Pattern", "wait") };
 			if(launchUsed.not) {
 				result = sections.launch(s, sections.glides or: { this.isDown("fixed") });
 				if(#[empty, cancelled].includes(result)) { this.write("Section " ++ (s + 1), result.asString) }
@@ -535,6 +549,50 @@ Surface {
 		this.titleLater; this.drawTracks
 	}
 
+	// --- patterns ---
+
+	// A pad in Session view. Clear, Undo and Duplicate change what it does, and the two lowest rows only answer to Undo.
+	patternPad { |t, slot|
+		var shift = this.isDown("shift"), place = { |i| "P" ++ (i + 1) }, title = tracks[t - 1][0].asString, item;
+		var done = { |text| { |result| this.write(title, this.resultText(result, text)); this.titleLater; this.drawPads } };
+		var edit = this.isDown("undo") or: { slot < 6 and: { this.isDown("clear") or: { shift and: { this.isDown("duplicate") } } } };
+		if(edit.not) {
+			if(slot < 6 and: { patterns.busy != t }) { seqtrak.set(this.param(t, "pattern_select"), slot, this) };
+			^this
+		};
+		if(sections.waiting.notNil) { ^done.("").value(\waiting) };    // it could change the pattern in the middle
+		case
+		{ this.isDown("undo") and: { shift } } {
+			if(slot > 5) { ^this };
+			if(patterns.lost(t)[1].notNil) { patterns.restore(t, 1, slot, done.(place.(slot) ++ " redone")) } { patterns.copy(t, slot, done.("copy in " ++ place.(slot))) }
+		}
+		{ this.isDown("undo") } {
+			var level = if(slot == 7) { 1 } { 0 };
+			item = patterns.lost(t)[level];
+			patterns.restore(t, level, nil, done.(item !? { place.(item[\slot]) ++ " is back" } ? ""))
+		}
+		{ this.isDown("clear") } { patterns.clear(t, slot, done.(place.(slot) ++ " cleared")) }
+		{ patterns.double(t, slot, done.(place.(slot) ++ " doubled")) }
+	}
+	resultText { |result, text|
+		^(empty: "empty", nothing: "nothing there", longest: "is 8 bars", same: "same pattern", busy: "wait", waiting: "launch waits",
+			playing: "stop or mute", unread: "not changed", locks: "has locks", unequal: "check pattern")[result] ? text
+	}
+
+	// Stops playback and everything that still sounds.
+	panic {
+		sections.cancel; repeat.clear;
+		this.play(false);
+		silence.value;
+		this.write("Panic", "all stopped"); this.titleLater
+	}
+
+	// How the SEQTRAK quantizes recordings, in all projects
+	quantizeButton { |on| if(on) { this.showQuantize } { this.titleLater } }
+	showQuantize {
+		this.write("Rec quantize", ["off", "1/32", "1/16 triplet", "1/16", "1/8 triplet", "1/8"][seqtrak.get(this.quantizeParam) ? -1] ? "not ready")
+	}
+
 	play { |on| seqtrak.set(this.transport[0], on.binaryValue, this) }
 
 	// The SEQTRAK only accepts this while it plays, so start it first.
@@ -560,6 +618,10 @@ Surface {
 
 	turn { |steps|
 		var tempo = seqtrak.get(this.transport[2]);
+		if(this.isDown("quantize")) {
+			seqtrak.get(this.quantizeParam) !? { |now| seqtrak.set(this.quantizeParam, now + steps.sign, this) };
+			^this.showQuantize
+		};
 		if(apc.get('button/tempo') == [127] and: { tempo.notNil }) { turned = true; this.setTempo(tempo + steps) }
 	}
 
@@ -657,6 +719,7 @@ Surface {
 		if(shownSet.includes(p).not) { ^this };
 		if(this.isExtra(p)) { ^this.rebuild };
 		if(p.path.asString.beginsWith("/seqtrak/live")) { ^this.drawTransport };
+		if(p === this.quantizeParam) { ^this.drawButtons };
 		if(p === this.solo or: { p.path.asString.endsWith("/mute") }) { ^this.drawRow };
 		if(p.path.asString.endsWith("/pattern_select")) {
 			t = p.path.asString.split($/)[3].asInteger;
@@ -676,6 +739,8 @@ Surface {
 		if(path[0] == "track_control") { if(value > 0) { this.rowPress(n) } { this.rowRelease(n) }; ^this };
 		if(path[0] == "scene") { ^this.launchButton(n, value > 0) };
 		if(path == ["button", "fixed"]) { ^this.fixedButton(value > 0) };
+		if(path == ["button", "quantize"]) { ^this.quantizeButton(value > 0) };
+		if(path == ["button", "undo"] and: { this.overview.not }) { ^this.drawPads };
 		if(path == ["button", "shift"]) { ^this.drawTracks };
 		if(path == ["encoder"]) { ^this.turn(value) };
 		if(path == ["view"]) { launchHeld = nil; this.drawPads; this.drawLaunch; this.rest; ^this };
@@ -690,7 +755,7 @@ Surface {
 		switch(path[0].asSymbol,
 			\pad, {
 				t = this.trackAt(n % 8);
-				if(t.notNil and: { n >= 16 } and: { this.ourPads }) { seqtrak.set(this.param(t, "pattern_select"), 7 - (n div: 8), this) }
+				if(t.notNil and: { this.ourPads }) { this.patternPad(t, 7 - (n div: 8)) }
 			},
 			\track, { if(this.lengths.notNil) { ^this.chooseLength(n) }; this.selectTrack(this.trackAt(n)) },
 			\button, {

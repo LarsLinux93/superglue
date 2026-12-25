@@ -12,6 +12,8 @@ APC64OSC(~apc64);
 ~surface = Surface(~seqtrak, ~apc64, { |channel, note, velocity| ~seqtrakMIDI.note(channel, note, velocity) },
 	"HOME".getenv +/+ "superglue");    // the sections of each project are kept there
 
+~surface.silence = { ~seqtrakMIDI.silence };
+
 VisualizerMIDI(~seqtrakMIDI);    // notes and master effects, on the port "Midi Through"
 
 "superglue: % SEQTRAK addresses".format(~seqtrak.table.params.size).postln;
