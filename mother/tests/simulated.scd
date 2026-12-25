@@ -199,6 +199,84 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		tap.(6); check.("free columns do nothing", solo.value, 0); press.(109); 0.4.wait; settle.value
 	}.value;
 
+	// Sections. Launch buttons are notes 112 to 119, and the clock is run by hand.
+	{
+		var s = u.sections, down = { |n| apc.noteOn(0, n, 127) }, up = { |n| apc.noteOff(0, n) }, ticks = { |n| n.do { x.tick } };
+		var set = { |path, v| x.set("/seqtrak/track/" ++ path, v) }, is = { |path| sim.memory[x.table.at("/seqtrak/track/" ++ path).address].last };
+		var pads = { |row| 8.collect { |c| light.("pad/" ++ (7 - row * 8 + c + 1)) } }, now;
+		press.(96); asim.pressView(0); settle.value; 0.4.wait; settle.value; while { s.take.isNil } { 0.1.wait }; sim.turn("/seqtrak/live/playing", 0); 0.1.wait;
+		check.("no sections yet", (1..8).collect { |i| light.("scene/" ++ i) }.every(_ == [0, \full]), true);
+		// Store two moments in section 1 and one in section 2.
+		set.("1/volume", 100); set.("2/volume", 80); set.("1/pattern_select", 0); set.("2/mute", 0); settle.value;
+		down.(74); press.(112); check.("stored", [s.isFilled(0, 0), text.value], [true, ["Section 1", "stored 1"]]);
+		set.("1/pattern_select", 2); set.("2/volume", 40); press.(112);
+		set.("1/pattern_select", 4); set.("2/mute", 125); set.("1/volume", 60); press.(113); up.(74); settle.value;
+		check.("three photos", [s.isFilled(0, 1), s.isFilled(1, 0), s.isFilled(1, 1), light.("scene/1"), light.("scene/3")], [true, true, false, [1, \dim10], [0, \full]]);
+		// Stopped: at once.
+		press.(112); 0.05.wait; check.("launch restores the photo", [is.("1/pattern_select"), is.("1/volume"), is.("2/volume"), is.("2/mute"), light.("scene/1")], [0, 100, 80, 0, [1, \full]]);
+		// Holding borrows the row.
+		0.4.wait; settle.value; now = pads.(0);
+		down.(112); check.("moments in the row", pads.(0).keep(3), [[3, \full], [3, \dim25], [0, \full]]);
+		apc.noteOn(6, 58, 127); apc.noteOff(6, 58); check.("an empty moment", [s.selected[0], text.value[1]], [0, "empty"]);
+		set.("1/volume", 90); apc.noteOn(6, 57, 127); apc.noteOff(6, 57); up.(112); 0.05.wait;
+		check.("the other moment, only what differs", [is.("1/pattern_select"), is.("2/volume"), is.("1/volume")], [2, 40, 90]);
+		settle.value; check.("patterns are back", pads.(0) == now, false); check.("pattern lights", light.("pad/57")[0], 9);
+		down.(112); press.(96); up.(112); 0.05.wait; check.("left while held", [s.selected[0], u.page, is.("2/volume")], [0, 0, 80]);
+		press.(112); 0.05.wait; check.("launch again restores all", is.("1/volume"), 100);
+
+		// Playing: at the next bar, about 40 ms early, with a countdown.
+		0.4.wait; settle.value; sim.turn("/seqtrak/live/playing", 1); sim.turn("/seqtrak/project/tempo", 120); 0.1.wait; x.started; ticks.(11);
+		press.(113); ticks.(1); check.("waits", [is.("1/pattern_select"), light.("scene/2"), text.value], [0, [1, \blink8], ["Section 2", "in 4"]]);
+		ticks.(61); check.("counts down", text.value, ["Section 2", "in 1"]); ticks.(20); check.("not yet", is.("1/pattern_select"), 0);
+		ticks.(2); check.("lands", [is.("1/pattern_select"), is.("2/mute"), light.("scene/2"), light.("scene/1"), text.value[1]], [4, 125, [1, \full], [1, \dim10], "moment 1"]);
+		press.(112); press.(112); check.("again cancels", [s.waiting, text.value[1]], [nil, "cancelled"]);
+		// Shift chooses when.
+		down.(120); check.("lengths on the track buttons", [light.("track/4"), light.("track/8")], [[3, \full], [3, \dim10]]); press.(102); up.(120);
+		check.("two bars", [s.quantum, light.("track/1")[0]], [192, 9]); x.started; ticks.(3); press.(112); ticks.(1); check.("in bars", text.value[1], "in 2 bars"); press.(112); s.quantum = 96;
+
+		// A glide: patterns at once, the mixer moves, an ending track fades out first, excluded ones jump.
+		x.started; ticks.(3); press.(112); ticks.(100); 0.05.wait; x.started; ticks.(3); 0.4.wait; settle.value;
+		down.(76); check.("glide lengths", light.("track/4"), [3, \full]); press.(103); check.("the kick is excluded", [press.(64), light.("track_control/1")][1], [9, \dim10]); press.(113); up.(76);
+		check.("Fixed was only borrowed", [s.glides, light.("track_control/1"), light.("track/1")[0]], [false, [9, \full], 9]);
+		ticks.(92); 0.05.wait; check.("jump and fade", [is.("1/pattern_select"), is.("1/volume"), is.("2/mute"), is.("2/volume") > 70], [4, 60, 0, true]);
+		ticks.(48); check.("half way", [absdif(is.("2/volume"), 40) < 5, is.("2/mute")], [true, 0]);
+		ticks.(60); 0.05.wait; check.("muted at the end, volume kept", [is.("2/mute"), is.("2/volume")], [125, 40]);
+		press.(76); check.("tap keeps glides on", [s.glides, light.("button/fixed")], [true, [1, \full]]); press.(76); check.("and off", s.glides, false); s.excluded.clear;
+
+		// A punch-in grows, isn't stored, and ends by itself with the launch.
+		{
+			var filter = x.table.at("/seqtrak/track/1/sound/insertion_b/parameter/1"), type = x.table.at("/seqtrak/track/1/sound/insertion_b/type"), normal, value = { x.get(filter) };
+			(1..7).do { |t| x.set("/seqtrak/track/" ++ t ++ "/sound/insertion_b/type", 1711) }; settle.value; 0.4.wait; settle.value;
+			(1..7).do { |t| x.set("/seqtrak/track/" ++ t ++ "/sound/insertion_b/parameter/1", 256) }; settle.value; 0.4.wait; settle.value;
+			press.(111); check.("punch-in row", [light.("track_control/1"), light.("track_control/2"), light.("button/clip_stop")], [[9, \dim10], [0, \full], [1, \full]]);
+			down.(64); ticks.(48); normal = value.value; check.("grows", normal > 256, true); ticks.(60); check.("further", value.value > normal, true);
+			up.(64); 0.05.wait; check.("back to normal", value.value, 256);
+			x.started; ticks.(24); press.(112); down.(64); ticks.(70); check.("at its height just before", value.value > 380, true);
+			ticks.(3); check.("ends with the launch", [value.value, is.("1/pattern_select")], [256, 0]); up.(64); 0.05.wait; check.("letting go late does nothing", value.value, 256);
+			press.(109)
+		}.value;
+
+		// Storing while something is held takes the normal value.
+		0.4.wait; settle.value; down.(64); 0.4.wait; check.("held mute", is.("1/mute"), 125); down.(74); press.(114); up.(74); up.(64); 0.05.wait;
+		check.("the photo has the normal value", [s.moments[2][0][11], is.("1/mute")], [0, 0]);
+		8.do { |i| s.moments[7][i] = s.moments[0][0] }; down.(74); press.(119); up.(74); check.("full", text.value, ["Section 8", "full"]);
+
+		// In Note view there is no row to borrow, only the display.
+		asim.pressView(2); 0.3.wait; asim.log.clear; down.(112); check.("shown", [text.value, asim.daw], [["Section 1", "moment 1"], true]); press.(97); check.("right", s.selected[0], 1); up.(112);
+		check.("keys untouched", asim.log.count { |b| b[0].inclusivelyBetween(0x90, 0x9F) and: { b[1] < 64 } }, 0);
+		asim.pressView(0); 0.3.wait;
+
+		// Kept in a file per project
+		{
+			var folder = "/tmp/superglue-test", y, z; File.deleteAll(folder);
+			y = Sections(x, Mover(Layers(x)), { false }, folder); y.update(x, \value, y.nameParam, 0); y.store(4); y.store(4);
+			z = Sections(x, Mover(Layers(x)), { false }, folder); z.load;
+			check.("read from the file", [z.moments[4].collect(_.notNil).keep(3), z.moments[4][1] == y.moments[4][1], z.moments[4][0].size], [[true, true, false], true, 66]);
+			y.free; z.free; File.deleteAll(folder)
+		}.value;
+		s.clear; sim.turn("/seqtrak/live/playing", 0); 0.4.wait; settle.value; press.(97); settle.value; 0.4.wait; settle.value
+	}.value;
+
 	// Transport.
 	sim.log.clear; press.(91); settle.value; 0.4.wait; settle.value;
 	check.("start", [sim.log.first.asArray, light.("button/play")], [[0xFA], [1, \full]]);

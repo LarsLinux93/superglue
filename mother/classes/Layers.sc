@@ -1,0 +1,91 @@
+// Who decides a setting: at the bottom its normal value, above it whatever is held, by a key such as \pad.
+// When a held value is released, the one below comes back. Works on settings, whatever control moves them.
+Layers {
+	var <seqtrak, base, over, sent;
+
+	*new { |seqtrak| ^super.newCopyArgs(seqtrak).init }
+	init { base = IdentityDictionary.new; over = IdentityDictionary.new; sent = IdentityDictionary.new }
+
+	isHeld { |p| ^over[p].notNil }
+	normal { |p| ^if(this.isHeld(p)) { base[p] } { seqtrak.get(p) } }
+
+	// Changes the normal value. It is heard once nothing is held any more.
+	set { |p, raw| if(this.isHeld(p)) { base[p] = raw } { seqtrak.setNow(p, raw, this) } }
+
+	hold { |p, key, raw|
+		var item;
+		if(seqtrak.get(p).isNil) { ^this };
+		if(this.isHeld(p).not) { base[p] = seqtrak.get(p); over[p] = List.new };
+		item = over[p].detect { |i| i[0] == key };
+		if(item.isNil) { over[p].add([key, raw]) } { item[1] = raw };
+		this.send(p)
+	}
+
+	release { |p, key|
+		var item = over[p] !? { over[p].detect { |i| i[0] == key } };
+		if(item.isNil) { ^this };
+		over[p].remove(item);
+		this.send(p)
+	}
+
+	// The held value becomes the normal one.
+	keep { |p, key|
+		var item = over[p] !? { over[p].detect { |i| i[0] == key } };
+		item !? { base[p] = item[1]; this.release(p, key) }
+	}
+
+	send { |p|
+		var raw;
+		if(over[p].isEmpty) {
+			raw = base[p];
+			over.removeAt(p); base.removeAt(p); sent.removeAt(p);
+			seqtrak.setNow(p, raw, this)
+		} { sent[p] = seqtrak.setNow(p, over[p].last[1], this) }
+	}
+
+	// Someone else sets it from now on.
+	drop { |p| over.removeAt(p); base.removeAt(p); sent.removeAt(p) }
+
+	// Changed elsewhere while it is held: that is the new normal value. But not if it's only our own coming back.
+	changedElsewhere { |p, raw, source| if(source !== this and: { this.isHeld(p) } and: { raw != sent[p] }) { base[p] = raw } }
+}
+
+// Moves settings over time, in ticks of the clock. Without a key it moves the normal value, with one a held value.
+Mover {
+	classvar <>budget = 8;    // settings per tick, so notes and other messages aren't held up
+	var <layers, moves, <now = 0;
+
+	*new { |layers| ^super.newCopyArgs(layers).init }
+	init { moves = List.new }
+
+	add { |p, key, to, length, onEnd|
+		var from = if(key.isNil) { layers.normal(p) } { layers.seqtrak.get(p) };
+		this.cancel(p, key);
+		if(from.isNil) { ^this };
+		if(length < 1) { this.put(p, key, to); onEnd.value; ^this };
+		moves.add((param: p, key: key, from: from, to: to, start: now, length: length, last: from, onEnd: onEnd))
+	}
+
+	put { |p, key, raw| if(key.isNil) { layers.set(p, raw) } { layers.hold(p, key, raw) } }
+	find { |p, key| ^moves.detect { |m| m[\param] === p and: { m[\key] == key } } }
+	cancel { |p, key| this.find(p, key) !? { |m| moves.remove(m) } }
+	// Where a normal value is going, or nil.
+	target { |p| ^this.find(p) !? { |m| m[\to] } }
+	isEmpty { ^moves.isEmpty }
+
+	// Whoever had to wait is first at the next tick. The end is always on time.
+	tick {
+		var count = 0, ended = List.new;
+		now = now + 1;
+		moves.copy.do { |m|
+			var part = (now - m[\start] / m[\length]).min(1), raw = (m[\from] + (m[\to] - m[\from] * part)).round.asInteger;
+			if(raw != m[\last] and: { part == 1 or: { count < budget } }) {
+				count = count + 1; m[\last] = raw;
+				this.put(m[\param], m[\key], raw);
+				moves.remove(m); moves.add(m)
+			};
+			if(part == 1) { moves.remove(m); ended.add(m) }
+		};
+		ended.do { |m| m[\onEnd].value }
+	}
+}

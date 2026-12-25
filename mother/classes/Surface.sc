@@ -1,11 +1,12 @@
 // What the APC64's controls mean: patterns on the pads, track buttons, and strips with several pages.
 // The lights show what the SEQTRAK says, not what was pressed.
 Surface {
-	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns;
+	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns, <>highPass = 0.8;
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
-	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, throws, thrown, <repeat;
+	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
+	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats;
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -45,26 +46,31 @@ Surface {
 		]
 	}
 
-	// notes: a function that plays a note: channel from 0, note, velocity (0 = off)
-	*new { |seqtrak, apc, notes| ^super.newCopyArgs(seqtrak, apc, notes).init }
+	// notes: a function that plays a note: channel from 0, note, velocity (0 = off). folder: where the sections are kept.
+	*new { |seqtrak, apc, notes, folder| ^super.newCopyArgs(seqtrak, apc, notes).init(folder) }
 
-	init {
+	init { |argFolder|
+		folder = argFolder;
 		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; position = nil ! 8; touched = false ! 8;
 		held = IdentityDictionary.new; hits = IdentityDictionary.new; taps = List.new;
 		rowHeld = List.new;
-		throws = IdentityDictionary.new; thrown = IdentityDictionary.new;
+		thrown = IdentityDictionary.new;
 		repeat = NoteRepeat({ |t, note, velocity|
 			if(velocity > 0 and: { thrown[t].notNil }) { thrown[t] = Main.elapsedTime };
 			notes.value(t - 1, note, velocity)
 		}, { seqtrak.get(this.transport[0]) == 1 });
-		seqtrak.onTick = { |count| repeat.tick(count) };
+		layers = Layers(seqtrak); mover = Mover(layers);
+		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 }, folder);
+		sections.onLand = { this.endPunches };
+		sections.onChange = { |landed| this.drawLaunch; landed !? { this.showLanded(landed) } };
+		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); mover.tick; this.countdown };
 		watcher = { |p| shownSet.includes(p) };
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this); apc.addDependant(this);
 		this.rebuild; this.drawAll
 	}
 
-	free { seqtrak.onTick = nil; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
+	free { seqtrak.onTick = nil; sections.free; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
 
 	// The track in a column from 0, or nil.
 	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { if(column < 4) { column + 8 } } }
@@ -74,6 +80,11 @@ Surface {
 	param { |t, path| ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
 	padParams { |t| ^padColumns.collect { |c| this.param(t, "sound/" ++ c[0]) } }
 	name { ^tracks[track - 1][0].asString }
+
+	// The filter that every track has on its own, for the punch-ins
+	filter { |t| ^this.param(t, "sound/" ++ effectB) }
+	filterType { |t| ^this.param(t, "sound/insertion_b/type") }
+	groupTracks { ^if(page == 0) { (1..7) } { (8..11) } }
 
 	kind { ^case { track < 8 } { \drum } { track < 10 } { \synth } { track == 10 } { \dx } { \sampler } }
 
@@ -133,7 +144,8 @@ Surface {
 		).collect { |path| this.param(track, "sound/" ++ path) };
 		if(track < 8) { extra = extra ++ this.padParams(track) };    // the drum pads need them at once
 		shownSet = IdentitySet.newFrom(
-			(1..11).collect { |t| [this.param(t, "pattern_select"), this.param(t, "mute")] }.flat ++ [this.solo] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
+			(1..11).collect { |t| [this.param(t, "pattern_select"), this.param(t, "mute")] }.flat
+			++ this.groupTracks.collect { |t| [this.filterType(t), this.filter(t)] }.flat ++ [this.solo] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
 		);
 		seqtrak.read(shownSet.asArray);
 		8.do { |i| this.drawStrip(i) }
@@ -145,7 +157,7 @@ Surface {
 
 	drawAll {
 		8.do { |c| this.drawColumn(c) };
-		this.drawTracks; this.drawButtons; this.drawTransport; this.drawRow
+		this.drawTracks; this.drawButtons; this.drawTransport; this.drawRow; this.drawLaunch
 	}
 
 	color { |t| ^tracks[t - 1][1] }
@@ -169,28 +181,55 @@ Surface {
 	drawColumn { |column|
 		var t = this.trackAt(column), now = t !? { seqtrak.get(this.param(t, "pattern_select")) };
 		if(this.ourPads.not) { ^this };
+		if(launchHeld.notNil) { this.drawMoment(column) };
 		if(this.drumView) {
 			8.do { |row|
 				var n = row * 8 + column, rate = this.rateAt(n);
-				apc.set("pad/" ++ (n + 1) ++ "/light", case
+				if(7 - row != launchHeld) { apc.set("pad/" ++ (n + 1) ++ "/light", case
 					{ this.drumNote(n).notNil } { [this.color(track), if(n == 0 or: { track == 11 }) { \full } { #[dim25, dim50, dim60, dim75][row] }] }
 					{ rate.notNil } { [\white, if(rate == repeat.rate) { \full } { \dim10 }] }
-					{ [\off] })
+					{ [\off] }) }
 			};
 			^this
 		};
 		8.do { |row|
-			apc.set("pad/" ++ (7 - row * 8 + column + 1) ++ "/light",
-				if(t.isNil or: { row > 5 }) { [\off] } { [this.color(t), if(row == now) { \full } { \dim10 }] })
+			if(row != launchHeld) { apc.set("pad/" ++ (7 - row * 8 + column + 1) ++ "/light",
+				if(t.isNil or: { row > 5 }) { [\off] } { [this.color(t), if(row == now) { \full } { \dim10 }] }) }
 		}
 	}
+
+	// While a Launch button is held, the row beside it shows the eight moments of that section.
+	drawMoment { |column|
+		apc.set("pad/" ++ (7 - launchHeld * 8 + column + 1) ++ "/light",
+			if(sections.isFilled(launchHeld, column)) { [\white, if(sections.selected[launchHeld] == column) { \full } { \dim25 }] } { [\off] })
+	}
+
+	// Launch buttons: off = empty, dim = filled, bright = plays, blinking = waits for its turn.
+	drawLaunch {
+		var next = sections.waiting, soon = next.notNil and: { sections.remaining <= 96 };
+		8.do { |s|
+			apc.set("scene/" ++ (s + 1) ++ "/light", case
+				{ next.notNil and: { next[\section] == s } } { [1, if(soon) { \blink8 } { \blink4 }] }
+				{ sections.isEmptySection(s) } { [\off] }
+				{ sections.current !? { sections.current[0] == s } ? false } { [1, \full] }
+				{ [1, \dim10] })
+		};
+		if(launchHeld.notNil and: { this.ourPads }) { 8.do { |c| this.drawMoment(c) } }
+	}
+
+	// Shift and Fixed borrow the track buttons for the lengths printed on them.
+	lengths { ^case { this.isDown("shift") } { \quantum } { this.isDown("fixed") } { \length } }
+	isDown { |name| ^apc.get("button/" ++ name) == [127] }
 
 	drawTracks {
 		apc.set("drums", [if(track < 8 or: { track == 11 }) { 1 } { 0 }]);
 		apc.set("display/light", [this.color(track)]);    // also the root notes in Note view
 		8.do { |c|
-			var t = this.trackAt(c);
-			apc.set("track/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(t == track) { \full } { \dim10 }] })
+			var t = this.trackAt(c), lengths = this.lengths;
+			if(lengths.notNil) {
+				var now = if(lengths == \quantum) { sections.quantum } { sections.length };
+				apc.set("track/" ++ (c + 1) ++ "/light", [\white, if(Sections.rates[c] == now) { \full } { \dim10 }])
+			} { apc.set("track/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(t == track) { \full } { \dim10 }] }) }
 		}
 	}
 
@@ -204,12 +243,20 @@ Surface {
 
 	// The row under the pads: bright tracks can be heard (Mute), or the bright track is alone (Solo).
 	drawRow {
-		var solo = seqtrak.get(this.solo) ? 0;
+		var solo = seqtrak.get(this.solo) ? 0, fixed = this.isDown("fixed");
 		8.do { |c|
 			var t = this.trackAt(c), bright;
-			bright = t !? { if(row == \mute) { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } { solo == t } };
+			// While Fixed is held: which tracks glide. Punch-ins: the buttons that have an effect.
+			if(fixed) { bright = t !? { sections.excluded.includes(t).not } };
+			if(row == \punch and: { fixed.not }) {
+				t = if(c == 0) { this.groupTracks[0] };
+				bright = t !? { rowHeld.any { |h| h[\punch] == c } }
+			};
+			if(fixed.not and: { row != \punch }) { bright = t !? { if(row == \mute) { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } { solo == t } } };
 			apc.set("track_control/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(bright) { \full } { \dim10 }] })
 		};
+		apc.set("button/clip_stop/light", [1, if(row == \punch) { \full } { \dim10 }]);
+		apc.set("button/fixed/light", [1, if(sections.glides) { \full } { \dim10 }]);
 		apc.set("button/mute/light", [1, if(row == \mute) { \full } { \dim10 }]);
 		// It moves while a track is alone, so that isn't forgotten on the other page or row.
 		apc.set("button/solo/light", [1, case { solo > 0 } { \pulse4 } { row == \solo } { \full } { \dim10 }])
@@ -314,6 +361,11 @@ Surface {
 	}
 
 	selectPage { |n|
+		if(launchHeld.notNil) {
+			launchUsed = true;
+			if(sections.step(launchHeld, if(n == 0) { -1 } { 1 })) { this.showSelected };
+			^this
+		};
 		if(n != page) {
 			page = n;
 			track = this.trackAt(0);
@@ -331,13 +383,24 @@ Surface {
 	// A tap switches a track, holding the button does so only for that time. The SEQTRAK has one solo track at most.
 	rowPress { |column|
 		var t = this.trackAt(column), p, before;
+		if(this.isDown("fixed")) {
+			fixedUsed = true;
+			t !? { if(sections.excluded.includes(t)) { sections.excluded.remove(t) } { sections.excluded.add(t) } };
+			^this.drawRow
+		};
+		if(row == \punch) { ^this.punch(column) };
 		if(t.isNil) { ^this };
 		p = if(row == \mute) { this.param(t, "mute") } { this.solo };
 		before = seqtrak.get(p);
 		if(before.isNil) { ^this };
-		if(row == \solo and: { rowHeld.any { |h| h[\param] === p }.not }) { soloBefore = before };
+		if(row == \mute) {
+			rowHeld.add((column: column, param: p, mute: true, time: Main.elapsedTime));
+			layers.hold(p, \row, if(before == 0) { 125 } { 0 });
+			^this.drawRow
+		};
+		if(rowHeld.any { |h| h[\param] === p }.not) { soloBefore = before };
 		rowHeld.add((column: column, track: t, param: p, before: before, time: Main.elapsedTime));
-		seqtrak.set(p, if(row == \mute) { if(before == 0) { 125 } { 0 } } { if(before == t) { 0 } { t } }, this);
+		seqtrak.set(p, if(before == t) { 0 } { t }, this);
 		this.drawRow
 	}
 
@@ -345,12 +408,104 @@ Surface {
 		var h = rowHeld.detect { |h| h[\column] == column }, other;
 		if(h.isNil) { ^this };
 		rowHeld.remove(h);
+		if(h[\punch].notNil) { this.endPunch(h); ^this.drawRow };
+		if(h[\mute].notNil) {
+			if(Main.elapsedTime - h[\time] < NoteRepeat.tap) { layers.keep(h[\param], \row) } { layers.release(h[\param], \row) };
+			^this.drawRow
+		};
 		if(Main.elapsedTime - h[\time] < NoteRepeat.tap) { soloBefore = seqtrak.get(this.solo) ? 0; ^this };
-		if(h[\param] === this.solo) {
-			other = rowHeld.reverse.detect { |o| o[\param] === this.solo };
-			seqtrak.set(this.solo, other !? { other[\track] } ? soloBefore, this)
-		} { seqtrak.set(h[\param], h[\before], this) };
+		other = rowHeld.reverse.detect { |o| o[\param] === this.solo };
+		seqtrak.set(this.solo, other !? { other[\track] } ? soloBefore, this);
 		this.drawRow
+	}
+
+	// Punch-ins on all tracks of the page. So far there is one: a high-pass that grows, up to a waiting launch or for one bar.
+	punch { |column|
+		var h;
+		if(column != 0) { ^this };
+		h = (column: column, punch: column, time: Main.elapsedTime,
+			params: this.groupTracks.select { |t| seqtrak.text(this.filterType(t)) == "LP-HP FILTER" }.collect { |t| this.filter(t) });
+		rowHeld.add(h);
+		h[\params].do { |p|
+			var v = seqtrak.valueOf(p);
+			mover.add(p, \punch, v.unnorm(highPass), sections.remaining !? { |r| (r - sections.lead).max(1) } ? 96)
+		};
+		this.drawRow
+	}
+	endPunch { |h| h[\params].do { |p| mover.cancel(p, \punch); layers.release(p, \punch) } }
+	// A launch lands: held punch-ins end by themselves.
+	endPunches {
+		rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) };
+		this.drawRow
+	}
+
+	// --- sections ---
+
+	// A tap launches, so that happens when the button is released. Holding it shows and chooses the moments.
+	launchButton { |s, on|
+		var result;
+		if(on) {
+			if(this.isDown("duplicate")) {
+				result = sections.store(s);
+				this.write("Section " ++ (s + 1), case { result == \full } { "full" } { result.isNil } { "not ready" } { "stored " ++ (result + 1) });
+				this.titleLater;
+				^this
+			};
+			this.leaveMoments;
+			launchHeld = s; launchUsed = false;
+			if(this.isDown("fixed")) { fixedUsed = true };
+			this.drawPads; this.showSelected
+		} {
+			if(launchHeld != s) { ^this };
+			this.leaveMoments;
+			if(launchUsed.not) {
+				result = sections.launch(s, sections.glides or: { this.isDown("fixed") });
+				if(#[empty, cancelled].includes(result)) { this.write("Section " ++ (s + 1), result.asString) }
+			};
+			this.titleLater
+		}
+	}
+	leaveMoments { if(launchHeld.notNil) { launchHeld = nil; this.drawPads } }
+	drawPads { 8.do { |c| this.drawColumn(c) } }
+
+	showSelected {
+		this.write("Section " ++ (launchHeld + 1),
+			if(sections.isEmptySection(launchHeld)) { "empty" } { "moment " ++ (sections.selected[launchHeld] + 1) })
+	}
+	showLanded { |w| this.write("Section " ++ (w[\section] + 1), "moment " ++ (w[\moment] + 1)); this.titleLater }
+
+	// Bars, then the beats of the last bar
+	countdown {
+		var left = sections.remaining, text;
+		if(left.isNil) { beats = nil; ^this };
+		text = (left / 24).roundUp.asInteger;
+		if(text != beats) {
+			beats = text;
+			this.drawLaunch;
+			if(touched.includes(true).not and: { launchHeld.isNil }) {
+				this.write("Section " ++ (sections.waiting[\section] + 1), if(text > 4) { "in " ++ (text / 4).roundUp.asInteger ++ " bars" } { "in " ++ text })
+			}
+		}
+	}
+
+	// A tap switches glides on or off, unless it was held for something else.
+	fixedButton { |on|
+		if(on) { fixedUsed = false; this.write("Glide", this.lengthName(sections.length)) } {
+			if(fixedUsed.not) {
+				sections.glides = sections.glides.not;
+				this.write("Glide", if(sections.glides) { this.lengthName(sections.length) } { "off" })
+			};
+			this.titleLater
+		};
+		this.drawTracks; this.drawRow
+	}
+	lengthName { |ticks| ^Sections.rateNames[Sections.rates.indexOf(ticks)] }
+
+	chooseLength { |i|
+		if(this.lengths == \quantum) { sections.quantum = Sections.rates[i]; this.write("Launch", Sections.rateNames[i]) } {
+			fixedUsed = true; sections.length = Sections.rates[i]; this.write("Glide", Sections.rateNames[i])
+		};
+		this.titleLater; this.drawTracks
 	}
 
 	play { |on| seqtrak.set(this.transport[0], on.binaryValue, this) }
@@ -392,8 +547,9 @@ Surface {
 		if(position[i].isNil) { position[i] = seqtrak.norm(s[1]); ^this };
 		if(before.isNil) { ^this };
 		position[i] = (position[i] + (finger - before * if(apc.get('button/shift') == [127]) { 0.2 } { 1 })).clip(0.0, 1.0);
+		sections.grab(s[1]);
 		seqtrak.setNorm(s[1], position[i], this);
-		if(throws[s[1]].notNil) { throws[s[1]] = seqtrak.get(s[1]) ! 2 };
+		layers.drop(s[1]);
 		this.showValue(i)
 	}
 
@@ -433,19 +589,16 @@ Surface {
 	}
 
 	// The APC64 is gone, so nobody can release its pads.
-	letGo { rowHeld.collect(_[\column]).do { |c| this.rowRelease(c) }; hits.keys.asArray.do { |n| this.hit(n, 0) }; repeat.clear }
+	letGo { launchHeld = nil; rowHeld.collect(_[\column]).do { |c| this.rowRelease(c) }; hits.keys.asArray.do { |n| this.hit(n, 0) }; repeat.clear }
 
-	// The SEQTRAK has these settings once per track, so they change just before the hit. throws keeps the normal
-	// value and the one sent.
+	// The SEQTRAK has these settings once per track, so they change just before the hit.
 	throw { |t, column, row|
 		thrown[t] = Main.elapsedTime;
 		this.padParams(t).do { |p, i|
-			var normal = if(throws[p].notNil) { throws[p][0] } { seqtrak.get(p) };
-			var amount = if(i == column) { padColumns[i][1][row] } { 0 };
-			if(normal.notNil and: { amount != 0 or: { throws[p].notNil } }) {
+			var normal = layers.normal(p), amount = if(i == column) { padColumns[i][1][row] } { 0 };
+			if(amount == 0) { layers.release(p, \pad) } {
 				var end = if(amount > 0) { p.value.max } { p.value.min };
-				throws[p] = [normal, (normal + ((end - normal) * amount.abs)).round.asInteger];
-				seqtrak.setNow(p, throws[p][1], this)
+				normal !? { layers.hold(p, \pad, (normal + ((end - normal) * amount.abs)).round.asInteger) }
 			}
 		}
 	}
@@ -457,7 +610,7 @@ Surface {
 		SystemClock.sched((time + shortest - Main.elapsedTime).max(0), {
 			if(thrown[t] == time and: { hits.any { |h| h[0] == t }.not }) {
 				thrown.removeAt(t);
-				this.padParams(t).do { |p| throws.removeAt(p) !? { |v| seqtrak.setNow(p, v[0], this) } }
+				this.padParams(t).do { |p| layers.release(p, \pad) }
 			};
 			nil
 		})
@@ -466,8 +619,8 @@ Surface {
 	update { |object, what, a, b, c|
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
-			// Changed elsewhere during a throw: that is the new normal value. But not if it's only our own coming back.
-			if(c !== this and: { throws[a].notNil } and: { b != throws[a][1] }) { throws[a][0] = b };
+			layers.changedElsewhere(a, b, c);
+			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
 			this.valueChanged(a)
 		} { this.input(a.asString.split($/), b[0], b) }
 	}
@@ -494,8 +647,16 @@ Surface {
 		if(path == ["notes"]) { ^this.playNote(values[0], values[1]) };
 		if(path == ["button", "tempo"]) { ^this.tempoButton(value > 0) };
 		if(path[0] == "track_control") { if(value > 0) { this.rowPress(n) } { this.rowRelease(n) }; ^this };
+		if(path[0] == "scene") { ^this.launchButton(n, value > 0) };
+		if(path == ["button", "fixed"]) { ^this.fixedButton(value > 0) };
+		if(path == ["button", "shift"]) { ^this.drawTracks };
 		if(path == ["encoder"]) { ^this.turn(value) };
-		if(path == ["view"]) { 8.do { |column| this.drawColumn(column) }; this.rest; ^this };
+		if(path == ["view"]) { launchHeld = nil; 8.do { |column| this.drawColumn(column) }; this.rest; ^this };
+		if(path[0] == "pad" and: { value > 0 } and: { launchHeld.notNil } and: { 7 - (n div: 8) == launchHeld }) {
+			launchUsed = true;
+			if(sections.select(launchHeld, n % 8)) { this.showSelected } { this.write("Moment " ++ (n % 8 + 1), "empty") };
+			^this
+		};
 		if(path[0] == "pad" and: { value == 0 or: { this.drumView } }) { ^this.hit(n, value) };
 		if(value.isNumber.not or: { value <= 0 }) { ^this };
 		switch(path[0].asSymbol,
@@ -503,13 +664,14 @@ Surface {
 				t = this.trackAt(n % 8);
 				if(t.notNil and: { n >= 16 }) { seqtrak.set(this.param(t, "pattern_select"), 7 - (n div: 8), this) }
 			},
-			\track, { this.selectTrack(this.trackAt(n)) },
+			\track, { if(this.lengths.notNil) { ^this.chooseLength(n) }; this.selectTrack(this.trackAt(n)) },
 			\button, {
 				var b = path[1].asSymbol;
 				case
 				{ b == \play } { this.play(true) }
 				{ b == \stop } { this.play(false) }
 				{ b == \rec } { this.record }
+				{ b == \clip_stop } { row = \punch; this.drawRow }
 				{ #[mute, solo].includes(b) } { row = b; this.drawRow }
 				{ b == \left } { this.selectPage(0) }
 				{ b == \right } { this.selectPage(1) }
