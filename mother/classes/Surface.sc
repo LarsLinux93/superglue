@@ -6,7 +6,7 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns;
+	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, fingers;
 	var <>silence;    // a function that ends all sounds at once
 
 	*initClass {
@@ -54,19 +54,21 @@ Surface {
 		folder = argFolder;
 		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; position = nil ! 8; touched = false ! 8;
 		held = IdentityDictionary.new; hits = IdentityDictionary.new; taps = List.new;
-		rowHeld = List.new;
+		rowHeld = List.new; fingers = nil ! 8;
 		thrown = IdentityDictionary.new;
 		repeat = NoteRepeat({ |t, note, velocity|
 			if(velocity > 0 and: { thrown[t].notNil }) { thrown[t] = Main.elapsedTime };
 			notes.value(t - 1, note, velocity)
 		}, { seqtrak.get(this.transport[0]) == 1 });
 		layers = Layers(seqtrak); mover = Mover(layers);
+		movements = Movements(layers, { seqtrak.get(this.transport[0]) == 1 });
+		movements.onChange = { this.drawRow; 8.do { |i| this.drawStrip(i) } };
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 }, folder);
 		patterns = Patterns(seqtrak, { seqtrak.get(this.transport[0]) == 1 });
 		patterns.onChange = { this.drawEditing; this.drawPads };
 		sections.onLand = { this.endPunches };
 		sections.onChange = { |landed| this.drawLaunch; landed !? { this.showLanded(landed) } };
-		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); mover.tick; this.countdown };
+		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); mover.tick; movements.tick(count); this.countdown };
 		watcher = { |p| shownSet.includes(p) };
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this); apc.addDependant(this);
@@ -275,9 +277,12 @@ Surface {
 				t = if(c == 0) { this.groupTracks[0] };
 				bright = t !? { rowHeld.any { |h| h[\punch] == c } }
 			};
-			if(fixed.not and: { row != \punch }) { bright = t !? { if(row == \mute) { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } { solo == t } } };
-			apc.set("track_control/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(bright) { \full } { \dim10 }] })
+			if(row == \arm and: { fixed.not }) { bright = t !? { movements.armed.includes(t) or: { movements.isOn(t) } } };
+			if(fixed.not and: { #[mute, solo].includes(row) }) { bright = t !? { if(row == \mute) { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } { solo == t } } };
+			apc.set("track_control/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { if(row == \arm and: { fixed.not } and: { movements.armed.includes(t) }) { [\red, \full] } { [this.color(t), if(bright) { \full } { \dim10 }] } })
 		};
+		// It moves while a track is armed, so that isn't forgotten either.
+		apc.set("button/rec_arm/light", [1, case { movements.armed.notEmpty } { \pulse4 } { row == \arm } { \full } { \dim10 }]);
 		apc.set("button/clip_stop/light", [1, if(row == \punch) { \full } { \dim10 }]);
 		apc.set("button/fixed/light", [1, if(sections.glides) { \full } { \dim10 }]);
 		apc.set("button/mute/light", [1, if(row == \mute) { \full } { \dim10 }]);
@@ -306,7 +311,7 @@ Surface {
 		if(norm.isNil) { apc.set(path ++ "/light", [\off]); ^this };
 		apc.set(path ++ "/show", [norm]);
 		apc.set(path ++ "/light", [this.color(if(#[channel, device].includes(mode)) { track } { this.trackAt(i) }),
-			if(this.isCentred(s[1])) { \bipolar } { \bar }])
+			if(movements.isRecording(s[1])) { if(this.isCentred(s[1])) { \redbipolar } { \redbar } } { if(this.isCentred(s[1])) { \bipolar } { \bar } }])
 	}
 
 	write { |line1, line2|
@@ -408,6 +413,7 @@ Surface {
 		};
 		if(row == \punch) { ^this.punch(column) };
 		if(t.isNil) { ^this };
+		if(row == \arm) { ^this.armButton(t) };
 		p = if(row == \mute) { this.param(t, "mute") } { this.solo };
 		before = seqtrak.get(p);
 		if(before.isNil) { ^this };
@@ -435,6 +441,14 @@ Surface {
 		other = rowHeld.reverse.detect { |o| o[\param] === this.solo };
 		seqtrak.set(this.solo, other !? { other[\track] } ? soloBefore, this);
 		this.drawRow
+	}
+
+	// Rec Arm: a tap arms a track, so that its strips are recorded while the SEQTRAK plays. With Clear: remove its movements.
+	armButton { |t|
+		if(this.isDown("clear")) {
+			this.write(tracks[t - 1][0].asString, if(movements.removeTrack(t)) { "movement gone" } { "no movement" }); ^this.titleLater
+		};
+		movements.toggle(t)
 	}
 
 	// Punch-ins on all tracks of the page. So far there is one: a high-pass that grows, up to a waiting launch or for one bar.
@@ -636,13 +650,34 @@ Surface {
 		if(position[i].isNil) { position[i] = seqtrak.norm(s[1]); ^this };
 		if(before.isNil) { ^this };
 		position[i] = (position[i] + (finger - before * if(apc.get('button/shift') == [127]) { 0.2 } { 1 })).clip(0.0, 1.0);
-		sections.grab(s[1]);
-		seqtrak.setNorm(s[1], position[i], this);
-		layers.drop(s[1]);
+		this.move(i, s[1], position[i]);
 		this.showValue(i)
 	}
 
+	// The normal value, unless the setting is being recorded or already has a movement: then the finger only holds it.
+	move { |i, p, norm|
+		var v = seqtrak.valueOf(p);
+		if(fingers[i] !== p) { this.letFinger(i) };
+		if(v.notNil and: { p.isEffectType.not } and: { movements.wants(p) or: { movements.has(p) } or: { fingers[i] === p } }) {
+			var raw = v.unnorm(norm);
+			fingers[i] = p;
+			layers.hold(p, \finger, raw);
+			^movements.record(p, raw)
+		};
+		sections.grab(p);
+		seqtrak.setNorm(p, norm, this);
+		layers.drop(p)
+	}
+	letFinger { |i|
+		var p = fingers[i];
+		if(p.isNil) { ^this };
+		fingers[i] = nil;
+		movements.finish(p);
+		layers.release(p, \finger)
+	}
+
 	touch { |i, on|
+		if(on.not) { this.letFinger(i) };
 		touched[i] = on; last[i] = nil; position[i] = nil;
 		if(on) { shown[i] !? { |s| position[i] = seqtrak.norm(s[1]) }; this.showValue(i) } { this.titleLater }
 	}
@@ -678,7 +713,7 @@ Surface {
 	}
 
 	// The APC64 is gone, so nobody can release its pads.
-	letGo { launchHeld = nil; rowHeld.collect(_[\column]).do { |c| this.rowRelease(c) }; hits.keys.asArray.do { |n| this.hit(n, 0) }; repeat.clear }
+	letGo { 8.do { |i| this.letFinger(i) }; launchHeld = nil; rowHeld.collect(_[\column]).do { |c| this.rowRelease(c) }; hits.keys.asArray.do { |n| this.hit(n, 0) }; repeat.clear }
 
 	// The SEQTRAK has these settings once per track, so they change just before the hit.
 	throw { |t, column, row|
@@ -708,6 +743,7 @@ Surface {
 	update { |object, what, a, b, c|
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
+			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget };
 			layers.changedElsewhere(a, b, c);
 			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
 			this.valueChanged(a)
@@ -767,6 +803,7 @@ Surface {
 				{ b == \up } { this.stepMoment(-1) }
 				{ b == \down } { this.stepMoment(1) }
 				{ b == \undo } { this.undo }
+				{ b == \rec_arm } { row = \arm; this.drawRow }
 				{ b == \clip_stop } { row = \punch; this.drawRow }
 				{ #[mute, solo].includes(b) } { row = b; this.drawRow }
 				{ b == \left } { this.selectPage(0) }

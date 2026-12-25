@@ -1,4 +1,5 @@
 // Who decides a setting: at the bottom its normal value, above it whatever is held, by a key such as \pad.
+// A recorded movement lies directly above the normal value, below everything that is held.
 // When a held value is released, the one below comes back. Works on settings, whatever control moves them.
 Layers {
 	var <seqtrak, base, over, sent;
@@ -17,7 +18,7 @@ Layers {
 		if(seqtrak.get(p).isNil) { ^this };
 		if(this.isHeld(p).not) { base[p] = seqtrak.get(p); over[p] = List.new };
 		item = over[p].detect { |i| i[0] == key };
-		if(item.isNil) { over[p].add([key, raw]) } { item[1] = raw };
+		if(item.isNil) { if(key == \movement) { over[p].addFirst([key, raw]) } { over[p].add([key, raw]) } } { item[1] = raw };
 		this.send(p)
 	}
 
