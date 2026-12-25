@@ -71,6 +71,8 @@ SeqtrakParam {
 
 	isEffectType { ^value.kind == \effect_type }
 	isText { ^value.kind == \string }
+	isOwn { ^false }    // true for settings that others add, which aren't on the device
+	momentary { ^false }
 	addressBytes { ^[address >> 16, address >> 8 & 127, address & 127] }
 	printOn { |stream| stream << "SeqtrakParam(" << path << ")" }
 
@@ -215,6 +217,8 @@ SeqtrakTable {
 	}
 
 	at { |path| ^byPath[path.asSymbol] }
+	// A setting that isn't on the device. It is only found by its own path.
+	add { |p| byPath[p.path] = p }
 	atAddress { |address| ^byAddress[address] }
 
 	// Everything below a path, such as "/seqtrak/track/8/sound". Empty if there is nothing.

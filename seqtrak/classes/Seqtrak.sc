@@ -55,6 +55,11 @@ Seqtrak {
 	set { |p, raw, source|
 		p = this.param(p);
 		if(p.isNil or: { p.writable.not }) { ^nil };
+		if(p.isOwn) {
+			raw = p.value.clip(raw);
+			if(values[p] != raw) { this.store(p, raw, source); p.action.value(raw) };
+			^raw
+		};
 		if(p.isText) {
 			if(raw.isKindOf(String).not and: { raw.isKindOf(Symbol).not }) { ^nil };
 			raw = raw.asString.select { |c| c.ascii.inclusivelyBetween(32, 126) }.keep(p.maxChars)
@@ -89,6 +94,15 @@ Seqtrak {
 		^raw
 	}
 
+	// Writes a value even if it seems to be there already: a control may have changed it without telling.
+	resend { |p, raw|
+		written[p] = (written[p] ? 0) + 1;
+		writes.remove(p);
+		this.store(p, raw);
+		this.sendParam(16r10, p, p.encode(raw));
+		this.readBack(p)
+	}
+
 	setNorm { |p, norm, source|
 		var v, types;
 		p = this.param(p);
@@ -103,7 +117,7 @@ Seqtrak {
 
 	// Ask the device. The answers arrive as updates. Effect types come first, as the rest needs them.
 	read { |list|
-		list = list.asArray.reject { |p| readSet.includes(p) };
+		list = list.asArray.reject { |p| p.isOwn or: { readSet.includes(p) } };
 		(list.select(_.isEffectType) ++ list.reject(_.isEffectType)).do { |p| readSet.add(p); reads.add([p, 0]) };
 		this.run
 	}

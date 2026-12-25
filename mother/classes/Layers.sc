@@ -10,6 +10,14 @@ Layers {
 	isHeld { |p| ^over[p].notNil }
 	normal { |p| ^if(this.isHeld(p)) { base[p] } { seqtrak.get(p) } }
 
+	// The value that applies without this key and what lies above it
+	below { |p, key|
+		var list = over[p], i;
+		if(list.isNil) { ^seqtrak.get(p) };
+		i = list.detectIndex { |item| item[0] == key } ? list.size;
+		^if(i == 0) { base[p] } { list[i - 1][1] }
+	}
+
 	// Changes the normal value. It is heard once nothing is held any more.
 	set { |p, raw| if(this.isHeld(p)) { base[p] = raw } { seqtrak.setNow(p, raw, this) } }
 

@@ -6,7 +6,7 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, fingers;
+	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, fingers;
 	var <>silence;    // a function that ends all sounds at once
 	var <>onPunch;    // called when a punch-in begins or ends: its number (0 to 7 on the drum page, then 8 to 15) and true or false
 
@@ -14,7 +14,9 @@ Surface {
 		// Red is reserved for recording and deleting.
 		tracks = [
 			[\KICK, \orange], [\SNARE, \yellow], [\CLAP, \lime], [\HAT1, \green], [\HAT2, \mint], [\PERC1, \teal],
-			[\PERC2, \cyan], [\SYNTH1, \blue], [\SYNTH2, \purple], [\DX, \magenta], [\SAMPLER, \pink]
+			[\PERC2, \cyan], [\SYNTH1, \blue], [\SYNTH2, \purple], [\DX, \magenta], [\SAMPLER, \pink],
+			// No tracks of the SEQTRAK, but they have strips too. The third one is for a sound engine that covers project changes.
+			['AUX/USB', \mint], [\ENGINE, \grey], [\MASTER, \white], [\VJ, \lime]
 		];
 		// What the 16 drum pads change, one column each, from the bottom to the top. Above 0: that part of the way from
 		// the normal value to the maximum. Below 0: to the minimum.
@@ -64,6 +66,8 @@ Surface {
 		layers = Layers(seqtrak); mover = Mover(layers);
 		movements = Movements(layers, { seqtrak.get(this.transport[0]) == 1 });
 		movements.onChange = { this.drawRow; 8.do { |i| this.drawStrip(i) } };
+		master = Master(seqtrak, layers);
+		master.onReady = { if(track == 14) { this.rebuild } };
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 }, folder);
 		patterns = Patterns(seqtrak, { seqtrak.get(this.transport[0]) == 1 });
 		patterns.onChange = { this.drawEditing; this.drawPads };
@@ -77,15 +81,17 @@ Surface {
 		this.rebuild; this.drawAll
 	}
 
-	free { seqtrak.onTick = nil; sections.free; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
+	free { seqtrak.onTick = nil; master.free; sections.free; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
 
 	// The track in a column from 0, or nil.
-	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { if(column < 4) { column + 8 } } }
+	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { column + 8 } }
+	isTrack { |t| ^t.notNil and: { t < 12 } }    // the others have no patterns, notes, mute or solo
 	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
 	quantizeParam { ^seqtrak.table.at("/seqtrak/system/record_quantize_value") }
 	solo { ^seqtrak.table.at("/seqtrak/project/solo_track") }
-	param { |t, path| ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
+	// The USB input has settings of the same names as a track's.
+	param { |t, path| if(t == 12) { ^seqtrak.table.at("/seqtrak/usb_in/" ++ path.replace("sound/", "")) }; ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
 	padParams { |t| ^padColumns.collect { |c| this.param(t, "sound/" ++ c[0]) } }
 	name { ^tracks[track - 1][0].asString }
 
@@ -99,7 +105,7 @@ Surface {
 	// --- which strip controls what ---
 
 	mixer { |title, path|
-		^[title] ++ 8.collect { |c| this.trackAt(c) !? { |t| [tracks[t - 1][0] ++ " " ++ title, this.param(t, path)] } }
+		^[title] ++ 8.collect { |c| this.trackAt(c) !? { |t| this.param(t, path) !? { |p| [tracks[t - 1][0] ++ " " ++ title, p] } } }
 	}
 
 	soundPage { |key|
@@ -126,7 +132,19 @@ Surface {
 		^used.clump(8).collect { |u| [type] ++ u.extend(8, nil) }
 	}
 
+	// Channels 12 to 15 show the same on Channel strip and Device.
+	ownPage {
+		^switch(track,
+			12, { ["inputs"] ++ [["USB", "usb_in"], ["AUX", "audio_in"]].collect { |s|
+				[["volume", "volume"], ["pan", "pan"], ["reverb", "reverb_send"], ["delay", "variation_send"]].collect { |f|
+					[s[0] ++ " " ++ f[0], seqtrak.table.at("/seqtrak/" ++ s[1] ++ "/" ++ f[1])] } }.flatten(1) },
+			13, { ["not built yet"] ++ (nil ! 8) },
+			14, { ["while touched"] ++ master.strips },
+			15, { ["visuals"] ++ master.vjStrips })
+	}
+
 	pages {
+		if(track > 11 and: { #[channel, device].includes(mode) }) { ^[this.ownPage] };
 		^switch(mode,
 			\volume, { [this.mixer("volume", "volume")] },
 			\pan, { [this.mixer("pan", "pan")] },
@@ -145,11 +163,12 @@ Surface {
 		shown = content[1..];
 		this.drawTitle(content[0]);
 		// These decide which settings there are, or what they are called.
-		extra = switch(mode,
+		extra = if(track > 11) { [] } { switch(mode,
 			\channel, { ["insertion_a/type", "insertion_b/type"] },
 			\device, { ["lfo/tempo_sync", "lfo/box1_destination"] },
 			{ [] }
-		).collect { |path| this.param(track, "sound/" ++ path) };
+		).collect { |path| this.param(track, "sound/" ++ path) } };
+		if(track == 14) { extra = (1..3).collect { |n| seqtrak.table.at("/seqtrak/master_effect/" ++ n ++ "/type") } };    // for the names
 		if(track < 8) { extra = extra ++ this.padParams(track) };    // the drum pads need them at once
 		shownSet = IdentitySet.newFrom(
 			(1..11).collect { |t| [this.param(t, "pattern_select"), this.param(t, "mute")] }.flat
@@ -179,7 +198,7 @@ Surface {
 	// On the sampler track the first seven play its seven samples, which are on the notes from 60.
 	drumNote { |n|
 		var i = n div: 8 * 4 + (n % 8);
-		if(n >= 32 or: { n % 8 > 3 }) { ^nil };
+		if(n >= 32 or: { n % 8 > 3 } or: { this.isTrack(track).not }) { ^nil };
 		^if(track == 11) { if(i < 7) { 60 + i } } { 60 }
 	}
 
@@ -188,7 +207,9 @@ Surface {
 
 	// Pattern 1 is at the top. The two lowest rows show what was cleared or replaced: the newest, and the one before.
 	drawColumn { |column|
-		var t = this.trackAt(column), now = t !? { seqtrak.get(this.param(t, "pattern_select")) };
+		var t = this.trackAt(column), now;
+		if(this.isTrack(t).not) { t = nil };
+		now = t !? { seqtrak.get(this.param(t, "pattern_select")) };
 		if(this.ourPads.not) { ^this };
 		if(this.overview) { ^8.do { |s| this.drawMoment(s, column, 7 - s * 8 + column) } };
 		// Column 8 is free on both pages. While a Launch button is held, it shows the moments of that section, the first at the top.
@@ -273,6 +294,7 @@ Surface {
 		var solo = seqtrak.get(this.solo) ? 0, fixed = this.isDown("fixed");
 		8.do { |c|
 			var t = this.trackAt(c), bright;
+			if(this.isTrack(t).not and: { fixed or: { row != \arm } or: { t == 13 } }) { t = nil };
 			// While Fixed is held: which tracks glide. Punch-ins: the buttons that have an effect.
 			if(fixed) { bright = t !? { sections.excluded.includes(t).not } };
 			if(row == \punch and: { fixed.not }) {
@@ -303,6 +325,7 @@ Surface {
 	isCentred { |p|
 		var v = seqtrak.valueOf(p);
 		if(v.isNil or: { p.isEffectType }) { ^false };
+		if(p.isOwn) { ^v.centred };
 		if(p.path.asString.endsWith(effectB)) { ^true };
 		^v.kind == \pan or: { v.text(v.min).beginsWith("-") and: { v.text(v.max).asFloat > 0 } }
 	}
@@ -408,6 +431,7 @@ Surface {
 	// A tap switches a track, holding the button does so only for that time. The SEQTRAK has one solo track at most.
 	rowPress { |column|
 		var t = this.trackAt(column), p, before;
+		if(this.isTrack(t).not and: { this.isDown("fixed") or: { row != \arm } or: { t == 13 } }) { t = nil };
 		if(this.isDown("fixed")) {
 			fixedUsed = true;
 			t !? { if(sections.excluded.includes(t)) { sections.excluded.remove(t) } { sections.excluded.add(t) } };
@@ -458,7 +482,7 @@ Surface {
 		var h;
 		if(column != 0) { ^this };
 		h = (column: column, punch: column, number: page * 8 + column, time: Main.elapsedTime,
-			params: this.groupTracks.select { |t| seqtrak.text(this.filterType(t)) == "LP-HP FILTER" }.collect { |t| this.filter(t) });
+			params: this.groupTracks.select { |t| t <= Master.last and: { seqtrak.text(this.filterType(t)) == "LP-HP FILTER" } }.collect { |t| this.filter(t) });
 		rowHeld.add(h);
 		if(h[\params].notEmpty) { onPunch.value(h[\number], true) };    // without that filter there is nothing to hear
 		h[\params].do { |p|
@@ -664,7 +688,7 @@ Surface {
 	move { |i, p, norm|
 		var v = seqtrak.valueOf(p);
 		if(fingers[i] !== p) { this.letFinger(i) };
-		if(v.notNil and: { p.isEffectType.not } and: { movements.wants(p) or: { movements.has(p) } or: { fingers[i] === p } }) {
+		if(v.notNil and: { p.isEffectType.not } and: { p.momentary or: { movements.wants(p) } or: { movements.has(p) } or: { fingers[i] === p } }) {
 			var raw = v.unnorm(norm);
 			fingers[i] = p;
 			layers.hold(p, \finger, raw);
@@ -690,7 +714,7 @@ Surface {
 
 	// A held note ends on the track where it began.
 	playNote { |note, velocity|
-		if(velocity > 0) { held[note] !? { |t| notes.value(t - 1, note, 0) }; held[note] = track };
+		if(velocity > 0) { held[note] !? { |t| notes.value(t - 1, note, 0) }; held[note] = if(this.isTrack(track)) { track } };
 		held[note] !? { |t| notes.value(t - 1, note, velocity) };
 		if(velocity == 0) { held.removeAt(note) }
 	}
@@ -749,7 +773,7 @@ Surface {
 	update { |object, what, a, b, c|
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
-			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget };
+			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget };
 			layers.changedElsewhere(a, b, c);
 			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
 			this.valueChanged(a)
@@ -797,7 +821,7 @@ Surface {
 		switch(path[0].asSymbol,
 			\pad, {
 				t = this.trackAt(n % 8);
-				if(t.notNil and: { this.ourPads }) { this.patternPad(t, 7 - (n div: 8)) }
+				if(this.isTrack(t) and: { this.ourPads }) { this.patternPad(t, 7 - (n div: 8)) }
 			},
 			\track, { if(this.lengths.notNil) { ^this.chooseLength(n) }; this.selectTrack(this.trackAt(n)) },
 			\button, {

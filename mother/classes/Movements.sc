@@ -14,7 +14,12 @@ Movements {
 		sent = IdentityDictionary.new; order = List.new
 	}
 
-	trackOf { |p| var parts = p.path.asString.split($/); ^if(parts[2] == "track") { parts[3].asInteger } }
+	trackOf { |p|
+		var parts;
+		if(p.isOwn) { ^p.track };
+		parts = p.path.asString.split($/);
+		^case { parts[2] == "track" } { parts[3].asInteger } { #["usb_in", "audio_in"].includesEqual(parts[2]) } { 12 }
+	}
 	has { |p| ^loops[p].notNil }
 	length { |p| ^loops[p] !? { |l| l.size } }
 	isRecording { |p| ^takes[p].notNil }
@@ -53,7 +58,8 @@ Movements {
 		start = take[\start] + (values.size - lengths.last).max(0);
 		values = values.keep(lengths.last.neg);
 		length = lengths.detect { |l| l >= values.size }.max(old !? { old.size } ? 0);
-		loop = if(old.isNil) { values.last ! length } { old.wrapExtend(length) };
+		// What is only moved for a while rests before and after.
+		loop = if(old.isNil) { if(p.momentary) { p.rest } { values.last } ! length } { old.wrapExtend(length) };
 		values.do { |v, i| loop[(start + i) % length] = v };
 		loops[p] = loop;
 		if(order.includes(p).not) { order.add(p) };
@@ -106,12 +112,15 @@ Movements {
 		onChange.value
 	}
 
+	// Stopped: a master effect shouldn't stay on.
+	pause { order.do { |p| if(p.momentary and: { sent[p] != p.rest }) { sent[p] = p.rest; layers.hold(p, \movement, p.rest) } } }
+
 	// Whoever had to wait is first at the next tick.
 	tick { |count|
 		var used = 0;
 		if(count < now) { takes.keys.do { |p| this.finish(p) } };    // the sequencer has started again
 		now = count;
-		if(isPlaying.value.not) { if(takes.notEmpty) { takes.keys.do { |p| this.finish(p) } }; ^this };
+		if(isPlaying.value.not) { if(takes.notEmpty) { takes.keys.do { |p| this.finish(p) } }; ^this.pause };
 		order.copy.do { |p|
 			if(used < budget and: { loops[p].wrapAt(now) != sent[p] }) {
 				used = used + 1;

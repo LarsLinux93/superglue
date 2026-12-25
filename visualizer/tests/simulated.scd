@@ -8,7 +8,7 @@ var check = { |what, value, expected|
 		noteOn: { |self, channel, note, velocity| sent.add([\on, channel, note, velocity]) },
 		noteOff: { |self, channel, note, velocity| sent.add([\off, channel, note, velocity]) },
 		control: { |self, channel, number, value| sent.add([\control, channel, number, value]) }));
-	check.("begins with all punch-ins off", sent.asArray, 16.collect { |n| [\off, 14, n, 0] }); sent.clear;
+	check.("begins with all punch-ins off", sent.asArray, 16.collect { |n| [\off, 13, n, 0] }); sent.clear;
 	[1, 2].do { |source|
 		MIDIIn.doNoteOnAction(source, 9, 60, 87); MIDIIn.doNoteOffAction(source, 9, 60, 0);
 		[7, 74, 101, 102, 103, 104, 105, 106, 107, 120, 123].do { |n| MIDIIn.doControlAction(source, 0, n, 50) };
@@ -17,8 +17,10 @@ var check = { |what, value, expected|
 			check.("notes and master effects", sent.asArray, [[\on, 9, 60, 87], [\off, 9, 60, 0]] ++ (102..106).collect { |n| [\control, 0, n, 50] }); sent.clear
 		} { check.("nothing from other devices", sent.size, 0) }
 	};
-	MIDIIn.doNoteOnAction(1, 14, 3, 100); check.("the punch-ins' channel is theirs", sent.size, 0);
-	v.punch(8, true); v.punch(8, false); check.("punch-in", sent.asArray, [[\on, 14, 8, 127], [\off, 14, 8, 0]]); sent.clear;
+	MIDIIn.doNoteOnAction(1, 13, 3, 100); check.("the punch-ins' channel is theirs", sent.size, 0);
+	v.punch(8, true); v.punch(8, false); check.("punch-in", sent.asArray, [[\on, 13, 8, 127], [\off, 13, 8, 0]]); sent.clear;
+	v.knob(105, 40); v.knob(107, 40); v.vj(0, 5); v.vj(7, 127);
+	check.("knobs and VJ controls", sent.asArray, [[\control, 0, 105, 40], [\control, 14, 20, 5], [\control, 14, 27, 127]]); sent.clear;
 	v.free; MIDIIn.doNoteOnAction(1, 9, 60, 87); check.("freed", sent.size, 0)
 } { |e| failed = failed + 1; e.reportError };
 "% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock) )

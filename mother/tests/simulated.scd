@@ -74,7 +74,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	press.(121); settle.value; check.("sound", u.shown.collect { |s| s !? { s[0] } }, ["Attack", "Decay", "Cutoff", "Resonance", "LFO", "LFO speed", nil, nil]);
 	apc.noteOn(0, 86, 127); check.("LFO target", text.value[0].beginsWith("LFO>"), true); lift.(4);
 	press.(97); settle.value;
-	check.("other page", [u.track, light.("track/1"), light.("track/4"), light.("track/5")], [8, [45, \full], [57, \dim10], [0, \full]]);
+	check.("other page", [u.track, light.("track/1"), light.("track/4"), light.("track/5")], [8, [45, \full], [57, \dim10], [29, \dim10]]);
 	press.(102); settle.value; press.(121); settle.value;
 	check.("DX sound", u.shown[2][0], "Mod amount");
 	press.(125); settle.value; check.("DX has no mid", [u.shown[2], light.("strip/3")], [nil, [0, \bar]]);
