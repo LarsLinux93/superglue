@@ -1,7 +1,7 @@
 // What the APC64's controls mean: patterns on the pads, track buttons, and strips with several pages.
 // The lights show what the SEQTRAK says, not what was pressed.
 Surface {
-	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3;
+	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns;
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, throws, thrown;
@@ -11,6 +11,14 @@ Surface {
 		tracks = [
 			[\KICK, \orange], [\SNARE, \yellow], [\CLAP, \lime], [\HAT1, \green], [\HAT2, \mint], [\PERC1, \teal],
 			[\PERC2, \cyan], [\SYNTH1, \blue], [\SYNTH2, \purple], [\DX, \magenta], [\SAMPLER, \pink]
+		];
+		// What the 16 drum pads change, one column each, from the bottom to the top. Above 0: that part of the way from
+		// the normal value to the maximum. Below 0: to the minimum.
+		padColumns = [
+			["aeg_decay_time", [0, -0.1, -0.2, -0.3]],
+			["reverb_send", [0.15, 0.25, 0.37, 0.5]],
+			["variation_send", [0.07, 0.13, 0.22, 0.35]],
+			["filter_cutoff_frequency", [-0.27, -0.34, -0.41, -0.48]]
 		];
 		// Per track kind and page: a title, then [name, path below sound] for each strip. nil: not used.
 		strips = IdentityDictionary[
@@ -56,7 +64,7 @@ Surface {
 	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
 	param { |t, path| ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
-	sends { |t| ^[this.param(t, "sound/reverb_send"), this.param(t, "sound/variation_send")] }
+	padParams { |t| ^padColumns.collect { |c| this.param(t, "sound/" ++ c[0]) } }
 	name { ^tracks[track - 1][0].asString }
 
 	kind { ^case { track < 8 } { \drum } { track < 10 } { \synth } { track == 10 } { \dx } { \sampler } }
@@ -115,7 +123,7 @@ Surface {
 			\device, { ["lfo/tempo_sync", "lfo/box1_destination"] },
 			{ [] }
 		).collect { |path| this.param(track, "sound/" ++ path) };
-		if(track < 8) { extra = extra ++ this.sends(track) };    // the drum pads need them at once
+		if(track < 8) { extra = extra ++ this.padParams(track) };    // the drum pads need them at once
 		shownSet = IdentitySet.newFrom(
 			(1..11).collect { |t| this.param(t, "pattern_select") } ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
 		);
@@ -135,8 +143,8 @@ Surface {
 	color { |t| ^tracks[t - 1][1] }
 
 	drumView { ^apc.get('view') == [\drum] }
-	// In the drum view the 16 pads at the bottom left play a drum, at its original pitch (60): the first as it is,
-	// further right with more reverb, further up with more delay.
+	// In the drum view the 16 pads at the bottom left play a drum, at its original pitch (60).
+	// The first one plays it as it is, for the others see padColumns.
 	// On the sampler track the first seven play its seven samples, which are on the notes from 60.
 	drumNote { |n|
 		var i = n div: 8 * 4 + (n % 8);
@@ -150,7 +158,7 @@ Surface {
 		if(this.drumView) {
 			8.do { |row|
 				var n = row * 8 + column;
-				apc.set("pad/" ++ (n + 1) ++ "/light", if(this.drumNote(n).notNil) { [this.color(track), if(n == 0 or: { track == 11 }) { \full } { \dim50 }] } { [\off] })
+				apc.set("pad/" ++ (n + 1) ++ "/light", if(this.drumNote(n).notNil) { [this.color(track), if(n == 0 or: { track == 11 }) { \full } { #[dim25, dim50, dim60, dim75][row] }] } { [\off] })
 			};
 			^this
 		};
@@ -355,14 +363,16 @@ Surface {
 		if(velocity == 0) { hits.removeAt(n); h !? { this.endThrow(h[0]) } }
 	}
 
-	// The SEQTRAK has one reverb and one delay send per track, so they change just before the hit. throws keeps the
-	// normal value and the one sent.
-	throw { |t, right, up|
+	// The SEQTRAK has these settings once per track, so they change just before the hit. throws keeps the normal
+	// value and the one sent.
+	throw { |t, column, row|
 		thrown[t] = Main.elapsedTime;
-		this.sends(t).do { |p, i|
+		this.padParams(t).do { |p, i|
 			var normal = if(throws[p].notNil) { throws[p][0] } { seqtrak.get(p) };
-			normal !? {
-				throws[p] = [normal, (normal + ((127 - normal) * ([right, up][i] / 3))).round.asInteger];
+			var amount = if(i == column) { padColumns[i][1][row] } { 0 };
+			if(normal.notNil and: { amount != 0 or: { throws[p].notNil } }) {
+				var end = if(amount > 0) { p.value.max } { p.value.min };
+				throws[p] = [normal, (normal + ((end - normal) * amount.abs)).round.asInteger];
 				seqtrak.setNow(p, throws[p][1], this)
 			}
 		}
@@ -375,7 +385,7 @@ Surface {
 		SystemClock.sched((time + shortest - Main.elapsedTime).max(0), {
 			if(thrown[t] == time and: { hits.any { |h| h[0] == t }.not }) {
 				thrown.removeAt(t);
-				this.sends(t).do { |p| throws.removeAt(p) !? { |v| seqtrak.setNow(p, v[0], this) } }
+				this.padParams(t).do { |p| throws.removeAt(p) !? { |v| seqtrak.setNow(p, v[0], this) } }
 			};
 			nil
 		})
