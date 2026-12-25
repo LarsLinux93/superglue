@@ -40,6 +40,17 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		press.(119); check.("only with Shift", stopped, 1)
 	}.value;
 
+	// The visualizer hears of punch-ins: when one begins, when it is let go, and when a launch or an unplugged APC64 ends it.
+	{
+		var told = List.new; u.onPunch = { |n, on| told.add([n, on]) };
+		press.(111); apc.noteOn(0, 64, 127); check.("punch-in begins", told.asArray, [[0, true]]); u.selectPage(1);
+		apc.noteOff(0, 64); check.("and ends, also from the other page", told.asArray, [[0, true], [0, false]]); told.clear;
+		press.(64); check.("no such filter there: silent", told.size, 0); u.selectPage(0); settle.value;
+		apc.noteOn(0, 64, 127); u.endPunches; apc.noteOff(0, 64); check.("a launch ends it once", told.asArray, [[0, true], [0, false]]); told.clear;
+		apc.noteOn(0, 64, 127); u.letGo; check.("unplugged", told.asArray, [[0, true], [0, false]]); told.clear;
+		press.(65); check.("empty buttons", told.size, 0); u.onPunch = nil; press.(109)
+	}.value;
+
 	// Patterns: clear, undo, redo, double.
 	{
 		var p = u.patterns, pad = { |row, column| press.(7 - row * 8 + column, 6); while { p.busy.notNil } { 0.01.wait }; 0.03.wait };

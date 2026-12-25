@@ -8,6 +8,7 @@ Surface {
 	var <row = \mute, rowHeld, soloBefore = 0;
 	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, fingers;
 	var <>silence;    // a function that ends all sounds at once
+	var <>onPunch;    // called when a punch-in begins or ends: its number (0 to 7 on the drum page, then 8 to 15) and true or false
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -456,16 +457,20 @@ Surface {
 	punch { |column|
 		var h;
 		if(column != 0) { ^this };
-		h = (column: column, punch: column, time: Main.elapsedTime,
+		h = (column: column, punch: column, number: page * 8 + column, time: Main.elapsedTime,
 			params: this.groupTracks.select { |t| seqtrak.text(this.filterType(t)) == "LP-HP FILTER" }.collect { |t| this.filter(t) });
 		rowHeld.add(h);
+		if(h[\params].notEmpty) { onPunch.value(h[\number], true) };    // without that filter there is nothing to hear
 		h[\params].do { |p|
 			var v = seqtrak.valueOf(p);
 			mover.add(p, \punch, v.unnorm(highPass), sections.remaining !? { |r| (r - sections.lead).max(1) } ? 96)
 		};
 		this.drawRow
 	}
-	endPunch { |h| h[\params].do { |p| mover.cancel(p, \punch); layers.release(p, \punch) } }
+	endPunch { |h|
+		h[\params].do { |p| mover.cancel(p, \punch); layers.release(p, \punch) };
+		if(h[\params].notEmpty) { onPunch.value(h[\number], false) }
+	}
 	// A launch lands: held punch-ins end by themselves.
 	endPunches {
 		rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) };

@@ -14,7 +14,8 @@ APC64OSC(~apc64);
 
 ~surface.silence = { ~seqtrakMIDI.silence };
 
-VisualizerMIDI(~seqtrakMIDI);    // notes and master effects, on the port "Midi Through"
+~visualizer = VisualizerMIDI(~seqtrakMIDI);    // notes, master effects and held punch-ins, on the port "Midi Through"
+~surface.onPunch = { |number, on| ~visualizer.punch(number, on) };
 
 "superglue: % SEQTRAK addresses".format(~seqtrak.table.params.size).postln;
 )

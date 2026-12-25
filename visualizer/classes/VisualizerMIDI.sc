@@ -1,26 +1,39 @@
-// Sends the visualizer what it needs to follow the music: the SEQTRAK's notes and its master effect controls.
-// Everything else stays out: clock, SysEx, other controls and the APC64.
+// Sends the visualizer what it needs to follow the music: the SEQTRAK's notes and its master effect controls,
+// and which punch-in effects are held. Not what these change, nor clock, SysEx, other controls or anything the APC64 plays.
+// The APC64's Custom mode is for the visualizer alone, which reads it from the port "APC64 Custom" itself.
 // It uses Linux's built-in "Midi Through" port, which every program can read and nothing else here uses.
 VisualizerMIDI {
 	classvar <controls = #[102, 103, 104, 105, 106];    // master effect 1 (three), 2 and 3
+	classvar <punchChannel = 14;    // from 0, so 15 on the outside. The SEQTRAK's tracks are on 0 to 10
 	var <seqtrakMIDI, <out, functions;
 
-	*new { |seqtrakMIDI| ^super.newCopyArgs(seqtrakMIDI).init }
+	// out: something else than the port, for tests
+	*new { |seqtrakMIDI, out| ^super.newCopyArgs(seqtrakMIDI, out).init }
 
 	init {
-		var port = MIDIClient.destinations.detect { |d| d.device.containsi("midi through") };
-		if(port.isNil) { "VisualizerMIDI: there is no Midi Through port".warn; ^this };
-		out = MIDIOut(0, port.uid);
-		out.latency = 0;    // otherwise everything comes 0.2 s late
+		if(out.isNil) {
+			var port = MIDIClient.destinations.detect { |d| d.device.containsi("midi through") };
+			if(port.isNil) { "VisualizerMIDI: there is no Midi Through port".warn; ^this };
+			out = MIDIOut(0, port.uid);
+			out.latency = 0    // otherwise everything comes 0.2 s late
+		};
 		functions = (
 			noteOn: { |source, channel, note, velocity|
-				if(seqtrakMIDI.isSeqtrak(source)) { out.noteOn(channel, note, velocity) } },
+				if(this.isTrack(source, channel)) { out.noteOn(channel, note, velocity) } },
 			noteOff: { |source, channel, note, velocity|
-				if(seqtrakMIDI.isSeqtrak(source)) { out.noteOff(channel, note, velocity) } },
+				if(this.isTrack(source, channel)) { out.noteOff(channel, note, velocity) } },
 			control: { |source, channel, number, value|
 				if(controls.includes(number) and: { seqtrakMIDI.isSeqtrak(source) }) { out.control(channel, number, value) } }
 		);
-		functions.keysValuesDo { |type, f| MIDIIn.addFuncTo(type, f) }
+		functions.keysValuesDo { |type, f| MIDIIn.addFuncTo(type, f) };
+		16.do { |n| this.punch(n, false) }    // in case one was held when SuperCollider was restarted
+	}
+
+	isTrack { |source, channel| ^channel < 11 and: { seqtrakMIDI.isSeqtrak(source) } }
+
+	// A note for as long as a punch-in is active. number: 0 to 7 on the drum page, 8 to 15 on the other one.
+	punch { |number, on|
+		out !? { if(on) { out.noteOn(punchChannel, number, 127) } { out.noteOff(punchChannel, number, 0) } }
 	}
 
 	free { functions !? { functions.keysValuesDo { |type, f| MIDIIn.removeFuncFrom(type, f) } }; functions = nil }

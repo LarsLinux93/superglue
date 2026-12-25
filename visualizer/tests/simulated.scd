@@ -1,0 +1,24 @@
+// Pretend input from the SEQTRAK (source 1) and another device (source 2), and what the visualizer gets of it.
+( var passed = 0, failed = 0, sent = List.new, v;
+var check = { |what, value, expected|
+	if(value == expected) { passed = passed + 1 } { failed = failed + 1; "FAILED %: got %, expected %".format(what, value, expected).postln }
+};
+{ try {
+	v = VisualizerMIDI((isSeqtrak: { |self, source| source == 1 }), (
+		noteOn: { |self, channel, note, velocity| sent.add([\on, channel, note, velocity]) },
+		noteOff: { |self, channel, note, velocity| sent.add([\off, channel, note, velocity]) },
+		control: { |self, channel, number, value| sent.add([\control, channel, number, value]) }));
+	check.("begins with all punch-ins off", sent.asArray, 16.collect { |n| [\off, 14, n, 0] }); sent.clear;
+	[1, 2].do { |source|
+		MIDIIn.doNoteOnAction(source, 9, 60, 87); MIDIIn.doNoteOffAction(source, 9, 60, 0);
+		[7, 74, 101, 102, 103, 104, 105, 106, 107, 120, 123].do { |n| MIDIIn.doControlAction(source, 0, n, 50) };
+		MIDIIn.doBendAction(source, 0, 9000); MIDIIn.doTouchAction(source, 0, 50); MIDIIn.doProgramAction(source, 0, 3);
+		if(source == 1) {
+			check.("notes and master effects", sent.asArray, [[\on, 9, 60, 87], [\off, 9, 60, 0]] ++ (102..106).collect { |n| [\control, 0, n, 50] }); sent.clear
+		} { check.("nothing from other devices", sent.size, 0) }
+	};
+	MIDIIn.doNoteOnAction(1, 14, 3, 100); check.("the punch-ins' channel is theirs", sent.size, 0);
+	v.punch(8, true); v.punch(8, false); check.("punch-in", sent.asArray, [[\on, 14, 8, 127], [\off, 14, 8, 0]]); sent.clear;
+	v.free; MIDIIn.doNoteOnAction(1, 9, 60, 87); check.("freed", sent.size, 0)
+} { |e| failed = failed + 1; e.reportError };
+"% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock) )
