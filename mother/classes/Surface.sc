@@ -66,6 +66,7 @@ Surface {
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 }, folder);
 		patterns = Patterns(seqtrak, { seqtrak.get(this.transport[0]) == 1 });
 		patterns.onChange = { this.drawEditing; this.drawPads };
+		sections.movements = movements;
 		sections.onLand = { this.endPunches };
 		sections.onChange = { |landed| this.drawLaunch; landed !? { this.showLanded(landed) } };
 		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); mover.tick; movements.tick(count); this.countdown };

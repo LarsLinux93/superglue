@@ -1,9 +1,10 @@
 // Eight sections of eight moments. A moment is a photo of the arrangement: pattern, mute, volume, pan, reverb and delay
-// of every track. The music stays on the SEQTRAK. Each section has one selected moment, which it plays when launched.
+// of every track, and the recorded movements. The music stays on the SEQTRAK. Each section has one selected moment, which it plays when launched.
 Sections {
 	classvar <rates, <rateNames, <paths;
 	var <seqtrak, <mover, <isPlaying, folder, layers, <params;
-	var <moments, <selected, <current, <waiting, <>quantum = 96, <>glides = false, <>length = 96, <excluded;
+	var <moments, <moves, <>movements;    // moves: the movements of each moment, by setting. movements: those that play now
+	var <selected, <current, <waiting, <>quantum = 96, <>glides = false, <>length = 96, <excluded;
 	var now = 0, photo, ending, loaded, watcher, <undo;
 	var <>onLand, <>onChange;    // called when a launch lands, and when there is something new to show
 
@@ -21,14 +22,14 @@ Sections {
 		params = paths.collect { |path| (1..11).collect { |t| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) } }.flat;
 		excluded = Set.new; ending = Set.new;
 		this.clear;
-		watcher = { |p| params.includes(p) or: { p === this.nameParam } };
+		watcher = { |p| params.includes(p) or: { p === this.nameParam } or: { moves.any { |list| list.any { |m| m.notNil and: { m.keys.any { |q| q === p or: { q.typeParam === p } } } } } } };
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this);
 		seqtrak.read(params ++ [this.projectParam, this.nameParam])
 	}
 	free { seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this) }
 
-	clear { moments = { nil ! 8 } ! 8; selected = 0 ! 8; current = nil; waiting = nil; photo = nil; undo = nil; ending.clear }
+	clear { moments = { nil ! 8 } ! 8; moves = { nil ! 8 } ! 8; selected = 0 ! 8; current = nil; waiting = nil; photo = nil; undo = nil; ending.clear }
 
 	nameParam { ^seqtrak.table.at("/seqtrak/project/project_name") }
 	projectParam { ^seqtrak.table.at("/seqtrak/live/project") }
@@ -56,7 +57,7 @@ Sections {
 	storeAt { |section, i|
 		var values = this.take;
 		if(values.isNil) { ^nil };
-		this.put(section, i, values);
+		this.put(section, i, values, movements !? { movements.copyAll });
 		if(this.plays(section)) { selected[section] = i; current = [section, i]; photo = values };
 		this.save;
 		onChange.value;
@@ -75,16 +76,17 @@ Sections {
 	undoLast {
 		var u = undo;
 		if(u.isNil) { ^nil };
-		this.put(u[0], u[1], u[2]);
+		this.put(u[0], u[1], u[2], u[3]);
 		if(u[2].notNil and: { current == [u[0], u[1]] }) { photo = u[2] };
 		this.save;
 		onChange.value;
 		^u
 	}
 
-	put { |section, i, values|
-		undo = [section, i, moments[section][i]];
+	put { |section, i, values, moving|
+		undo = [section, i, moments[section][i], moves[section][i]];
 		moments[section][i] = values;
+		moves[section][i] = moving;
 		if(values.isNil and: { waiting.notNil } and: { waiting[\section] == section } and: { waiting[\moment] == i }) { waiting = nil };
 		// The selected moment always exists, unless the section is empty.
 		if(this.isFilled(section, selected[section]).not) { selected[section] = moments[section].detectIndex(_.notNil) ? 0 }
@@ -153,17 +155,33 @@ Sections {
 		var w = waiting, next = moments[w[\section]][w[\moment]];
 		waiting = nil;
 		onLand.value(w);
-		this.apply(next, w[\whole] or: { photo.isNil }, if(w[\glide]) { length } { 0 });
+		this.apply(next, w[\whole] or: { photo.isNil }, if(w[\glide]) { length } { 0 },
+			this.swapMovements(moves[w[\section]][w[\moment]] ? IdentityDictionary.new, w[\glide]));
 		current = [w[\section], w[\moment]]; photo = next;
 		onChange.value(w)
 	}
 
-	apply { |next, whole, ticks|
+	// Only the movements of the new moment play on. A glide begins where a movement was, and not at the value below it.
+	// Returns the settings that this concerns.
+	swapMovements { |new, glide|
+		var from = IdentityDictionary.new;
+		if(movements.isNil) { ^from };
+		if(glide) {
+			movements.copyAll.keys.do { |p|
+				if(new[p].isNil and: { params.indexOf(p) !? { |i| i >= 22 and: { excluded.includes(i % 11 + 1).not } } ? false }) { from[p] = seqtrak.get(p) }
+			}
+		};
+		from.keysValuesDo { |p, raw| layers.set(p, raw) };
+		movements.replace(new);
+		^from
+	}
+
+	apply { |next, whole, ticks, moved|
 		var fades = { |t| ticks > 0 and: { excluded.includes(t).not } }, forced = ending.copy, fading = Set.new;
 		ending.clear;
 		params.do { |p, i|
 			var t = i % 11 + 1, kind = i div: 11, value = next[i];
-			if(whole or: { photo[i] != value } or: { mover.target(p).notNil } or: { kind.inclusivelyBetween(1, 2) and: { forced.includes(t) } }) {
+			if(whole or: { moved[p].notNil } or: { photo[i] != value } or: { mover.target(p).notNil } or: { kind.inclusivelyBetween(1, 2) and: { forced.includes(t) } }) {
 				case
 				{ kind == 0 } { layers.set(p, value) }
 				// A track that ends fades out first, and gets its volume back once it is muted.
@@ -184,7 +202,7 @@ Sections {
 	// A finger or a knob takes over.
 	grab { |p| mover.cancel(p) }
 
-	// --- one file per project: section, moment, then the values ---
+	// --- one file per project: section, moment, then the values. For a movement: section, moment, "move", setting, its loop ---
 
 	file {
 		var number = seqtrak.get(this.projectParam), name = seqtrak.get(this.nameParam);
@@ -195,7 +213,10 @@ Sections {
 	save {
 		var path = this.file, text = "";
 		if(path.isNil) { ^this };
-		moments.do { |list, s| list.do { |m, i| m !? { text = text ++ ([s + 1, i + 1] ++ m).join("\t") ++ "\n" } } };
+		moments.do { |list, s| list.do { |m, i| m !? {
+			text = text ++ ([s + 1, i + 1] ++ m).join("\t") ++ "\n";
+			moves[s][i] !? { |all| all.keysValuesDo { |p, loop| text = text ++ [s + 1, i + 1, "move", p.path, loop.join(" ")].join("\t") ++ "\n" } }
+		} } };
 		try {
 			File.mkdir(folder);
 			if(File.exists(path)) { File.delete(path ++ ".old"); File.copy(path, path ++ ".old") };
@@ -210,12 +231,21 @@ Sections {
 		this.clear;
 		if(path.notNil and: { File.exists(path) }) {
 			File.readAllString(path).split($\n).do { |line|
-				var v = line.split($\t).collect(_.asInteger);
+				var parts = line.split($\t), v = parts.collect(_.asInteger);
+				if(parts[2] == "move" and: { parts.size == 5 } and: { v[0].inclusivelyBetween(1, 8) } and: { v[1].inclusivelyBetween(1, 8) }) {
+					var p = seqtrak.table.at(parts[3]), loop = parts[4].split($ ).collect(_.asInteger);
+					if(p.notNil and: { Movements.lengths.includes(loop.size) }) {
+						if(moves[v[0] - 1][v[1] - 1].isNil) { moves[v[0] - 1][v[1] - 1] = IdentityDictionary.new };
+						moves[v[0] - 1][v[1] - 1][p] = loop
+					}
+				};
 				if(v.size == (params.size + 2) and: { v[0].inclusivelyBetween(1, 8) } and: { v[1].inclusivelyBetween(1, 8) }) {
 					moments[v[0] - 1][v[1] - 1] = v.drop(2)
 				}
 			};
-			8.do { |s| selected[s] = moments[s].detectIndex(_.notNil) ? 0 }
+			8.do { |s| selected[s] = moments[s].detectIndex(_.notNil) ? 0 };
+			// Known beforehand, so that they play as soon as their moment is launched
+			movements !? { movements.ask(moves.flat.reject(_.isNil).collect { |m| m.keys.asArray }.flat) }
 		};
 		onChange.value
 	}

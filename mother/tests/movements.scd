@@ -73,6 +73,35 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		// An effect setting
 		press.(125); settle.value; down.(6); by.(6, 0.2); ticks.(20); lift.(6); check.("effect setting", m.has(x.table.at("/seqtrak/track/1/sound/insertion_b/parameter/1")), true);
 		settle.value; 0.4.wait; settle.value; check.("the SEQTRAK has it", sim.memory[vol.address], [now.value]);
+		// Movements belong to their moment.
+		{
+			var s = u.sections, store = { |n| apc.noteOn(0, 74, 127); press.(112 + n); apc.noteOff(0, 74) }, launch = { |n| press.(112 + n); while { s.waiting.notNil } { x.tick } };
+			var record = { |by| x.tick; apc.noteOn(0, 82, 127); apc.bend(0, 8000); apc.bend(0, 8000 + (by * 16383).asInteger); ticks.(12); apc.noteOff(0, 82) };
+			var filter = x.table.at("/seqtrak/track/1/sound/insertion_b/parameter/1"), one, two, dir = "/tmp/superglue-moves-" ++ 100000.rand, y;
+			press.(122); settle.value; m.removeTrack(1); x.set(vol, 100); s.clear; s.quantum = 6;
+			store.(0); launch.(0); record.(-0.2); check.("moves live", m.has(vol), true);
+			launch.(0); check.("not stored: launching again clears it", [m.has(vol), now.value, s.current], [false, 100, [0, 0]]);
+			record.(-0.2); one = m.copyAll[vol]; store.(0); check.("stored with the moment", [s.moves[0][1][vol], s.moves[0][0].size, s.current, m.has(vol)], [one, 0, [0, 1], true]);
+			s.select(0, 0); while { s.waiting.notNil } { x.tick }; check.("the first has none", [m.has(vol), now.value], [false, 100]);
+			record.(-0.5); two = m.copyAll[vol]; store.(1); check.("another section", s.moves[1][0][vol], two);
+			s.select(0, 1); while { s.waiting.notNil } { x.tick }; check.("each has its own", [m.copyAll[vol], now.value], [one, one.wrapAt(x.ticks)]);
+			launch.(1); check.("also between sections", m.copyAll[vol], two);
+			record.(0.3); launch.(1); check.("changes that weren't stored are gone", m.copyAll[vol], two);
+			m.removeTrack(1); launch.(1); check.("removed, but still stored", m.copyAll[vol], two);
+			// Gliding away begins where the movement is.
+			s.length = 96; one = now.value; s.launch(1, false); while { s.waiting.notNil } { x.tick }; one = now.value;
+			s.selected[0] = 0; s.launch(0, true); while { s.waiting.notNil } { x.tick }; check.("glide begins at the movement", [m.has(vol), absdif(now.value, one) <= 2, one < 60], [false, true, true]);
+			ticks.(97); check.("and ends at the photo", now.value, 100);
+			// Overview: clear and undo take them along.
+			s.remove(1, 0); check.("cleared", s.moves[1][0], nil); s.undoLast; check.("undone", s.moves[1][0][vol], two);
+			// A finger that stays on the strip during a launch
+			s.selected[1] = 0; down.(0); by.(0, -0.1); ticks.(3); s.launch(1, false); while { s.waiting.notNil } { x.tick }; check.("a running recording isn't taken along", m.isRecording(vol), false); lift.(0); check.("then the new moment moves", [m.copyAll[vol], now.value], [two, two.wrapAt(x.ticks)]);
+			// The file, read by another one that knows no values yet
+			y = Sections(x, u.mover, { true }, dir); y.movements = m; settle.value; 0.3.wait; y.moments[2][1] = s.moments[1][0]; y.moves[2][1] = IdentityDictionary[vol -> two, filter -> (300 ! 96)]; y.save; y.free;
+			y = Sections(x, u.mover, { true }, dir); y.movements = m; y.load; check.("saved", [y.moves[2][1][vol], y.moves[2][1][filter], y.moments[2][1]], [two, 300 ! 96, s.moments[1][0]]);
+			x.forget([filter]); m.replace(y.moves[2][1]); ticks.(1); settle.value; ticks.(2); check.("a setting nobody looked at", x.get(filter), 300); y.free;
+			File.deleteAll(dir)
+		}.value;
 		sim.turn("/seqtrak/live/project", 2); 0.1.wait; check.("another project", [m.has(vol), u.layers.isHeld(vol)], [false, false])
 	}.value;
 } { |e| failed = failed + 1; e.reportError };

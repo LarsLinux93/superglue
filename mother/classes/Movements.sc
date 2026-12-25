@@ -62,7 +62,31 @@ Movements {
 		onChange.value
 	}
 
-	play { |p| sent[p] = loops[p].wrapAt(now); layers.hold(p, \movement, sent[p]) }
+	play { |p|
+		// It can come from a stored moment, for a setting that nobody has looked at yet.
+		if(layers.seqtrak.get(p).isNil) { ^this.ask([p]) };
+		sent[p] = loops[p].wrapAt(now);
+		layers.hold(p, \movement, sent[p])
+	}
+	// An effect setting only has a meaning together with its effect type.
+	ask { |list| layers.seqtrak.read((list ++ list.collect(_.typeParam)).reject(_.isNil).select { |p| layers.seqtrak.get(p).isNil }) }
+
+	// All movements as they are now, by setting. For a moment.
+	copyAll { ^loops.collect(_.copy) }
+
+	// Exactly these from now on: a moment was launched. Recordings that still run are dropped.
+	replace { |new|
+		takes.clear;
+		loops.keys.reject { |p| new[p].notNil }.do { |p| this.remove(p) };
+		new.keysValuesDo { |p, loop|
+			if(loops[p] != loop) {
+				loops[p] = loop.copy; sent.removeAt(p);
+				if(order.includes(p).not) { order.add(p) };
+				this.play(p)
+			}
+		};
+		onChange.value
+	}
 
 	// The normal value comes back.
 	remove { |p|
