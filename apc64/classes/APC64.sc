@@ -100,9 +100,15 @@ APC64 {
 			state[path] = values;
 			if(this.connected) { this.draw(path) };
 			this.changed(\value, path, values, source)
+		} {
+			// There the APC64 may have written something else in the meantime.
+			if(path.asString.beginsWith("display/") and: { this.ownView } and: { this.connected }) { this.draw(path) }
 		};
 		^true
 	}
+
+	// Views in which the APC64 runs its pads and display itself.
+	ownView { ^#[session, drum].includes(state['view'] !? { |v| v[0] } ? \session).not }
 
 	// Something that happens, without a lasting value.
 	event { |path, values, source| this.changed(\value, path, values, source); ^true }

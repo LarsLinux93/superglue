@@ -21,17 +21,17 @@ Surface {
 			\eqDX -> ["EQ", ["Low gain", "2bandeq_low_gain"], ["Low freq", "2bandeq_low_frequency"], nil, nil,
 				["High gain", "2bandeq_high_gain"], ["High freq", "2bandeq_high_frequency"],
 				["LP-HP filter", effectB], ["LP-HP reso", "insertion_b/parameter/2"]],
-			\sound -> ["Sound 1", ["Attack", "aeg_attack_time"], ["Decay", "aeg_decay_time"],
+			\sound -> ["Sound", ["Attack", "aeg_attack_time"], ["Decay", "aeg_decay_time"],
 				["Cutoff", "filter_cutoff_frequency"], ["Resonance", "filter_resonance_width"],
 				["LFO", "lfo/box1_depth"], ["LFO speed", "lfo/speed"], nil, nil],
-			\drum -> ["Sound 2", ["Pitch", "note_shift"], ["Release", "aeg_release_time"], nil, nil, nil, nil, nil, nil],
-			\synth -> ["Sound 2", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
+			\drum -> ["More sound", ["Pitch", "note_shift"], ["Release", "aeg_release_time"], nil, nil, nil, nil, nil, nil],
+			\synth -> ["More sound", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
 				["Sustain", "aeg_sustain_level"], ["Glide", "portamento_time"],
 				["Filter env", "feg_depth"], ["Filter decay", "feg_decay_time"], nil, nil],
-			\dx -> ["Sound 2", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
+			\dx -> ["More sound", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
 				["Mod amount", "mod_amount_offset"], ["Feedback", "feedback_offset"],
 				["Freq ratio", "freq_ratio_offset"], ["Glide", "portamento_time"], nil, nil],
-			\sampler -> ["Sound 2", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
+			\sampler -> ["More sound", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
 				["Sustain", "aeg_sustain_level"], nil, ["Filter env", "feg_depth"], ["Filter decay", "feg_decay_time"], nil, nil]
 		]
 	}
@@ -132,8 +132,13 @@ Surface {
 	color { |t| ^tracks[t - 1][1] }
 
 	drumView { ^apc.get('view') == [\drum] }
-	// The 16 pads at the bottom left play the selected track in the drum view.
-	isDrumPad { |n| ^n < 32 and: { n % 8 < 4 } }
+	// In the drum view the 16 pads at the bottom left play a drum, at its original pitch (60).
+	// On the sampler track the first seven play its seven samples, which are on the notes from 60.
+	drumNote { |n|
+		var i = n div: 8 * 4 + (n % 8);
+		if(n >= 32 or: { n % 8 > 3 }) { ^nil };
+		^if(track == 11) { if(i < 7) { 60 + i } } { 60 }
+	}
 
 	// Pattern 1 is at the top. The two lowest rows are free.
 	drawColumn { |column|
@@ -141,7 +146,7 @@ Surface {
 		if(this.drumView) {
 			8.do { |row|
 				var n = row * 8 + column;
-				apc.set("pad/" ++ (n + 1) ++ "/light", if(this.isDrumPad(n)) { [this.color(track), \dim50] } { [\off] })
+				apc.set("pad/" ++ (n + 1) ++ "/light", if(this.drumNote(n).notNil) { [this.color(track), \dim50] } { [\off] })
 			};
 			^this
 		};
@@ -152,7 +157,7 @@ Surface {
 	}
 
 	drawTracks {
-		apc.set("drums", [if(track < 8) { 1 } { 0 }]);
+		apc.set("drums", [if(track < 8 or: { track == 11 }) { 1 } { 0 }]);
 		8.do { |c|
 			var t = this.trackAt(c);
 			apc.set("track/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(t == track) { \full } { \dim10 }] })
@@ -191,8 +196,9 @@ Surface {
 			if(this.isCentred(s[1])) { \bipolar } { \bar }])
 	}
 
-	drawTitle { |title|
-		if(touched.includes(true).not) {
+	// In its own views the APC64 needs the display for its settings, so only an answer to a button belongs there.
+	drawTitle { |title, answer = false|
+		if(touched.includes(true).not and: { answer or: { apc.ownView.not } }) {
 			apc.set("display/1", [if(#[channel, device].includes(mode)) { this.name } { if(page == 0) { "DRUMS" } { "OTHER" } }]);
 			apc.set("display/2", [title])
 		}
@@ -265,7 +271,8 @@ Surface {
 	// The same button again shows the next page.
 	selectMode { |m|
 		if(m == mode) { modePage = modePage + 1 % this.pages.size } { mode = m; modePage = 0 };
-		this.drawButtons; this.rebuild
+		this.drawButtons; this.rebuild;
+		if(apc.ownView) { this.drawTitle(this.pages[modePage][0], true) }
 	}
 
 	play { |on| seqtrak.set(this.transport[0], on.binaryValue, this) }
@@ -323,10 +330,9 @@ Surface {
 		if(velocity == 0) { held.removeAt(note) }
 	}
 
-	// 60 is the original pitch of a drum sound.
 	hit { |n, velocity|
-		if(velocity > 0 and: { this.isDrumPad(n) }) { hits[n] = track };
-		hits[n] !? { |t| notes.value(t - 1, 60, velocity) };
+		if(velocity > 0) { this.drumNote(n) !? { |note| hits[n] = [track, note] } };
+		hits[n] !? { |h| notes.value(h[0] - 1, h[1], velocity) };
 		if(velocity == 0) { hits.removeAt(n) }
 	}
 
@@ -355,7 +361,7 @@ Surface {
 		if(path == ["notes"]) { ^this.playNote(values[0], values[1]) };
 		if(path == ["button", "tempo"]) { ^this.tempoButton(value > 0) };
 		if(path == ["encoder"]) { ^this.turn(value) };
-		if(path == ["view"]) { 8.do { |column| this.drawColumn(column) }; ^this };
+		if(path == ["view"]) { 8.do { |column| this.drawColumn(column) }; this.drawTitle(this.pages[modePage][0]); ^this };
 		if(path[0] == "pad" and: { value == 0 or: { this.drumView } }) { ^this.hit(n, value) };
 		if(value.isNumber.not or: { value <= 0 }) { ^this };
 		switch(path[0].asSymbol,

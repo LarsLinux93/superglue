@@ -49,6 +49,7 @@ You receive these. If you send one, it counts as a touch, so a TouchOSC page can
 
 - **The layer remembers the lights.** They come back after a view change or when the APC64 is plugged in again.
 - **Session view has no velocity:** its pads always send 127. The drum view sends the same `/apc64/pad` addresses with real velocity. For expressive playing, use the APC64's Note view, whose pads and lights it manages itself. The buttons and strips around them still work.
+- **In its own views** (all but `session` and `drum`) the APC64 writes to the display too. Text sent there replaces its own.
 - **In Custom view** most buttons are silent.
 - **The view buttons and the project menu** stay with the APC64. Only the new view is reported.
 - **Shift** is an ordinary button here. What it does with others is up to the mother patch.

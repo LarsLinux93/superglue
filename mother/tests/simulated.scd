@@ -99,6 +99,23 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	check.("patterns are back", light.("pad/57")[0], 9);
 	press.(97); settle.value;
 
+	// The sampler has seven pads, one for each sample.
+	press.(103); settle.value; check.("sampler has pads", apc.get("drums"), [1]);
+	asim.pressView(5); 0.3.wait; played.clear;
+	check.("sampler lights", [asim.pads[0], asim.pads[3], asim.pads[10], asim.pads[11], asim.pads[16]], [57, 57, 57, 0, 0]);
+	[0, 3, 8, 10, 11, 16].do { |n| apc.noteOn(6, n, 70); apc.noteOff(6, n) };
+	check.("sampler notes", played.asArray.select { |p| p[2] > 0 }, [60, 63, 64, 66].collect { |n| [10, n, 70] });
+
+	// In its own views the display belongs to the APC64, except for answers.
+	press.(122); settle.value; asim.pressView(2); 0.3.wait;
+	asim.text[0] = "Scale"; asim.text[1] = "Major"; press.(100); settle.value; sim.turn("/seqtrak/track/8/volume", 77); 0.2.wait;
+	check.("leaves the display alone", text.value, ["Scale", "Major"]);
+	apc.noteOn(0, 82, 127); check.("shows a touched strip", text.value, ["SYNTH1 volume", "77 "]); lift.(0);
+	asim.text[0] = "Scale"; asim.text[1] = "Major"; 1.7.wait; check.("no title afterwards", text.value, ["Scale", "Major"]);
+	apc.noteOn(0, 82, 127); check.("shows the same again", text.value, ["SYNTH1 volume", "77 "]); lift.(0);
+	press.(123); settle.value; check.("answers a page button", text.value, ["OTHER", "pan"]);
+	asim.pressView(0); 0.3.wait; check.("title in Session", text.value, ["OTHER", "pan"]);
+
 	// Transport.
 	sim.log.clear; press.(91); settle.value; 0.4.wait; settle.value;
 	check.("start", [sim.log.first.asArray, light.("button/play")], [[0xFA], [1, \full]]);
