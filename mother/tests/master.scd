@@ -127,9 +127,8 @@ var ticks = { |n| n.do { x.tick } };
 		ticks.(96 - (x.ticks % 96)); knobs.clear;
 		8.do { |n|
 			var note = 68 + (n % 4), name = MasterPunches.list[n][0];
-			if(n > 3) { apc.noteOn(0, 120, 127) };
+			u.selectPage(n div: 4); settle.value;
 			ticks.(96 - (x.ticks % 96)); apc.noteOn(0, note, 127);
-			if(n > 3) { apc.noteOff(0, 120) };
 			check.(name ++ " shown", [text.value, light.("track_control/" ++ (note - 63))[1]], [[name, Sections.rateNames[Sections.rates.indexOf(MasterPunches.list[n][1])]], \full]);
 			seen = 96.collect { var v = vals.value; x.tick; v };
 			check.(name ++ " moves", [seen.asSet.size > #[5, 5, 5, 5, 20, 1, 1, 20][n], seen.flat.every { |v| v.inclusivelyBetween(-1, 127) }], [true, true]);
@@ -147,18 +146,22 @@ var ticks = { |n| n.do { x.tick } };
 		// The rate, with the track buttons while it is held
 		{
 			var states = { |n| n.collect { x.tick; x.get(ctl[3]) }.separate { |a, b| a != b }.size }, usual, slow, quantum = u.sections.quantum;
+			u.selectPage(0); settle.value;
 			ticks.(96 - (x.ticks % 96)); apc.noteOn(0, 70, 127); check.("rates on the track buttons", (1..8).collect { |i| light.("track/" ++ i) }, 8.collect { |i| [3, if(i == 6) { \full } { \dim10 }] });
 			usual = states.(96); press.(105); check.("chosen", [u.punches.rates[2], text.value, light.("track/6")[1], light.("track/7")[1]], [12, ["Polyrhythm", "1/8"], \full, \dim10]);
 			ticks.(96 - (x.ticks % 96)); slow = states.(96); check.("half as fast", (usual / slow).round(0.5), 2.0);
-			apc.noteOff(0, 70); check.("track buttons are back", [u.track, light.("track/8")[1], light.("track/7")], [15, \full, [3, \dim10]]);
+			apc.noteOff(0, 70); check.("track buttons are back", [u.track, light.("track/1"), light.("track/7")], [1, [9, \full], [37, \dim10]]);
 			apc.noteOn(0, 70, 127); check.("remembered", [text.value, u.punches.rates[3]], [["Polyrhythm", "1/8"], 24]);
 			apc.noteOn(0, 71, 127); press.(104); check.("the newest one", [u.punches.rates[2], u.punches.rates[3]], [12, 24]); press.(107); apc.noteOff(0, 71); check.("the other again", [u.punches.rates[3], light.("track/6")[1]], [3, \full]); apc.noteOff(0, 70);
-			// Shift chooses the punch-in, then the track buttons are for its rate and not for the launches.
+			// On the other page, and with Shift: the track buttons are still for the rate and not for the launches.
+			u.selectPage(1); settle.value;
 			apc.noteOn(0, 120, 127); apc.noteOn(0, 71, 127); press.(103); check.("with Shift", [u.punches.rates[7], u.sections.quantum], [96, quantum]); press.(102); check.("two bars", u.punches.rates[7], 192); apc.noteOff(0, 71); apc.noteOff(0, 120);
 			// Every rate of every one stays in range and ends at rest.
 			check.("all rates", 8.collect { |n| Sections.rates.every { |r| var ok; u.punches.setRate(n, r); u.punches.begin(n, 40); ok = 50.collect { x.tick; vals.value }.flat.every { |v| v.inclusivelyBetween(-1, 127) }; u.punches.end(n); 0.02.wait; ok and: { vals.value == rest } } }, true ! 8);
 			8.do { |n| u.punches.setRate(n, MasterPunches.list[n][1]) }; 0.6.wait; settle.value
 		}.value;
+		// Changing the page while one is held
+		u.selectPage(0); apc.noteOn(0, 69, 127); u.selectPage(1); check.("held on the other page", [light.("track_control/6"), u.heldMaster], [[3, \dim10], 1]); apc.noteOff(0, 69); 0.02.wait; check.("and ended from there", [u.heldMaster, vals.value], [nil, rest]);
 		// Two at once, a finger on a strip above them, and a launch that ends them
 		u.selectTrack(14); apc.noteOn(0, 68, 127); apc.noteOn(0, 71, 127); ticks.(7); down.(4); by.(4, 0.1); seen = 24.collect { x.tick; x.get(ctl[4]) }; check.("the finger wins", [seen.asSet.size, knobs.size > 0], [1, true]);
 		lift.(4); apc.noteOff(0, 68); ticks.(5); u.endPunches; 0.02.wait; check.("all ended", [vals.value, light.("track_control/8")], [rest, [3, \dim10]]); apc.noteOff(0, 71);

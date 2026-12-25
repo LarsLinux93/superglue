@@ -8,7 +8,7 @@ Surface {
 	var <row = \mute, rowHeld, soloBefore = 0;
 	var folder, <layers, <mover, <sections, launchHeld, launchUsed, fixedUsed, beats, <patterns, <movements, <master, <punches, fingers, stale;
 	var <>silence;    // a function that ends all sounds at once
-	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 3: drum page, 8 to 11: other page, 4 to 7 and 12 to 15: master, without and with Shift
+	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 7 on the drum page, 8 to 15 on the other one
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -301,7 +301,7 @@ Surface {
 			if(fixed) { bright = t !? { sections.excluded.includes(t).not } };
 			if(row == \punch and: { fixed.not }) {
 				t = case { c == 0 } { this.groupTracks[0] } { c > 3 } { 14 };
-				bright = t !? { rowHeld.any { |h| h[\punch] == c } }
+				bright = t !? { rowHeld.any { |h| h[\number] == (page * 8 + c) } }
 			};
 			if(row == \arm and: { fixed.not }) { bright = t !? { movements.armed.includes(t) or: { movements.isOn(t) } } };
 			if(fixed.not and: { #[mute, solo].includes(row) }) { bright = t !? { if(row == \mute) { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } { solo == t } } };
@@ -479,14 +479,14 @@ Surface {
 		movements.toggle(t)
 	}
 
-	// Punch-ins. The right half plays the master channel and is the same on both pages, with Shift there are four more.
+	// Punch-ins. The right half plays the master channel, with four different ones on each page.
 	// The left half is for all tracks of the page. So far there is one: a high-pass.
 	// Those that grow do so up to a waiting launch, or for one bar.
 	punch { |column|
 		var h, length = sections.remaining !? { |r| (r - sections.lead).max(1) } ? 96, n;
 		if(column > 3) {
-			n = column - 4 + if(this.isDown("shift")) { 4 } { 0 };
-			h = (column: column, punch: column, master: n, number: if(n < 4) { 4 } { 8 } + n);
+			n = page * 4 + column - 4;
+			h = (column: column, punch: column, master: n, number: page * 8 + column);
 			rowHeld.add(h);
 			punches.begin(n, length);
 			onPunch.value(h[\number], true);

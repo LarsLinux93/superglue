@@ -31,8 +31,7 @@ VisualizerMIDI {
 
 	isTrack { |source, channel| ^channel < 11 and: { seqtrakMIDI.isSeqtrak(source) } }
 
-	// A note for as long as a punch-in is active. number: 0 to 3 on the drum page, 8 to 11 on the other one,
-	// 4 to 7 and 12 to 15 for the master, without and with Shift.
+	// A note for as long as a punch-in is active. number: 0 to 7 on the drum page, 8 to 15 on the other one.
 	punch { |number, on|
 		out !? { if(on) { out.noteOn(punchChannel, number, 127) } { out.noteOff(punchChannel, number, 0) } }
 	}

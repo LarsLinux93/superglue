@@ -37,9 +37,9 @@ The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths
 | Master | The five master effect knobs, then reverb, delay and insert effect of all tracks but the sampler. Only while they are touched: everything returns when you let go |
 | VJ | Eight controls for the visuals |
 
-**Master punch-ins** play the values of the master strips in time with the beat, whatever effects are loaded. They are buttons 5 to 8 of the punch-in row on both pages. While one is held, the track buttons set its rate, from 8 bars to 1/32, and it remembers that until the box restarts.
+**Master punch-ins** play the values of the master strips in time with the beat, whatever effects are loaded. They are buttons 5 to 8 of the punch-in row, four on each page. While one is held, the track buttons set its rate, from 8 bars to 1/32, and it remembers that until the box restarts.
 
-| Button | Alone | With Shift |
+| Button | Drum page | Synth page |
 |---|---|---|
 | 5 | Cascade: a wave through all values, step by step | Swirl: the knobs circle one after the other |
 | 6 | Dice: random steps that repeat, new ones every time | Throws: single steps go into reverb or delay |
@@ -67,7 +67,7 @@ The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths
 
 - **Device folders make no musical decisions.** They translate between a device and readable names. What a pad or a button means is decided in `mother/`.
 - **The SEQTRAK has the last word** on its own settings and patterns. The box only remembers moments and what was removed.
-- **The visualizer gets** the SEQTRAK's notes with velocity (channels 1 to 11), its master effect CCs (102 to 106), and a note on channel 14 for as long as a punch-in effect is active: 0 to 3 for the drum page, 8 to 11 for the other one, 4 to 7 and with Shift 12 to 15 for the master. The VJ strips are CC 20 to 27 on channel 15. Nothing from the APC64 is passed on: its Custom mode reaches the visualizer through its own port, "APC64 Custom".
+- **The visualizer gets** the SEQTRAK's notes with velocity (channels 1 to 11), its master effect CCs (102 to 106), and a note on channel 14 for as long as a punch-in effect is active: 0 to 7 for the buttons on the drum page, 8 to 15 on the other one. The VJ strips are CC 20 to 27 on channel 15. Nothing from the APC64 is passed on: its Custom mode reaches the visualizer through its own port, "APC64 Custom".
 - **Every folder has simulated tests** that run without the devices, for example `mother/tests/run`.
 
 ## License
