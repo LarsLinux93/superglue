@@ -4,7 +4,7 @@ Surface {
 	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1";
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
-	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, taps;
+	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps;
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -196,11 +196,15 @@ Surface {
 			if(this.isCentred(s[1])) { \bipolar } { \bar }])
 	}
 
+	write { |line1, line2|
+		labelTime = Main.elapsedTime;
+		apc.set("display/1", [line1]); apc.set("display/2", [line2]); apc.set("display/show", [1])
+	}
+
 	// In its own views the APC64 needs the display for its settings, so only an answer to a button belongs there.
 	drawTitle { |title, answer = false|
 		if(touched.includes(true).not and: { answer or: { apc.ownView.not } }) {
-			apc.set("display/1", [if(#[channel, device].includes(mode)) { this.name } { if(page == 0) { "DRUMS" } { "OTHER" } }]);
-			apc.set("display/2", [title])
+			this.write(if(#[channel, device].includes(mode)) { this.name } { if(page == 0) { "DRUMS" } { "OTHER" } }, title)
 		}
 	}
 
@@ -238,16 +242,22 @@ Surface {
 				.replace("Insertion Effect A Parameter", "Insert")
 		};
 		name = this.shorten(name);
-		apc.set("display/1", [name]); apc.set("display/2", [this.valueText(s[1])]);
+		this.write(name, this.valueText(s[1]))
 	}
 
-	// Leave a value readable for a moment.
+	// Leave a value readable for a moment, then show the title or the APC64's own menus.
 	titleLater {
 		var time = labelTime = Main.elapsedTime;
 		SystemClock.sched(1.5, {
-			if(time == labelTime and: { touched.includes(true).not }) { this.drawTitle(this.pages[modePage][0]) };
+			if(time == labelTime) { this.rest };
 			nil
 		})
+	}
+
+	rest {
+		if(touched.includes(true).not) {
+			if(apc.ownView) { apc.set("display/show", [0]) } { this.drawTitle(this.pages[modePage][0]) }
+		}
 	}
 
 	// --- input ---
@@ -272,7 +282,7 @@ Surface {
 	selectMode { |m|
 		if(m == mode) { modePage = modePage + 1 % this.pages.size } { mode = m; modePage = 0 };
 		this.drawButtons; this.rebuild;
-		if(apc.ownView) { this.drawTitle(this.pages[modePage][0], true) }
+		if(apc.ownView) { this.drawTitle(this.pages[modePage][0], true); this.titleLater }
 	}
 
 	play { |on| seqtrak.set(this.transport[0], on.binaryValue, this) }
@@ -304,7 +314,7 @@ Surface {
 	}
 
 	setTempo { |bpm| seqtrak.set(this.transport[2], bpm, this); this.showTempo }
-	showTempo { apc.set("display/1", ["Tempo"]); apc.set("display/2", [seqtrak.text(this.transport[2]) ? ""]) }
+	showTempo { this.write("Tempo", seqtrak.text(this.transport[2]) ? "") }
 
 	// Moves the value from where it is. Shift makes it finer.
 	slide { |i, finger|
@@ -361,7 +371,7 @@ Surface {
 		if(path == ["notes"]) { ^this.playNote(values[0], values[1]) };
 		if(path == ["button", "tempo"]) { ^this.tempoButton(value > 0) };
 		if(path == ["encoder"]) { ^this.turn(value) };
-		if(path == ["view"]) { 8.do { |column| this.drawColumn(column) }; this.drawTitle(this.pages[modePage][0]); ^this };
+		if(path == ["view"]) { 8.do { |column| this.drawColumn(column) }; this.rest; ^this };
 		if(path[0] == "pad" and: { value == 0 or: { this.drumView } }) { ^this.hit(n, value) };
 		if(value.isNumber.not or: { value <= 0 }) { ^this };
 		switch(path[0].asSymbol,

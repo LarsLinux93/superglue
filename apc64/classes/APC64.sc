@@ -34,7 +34,7 @@ APC64 {
 			[108, #[rec_arm, mute, solo, clip_stop]], [120, #[shift, device, volume, pan, sends, channel, strips_off]]]
 		.do { |group| group[1].do { |name, i| add.(group[0] + i, "button/" ++ name) } };
 		add.(90, "encoder/press");
-		state['connected'] = [0]; state['drums'] = [0];
+		state['connected'] = [0]; state['drums'] = [0]; state['display/show'] = [1];
 	}
 
 	get { |path| ^state[path.asSymbol] }
@@ -79,6 +79,8 @@ APC64 {
 			'drums', { if(values[0].isNumber) { ^this.store(path, [(values[0] > 0).binaryValue], source) } },
 			'display/1', { ^this.store(path, [this.line(values[0])], source) },
 			'display/2', { ^this.store(path, [this.line(values[0])], source) },
+			// 0 gives the display to the APC64, for its own menus. The text is kept until it is shown again.
+			'display/show', { if(values[0].isNumber) { ^this.store(path, [(values[0] > 0).binaryValue], source) } },
 			'display/light', { var c = this.color(values[0]); if(c.notNil) { ^this.store(path, [c], source) } }
 		);
 		^false
@@ -100,9 +102,6 @@ APC64 {
 			state[path] = values;
 			if(this.connected) { this.draw(path) };
 			this.changed(\value, path, values, source)
-		} {
-			// There the APC64 may have written something else in the meantime.
-			if(path.asString.beginsWith("display/") and: { this.ownView } and: { this.connected }) { this.draw(path) }
 		};
 		^true
 	}
@@ -122,7 +121,13 @@ APC64 {
 		var values = state[path], parts = path.asString.split($/), n, note;
 		if(path == 'view') { ^this.sysex([16r47, 0, 16r53, 16r19, 0, 1, views.findKeyForValue(values[0])]) };
 		if(path == 'drums') { ^this.sysex([16r47, 0, 16r53, 16r1B, 0, 1, values[0]]) };
+		if(path == 'display/show') {
+			this.dawMode(values[0] == 1);
+			if(values[0] == 1) { #['display/1', 'display/2'].do { |p| if(state[p].notNil) { this.draw(p) } } };
+			^this
+		};
 		if(parts[0] == "display") {
+			if(parts[1] != "light" and: { state['display/show'] == [0] }) { ^this };
 			if(parts[1] == "light") { ^this.midi([16rB0, 16r59, values[0]]) };
 			// At least 3 characters, as the display is known to accept those.
 			n = values[0].padRight(3).ascii;
@@ -157,7 +162,7 @@ APC64 {
 		8.do { |i| this.midi([16rB0, 16r68 + i, 0]) }
 	}
 
-	redraw { state.keys.do { |path| if(path != 'view' and: { path != 'drums' }) { this.draw(path) } } }
+	redraw { state.keys.do { |path| if(#[view, drums, 'display/show'].includes(path).not) { this.draw(path) } } }
 	// The APC64 clears its pads when it changes the view.
 	redrawLater { [0.02, 0.15].do { |t| SystemClock.sched(t, { if(this.connected) { this.redraw }; nil }) } }
 
@@ -168,6 +173,7 @@ APC64 {
 		this.sysex([16r7E, 16r7F, 6, 1])
 	}
 
+	// Also decides who writes to the display.
 	dawMode { |on| this.sysex([16r47, 0, 16r53, 16r1C, 0, 1, on.binaryValue]) }
 
 	// Give the APC64 back: dark, and outside DAW mode.
@@ -198,7 +204,7 @@ APC64 {
 			if(this.connected.not) {
 				this.draw('drums');
 				this.dawMode(true);
-				state['connected'] = [1];
+				state['connected'] = [1]; state['display/show'] = [1];
 				state['view'] = [\session]; this.draw('view');
 				this.clear;    // an earlier program may have left lights on
 				this.redrawLater;

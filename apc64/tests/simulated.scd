@@ -16,7 +16,7 @@ client[\addr] = (sendMsg: { |self ... m| got.add(m) });
 	check.("lights set earlier appear", sim.pads[0], 5);
 
 	osc.watch(client, ["/apc64"]); check.("first look", got.collect { |m| m[0].asString }.asArray.sort,
-		["/apc64/connected", "/apc64/drums", "/apc64/pad/1/light", "/apc64/view"]);
+		["/apc64/connected", "/apc64/display/show", "/apc64/drums", "/apc64/pad/1/light", "/apc64/view"]);
 	// Input
 	[
 		[{ apc.noteOn(6, 8, 127) }, ["/apc64/pad/9", 127]], [{ apc.noteOff(6, 8) }, ["/apc64/pad/9", 0]],
@@ -62,6 +62,9 @@ client[\addr] = (sendMsg: { |self ... m| got.add(m) });
 	me.sendMsg("/apc64/watch", "/apc64/pad/7"); 0.1.wait; apc.noteOn(6, 6, 127); 0.1.wait; check.("over the network", n.includes(127), true);
 	me.sendMsg("/apc64/pad/2/light", "green", "full"); 0.1.wait; check.("light over the network", sim.pads[1], 21);
 
+	apc.set("display/show", [0]); apc.set("display/1", ["Hidden"]);
+	check.("the APC64's own menus", [sim.daw, sim.text[0] == "Hidden"], [false, false]);
+	apc.set("display/show", [1]); check.("text again", [sim.daw, sim.text[0]], [true, "Hidden"]);
 	apc.release; check.("released", [sim.daw, sim.pads.sum, apc.connected, sim.text[0]], [false, 0, false, "   "]);
 	sim.pads[40] = 5; apc.check; 0.3.wait; check.("old lights are cleared, ours come back", [sim.pads[40], sim.pads[1]], [0, 21]);
 	"% passed, % failed".format(passed, failed).postln; failed.min(1).exit

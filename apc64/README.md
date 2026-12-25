@@ -36,6 +36,7 @@ You receive these. If you send one, it counts as a touch, so a TouchOSC page can
 | `/apc64/strip/1/light` | Colour, then `bar`, `redbar`, `bipolar`, `redbipolar` or `off` |
 | `/apc64/strip/1/show` | The position of the strip's light, 0 to 1 |
 | `/apc64/display/1` and `2` | A line of up to 14 characters |
+| `/apc64/display/show` | 1: this text, 0: the APC64's own menus |
 | `/apc64/display/light` | Colour |
 | `/apc64/view` | Switches to `session`, `note`, `chord`, `step` or `custom` |
 
@@ -49,7 +50,7 @@ You receive these. If you send one, it counts as a touch, so a TouchOSC page can
 
 - **The layer remembers the lights.** They come back after a view change or when the APC64 is plugged in again.
 - **Session view has no velocity:** its pads always send 127. The drum view sends the same `/apc64/pad` addresses with real velocity. For expressive playing, use the APC64's Note view, whose pads and lights it manages itself. The buttons and strips around them still work.
-- **In its own views** (all but `session` and `drum`) the APC64 writes to the display too. Text sent there replaces its own.
+- **In its own views** (all but `session` and `drum`) the APC64 needs the display for its settings. While `/apc64/display/show` is 1, its menus stay hidden.
 - **In Custom view** most buttons are silent.
 - **The view buttons and the project menu** stay with the APC64. Only the new view is reported.
 - **Shift** is an ordinary button here. What it does with others is up to the mother patch.

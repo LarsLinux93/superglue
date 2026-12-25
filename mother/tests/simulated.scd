@@ -106,15 +106,19 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	[0, 3, 8, 10, 11, 16].do { |n| apc.noteOn(6, n, 70); apc.noteOff(6, n) };
 	check.("sampler notes", played.asArray.select { |p| p[2] > 0 }, [60, 63, 64, 66].collect { |n| [10, n, 70] });
 
-	// In its own views the display belongs to the APC64, except for answers.
-	press.(122); settle.value; asim.pressView(2); 0.3.wait;
-	asim.text[0] = "Scale"; asim.text[1] = "Major"; press.(100); settle.value; sim.turn("/seqtrak/track/8/volume", 77); 0.2.wait;
-	check.("leaves the display alone", text.value, ["Scale", "Major"]);
-	apc.noteOn(0, 82, 127); check.("shows a touched strip", text.value, ["SYNTH1 volume", "77 "]); lift.(0);
-	asim.text[0] = "Scale"; asim.text[1] = "Major"; 1.7.wait; check.("no title afterwards", text.value, ["Scale", "Major"]);
-	apc.noteOn(0, 82, 127); check.("shows the same again", text.value, ["SYNTH1 volume", "77 "]); lift.(0);
-	press.(123); settle.value; check.("answers a page button", text.value, ["OTHER", "pan"]);
-	asim.pressView(0); 0.3.wait; check.("title in Session", text.value, ["OTHER", "pan"]);
+	// In its own views the display belongs to the APC64, except for a moment after a touch.
+	press.(122); settle.value; check.("our text in Drum", asim.daw, true); asim.pressView(2); 0.3.wait;
+	check.("menus in Note", asim.daw, false);
+	asim.log.clear; press.(100); settle.value; sim.turn("/seqtrak/track/8/volume", 77); 0.2.wait;
+	check.("stays with the APC64", [asim.daw, asim.log.any { |b| b[0] == 0xF0 and: { b[4] == 0x10 } }], [false, false]);
+	apc.noteOn(0, 82, 127); check.("shows a touched strip", [asim.daw, text.value], [true, ["SYNTH1 volume", "77 "]]);
+	1.7.wait; check.("while touched", asim.daw, true); lift.(0);
+	check.("readable for a moment", asim.daw, true); 1.7.wait; check.("menus again", asim.daw, false);
+	press.(123); settle.value; check.("answers a page button", [asim.daw, text.value], [true, ["OTHER", "pan"]]);
+	1.7.wait; check.("then menus", asim.daw, false);
+	apc.noteOn(0, 72, 127); check.("tempo", [asim.daw, text.value[0]], [true, "Tempo"]); 1.7.wait; check.("while held", asim.daw, true);
+	apc.noteOff(0, 72); 1.7.wait; check.("menus after tempo", asim.daw, false); u.taps.clear;
+	asim.pressView(0); 0.3.wait; check.("title in Session", [asim.daw, text.value], [true, ["OTHER", "pan"]]);
 
 	// Transport.
 	sim.log.clear; press.(91); settle.value; 0.4.wait; settle.value;
