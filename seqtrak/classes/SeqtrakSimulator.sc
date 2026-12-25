@@ -14,11 +14,18 @@ SeqtrakSimulator {
 	}
 
 	receive { |bytes|
-		var b = Array.newFrom(bytes).collect { |x| x & 255 }, address = b[6] << 16 | (b[7] << 8) | b[8];
+		var b = Array.newFrom(bytes).collect { |x| x & 255 }, address;
 		log.add(b);
 		if(silent) { ^this };
+		if(b == [16rFA]) { memory[this.live("playing")] = [1]; ^this };
+		address = b[6] << 16 | (b[7] << 8) | b[8];
+		// Like the device: no recording while stopped.
+		if(b[2] == 16r10 and: { address == this.live("recording") } and: { memory[this.live("playing")] == [0] }) { ^this };
+		if(b[2] == 16r10 and: { address == this.live("playing") }) { memory[this.live("recording")] = [0] };
 		if(b[2] == 16r10) { this.write(address, b.copyRange(9, b.size - 2)) } { this.report(address) }
 	}
+
+	live { |name| ^seqtrak.table.at("/seqtrak/live/" ++ name).address }
 
 	startOf { |address| while { memory[address].isNil } { address = address - 1 }; ^address }
 

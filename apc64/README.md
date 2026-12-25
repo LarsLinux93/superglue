@@ -43,11 +43,12 @@ You receive these. If you send one, it counts as a touch, so a TouchOSC page can
 - **How:** `dim10` `dim25` `dim50` `dim60` `dim75` `dim90` `full` (normal), `pulse16` `pulse8` `pulse4` `pulse2`, `blink24` `blink16` `blink8` `blink4` `blink2`, or a number from 0 to 15 in this order.
 
 `/apc64/watch PATH PATH ...`, `/apc64/reply_port` and asking for a single address work [as for the SEQTRAK](../seqtrak/README.md#messages), but without `*`. `/apc64/watch /apc64` shows everything. What you send isn't sent back to you.
+| `/apc64/drums` | 1: the Note button shows drum pads, 0: keys. |
 
 ## Good to know
 
 - **The layer remembers the lights.** They come back after a view change or when the APC64 is plugged in again.
-- **Session view has no velocity:** its pads always send 127. For expressive playing, use the APC64's Note view, whose pads and lights it manages itself. The buttons and strips around them still work.
+- **Session view has no velocity:** its pads always send 127. The drum view sends the same `/apc64/pad` addresses with real velocity. For expressive playing, use the APC64's Note view, whose pads and lights it manages itself. The buttons and strips around them still work.
 - **In Custom view** most buttons are silent.
 - **The view buttons and the project menu** stay with the APC64. Only the new view is reported.
 - **Shift** is an ordinary button here. What it does with others is up to the mother patch.

@@ -34,7 +34,7 @@ APC64 {
 			[108, #[rec_arm, mute, solo, clip_stop]], [120, #[shift, device, volume, pan, sends, channel, strips_off]]]
 		.do { |group| group[1].do { |name, i| add.(group[0] + i, "button/" ++ name) } };
 		add.(90, "encoder/press");
-		state['connected'] = [0];
+		state['connected'] = [0]; state['drums'] = [0];
 	}
 
 	get { |path| ^state[path.asSymbol] }
@@ -75,6 +75,8 @@ APC64 {
 					^true
 				}
 			},
+			// Whether the Note button shows drum pads or keys.
+			'drums', { if(values[0].isNumber) { ^this.store(path, [(values[0] > 0).binaryValue], source) } },
 			'display/1', { ^this.store(path, [this.line(values[0])], source) },
 			'display/2', { ^this.store(path, [this.line(values[0])], source) },
 			'display/light', { var c = this.color(values[0]); if(c.notNil) { ^this.store(path, [c], source) } }
@@ -113,6 +115,7 @@ APC64 {
 	draw { |path|
 		var values = state[path], parts = path.asString.split($/), n, note;
 		if(path == 'view') { ^this.sysex([16r47, 0, 16r53, 16r19, 0, 1, views.findKeyForValue(values[0])]) };
+		if(path == 'drums') { ^this.sysex([16r47, 0, 16r53, 16r1B, 0, 1, values[0]]) };
 		if(parts[0] == "display") {
 			if(parts[1] == "light") { ^this.midi([16rB0, 16r59, values[0]]) };
 			// At least 3 characters, as the display is known to accept those.
@@ -148,7 +151,7 @@ APC64 {
 		8.do { |i| this.midi([16rB0, 16r68 + i, 0]) }
 	}
 
-	redraw { state.keys.do { |path| if(path != 'view') { this.draw(path) } } }
+	redraw { state.keys.do { |path| if(path != 'view' and: { path != 'drums' }) { this.draw(path) } } }
 	// The APC64 clears its pads when it changes the view.
 	redrawLater { [0.02, 0.15].do { |t| SystemClock.sched(t, { if(this.connected) { this.redraw }; nil }) } }
 
@@ -187,7 +190,7 @@ APC64 {
 		if(bytes.size > 12 and: { bytes.copyRange(1, 6) == [16r7E, 0, 6, 2, 16r47, 16r53] }) {
 			missed = 0;
 			if(this.connected.not) {
-				this.sysex([16r47, 0, 16r53, 16r1B, 0, 1, 0]);
+				this.draw('drums');
 				this.dawMode(true);
 				state['connected'] = [1];
 				state['view'] = [\session]; this.draw('view');
@@ -203,7 +206,7 @@ APC64 {
 			if(view.notNil) {
 				state['view'] = [view];
 				this.changed(\value, 'view', [view], \device);
-				if(view == \session) { this.redrawLater }
+				if(view == \session or: { view == \drum }) { this.redrawLater }    // the host's pads
 			}
 		}
 	}

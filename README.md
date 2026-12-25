@@ -21,7 +21,7 @@ These are tools I'm building for my own use, with a lot of help from Claude, Ant
 | [`apc64/`](apc64/README.md) | Every APC64 control, light and display line over OSC, in DAW mode | works |
 | `visualizer/` | The SEQTRAK's notes and master effect CCs (102 to 106) for a visualizer, on the MIDI port "Midi Through" | works |
 | `touchosc/` | TouchOSC pages | planned |
-| `mother/` | The "mother patch": sequencer, state and mixer | planned |
+| `mother/` | What the controls mean: patterns, track selection, transport and strip pages on the APC64. Later the sequencer, state and mixer | started |
 
 - **Device folders make no musical decisions.** They translate between a device and readable names. What a pad or a scene means is decided in `mother/`.
 - **The SEQTRAK has the last word** on its own settings. The box knows the library and which pattern is loaded where.

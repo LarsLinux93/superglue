@@ -53,6 +53,7 @@ APC64MIDI {
 			if(out.isNil or: { out.uid != found.uid } or: { tries >= 5 }) {
 				tries = 0;
 				out = MIDIOut(0, found.uid);
+				out.latency = 0;    // otherwise lights come 0.2 s late, and after later SysEx
 				try { out.connect(found) }
 			};
 			tries = tries + 1

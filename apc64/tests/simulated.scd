@@ -16,7 +16,7 @@ client[\addr] = (sendMsg: { |self ... m| got.add(m) });
 	check.("lights set earlier appear", sim.pads[0], 5);
 
 	osc.watch(client, ["/apc64"]); check.("first look", got.collect { |m| m[0].asString }.asArray.sort,
-		["/apc64/connected", "/apc64/pad/1/light", "/apc64/view"]);
+		["/apc64/connected", "/apc64/drums", "/apc64/pad/1/light", "/apc64/view"]);
 	// Input
 	[
 		[{ apc.noteOn(6, 8, 127) }, ["/apc64/pad/9", 127]], [{ apc.noteOff(6, 8) }, ["/apc64/pad/9", 0]],

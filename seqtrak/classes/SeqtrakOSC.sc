@@ -1,18 +1,20 @@
 // OSC access to a Seqtrak. See the README for the addresses.
 SeqtrakOSC {
 	classvar <>maxClients = 16, <>maxWatched = 2000;
-	var <seqtrak, clients, order, receive, reloads;
+	var <seqtrak, clients, order, receive, watcher;
 
 	*new { |seqtrak| ^super.newCopyArgs(seqtrak).init }
 
 	init {
-		clients = Dictionary.new; order = List.new; reloads = Dictionary.new;
+		clients = Dictionary.new; order = List.new;
 		receive = { |msg, time, addr| this.receive(msg, addr) };
 		thisProcess.addOSCRecvFunc(receive);
+		watcher = { |p| this.isWatched(p) };
+		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this);
 	}
 
-	free { thisProcess.removeOSCRecvFunc(receive); seqtrak.removeDependant(this) }
+	free { thisProcess.removeOSCRecvFunc(receive); seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this) }
 
 	receive { |msg, addr|
 		var path = msg[0].asString, client;
@@ -47,7 +49,7 @@ SeqtrakOSC {
 			^this
 		};
 		client.watched = IdentitySet.newFrom(list);
-		seqtrak.cancelReads { |p| this.isWatched(p) };
+		seqtrak.cancelReads { |p| seqtrak.isWatched(p) };
 		list.do { |p| if(seqtrak.get(p).notNil) { this.sendValue(client, p) } };
 		seqtrak.read(list)
 	}
@@ -90,34 +92,12 @@ SeqtrakOSC {
 	}
 
 	update { |object, what, p, raw, source|
-		switch(what,
-			\value, {
-				clients.do { |c|
-					var asked = c.asked.notNil and: { c.asked.includes(p) };
-					if(asked) { c.asked.remove(p) };
-					if(asked or: { c.watched.includes(p) } or: { c === source }) { this.sendValue(c, p, c === source) }
-				}
-			},
-			\reload, { this.reload(p) }
-		)
-	}
-
-	// Many knob messages in a row lead to one reading, shortly after the last.
-	reload { |path|
-		var stamp = Main.elapsedTime;
-		reloads[path] = stamp;
-		SystemClock.sched(0.2, {
-			if(reloads[path] == stamp) {
-				reloads.removeAt(path);
-				this.readAgain(path)
-			};
-			nil
-		})
-	}
-
-	readAgain { |path|
-		var list = seqtrak.table.under(path);
-		seqtrak.read(list.select { |p| this.isWatched(p) and: { p.path.asString.beginsWith("/seqtrak/live").not } });
-		seqtrak.forget(list.reject { |p| this.isWatched(p) })
+		if(what == \value) {
+			clients.do { |c|
+				var asked = c.asked.notNil and: { c.asked.includes(p) };
+				if(asked) { c.asked.remove(p) };
+				if(asked or: { c.watched.includes(p) } or: { c === source }) { this.sendValue(c, p, c === source) }
+			}
+		}
 	}
 }

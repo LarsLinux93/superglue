@@ -1,0 +1,380 @@
+// What the APC64's controls mean: patterns on the pads, track buttons, and strips with several pages.
+// The lights show what the SEQTRAK says, not what was pressed.
+Surface {
+	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1";
+	var <seqtrak, <apc, <>notes;
+	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
+	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, taps;
+
+	*initClass {
+		// Red is reserved for recording and deleting.
+		tracks = [
+			[\KICK, \orange], [\SNARE, \yellow], [\CLAP, \lime], [\HAT1, \green], [\HAT2, \mint], [\PERC1, \teal],
+			[\PERC2, \cyan], [\SYNTH1, \blue], [\SYNTH2, \purple], [\DX, \magenta], [\SAMPLER, \pink]
+		];
+		// Per track kind and page: a title, then [name, path below sound] for each strip. nil: not used.
+		strips = IdentityDictionary[
+			\eq -> ["EQ", ["Low gain", "3bandeq_low_gain"], ["Low freq", "3bandeq_low_frequency"],
+				["Mid gain", "3bandeq_mid_gain"], ["Mid freq", "3bandeq_mid_frequency"],
+				["High gain", "3bandeq_high_gain"], ["High freq", "3bandeq_high_frequency"],
+				["LP-HP filter", effectB], ["LP-HP reso", "insertion_b/parameter/2"]],
+			\eqDX -> ["EQ", ["Low gain", "2bandeq_low_gain"], ["Low freq", "2bandeq_low_frequency"], nil, nil,
+				["High gain", "2bandeq_high_gain"], ["High freq", "2bandeq_high_frequency"],
+				["LP-HP filter", effectB], ["LP-HP reso", "insertion_b/parameter/2"]],
+			\sound -> ["Sound 1", ["Attack", "aeg_attack_time"], ["Decay", "aeg_decay_time"],
+				["Cutoff", "filter_cutoff_frequency"], ["Resonance", "filter_resonance_width"],
+				["LFO", "lfo/box1_depth"], ["LFO speed", "lfo/speed"], nil, nil],
+			\drum -> ["Sound 2", ["Pitch", "note_shift"], ["Release", "aeg_release_time"], nil, nil, nil, nil, nil, nil],
+			\synth -> ["Sound 2", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
+				["Sustain", "aeg_sustain_level"], ["Glide", "portamento_time"],
+				["Filter env", "feg_depth"], ["Filter decay", "feg_decay_time"], nil, nil],
+			\dx -> ["Sound 2", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
+				["Mod amount", "mod_amount_offset"], ["Feedback", "feedback_offset"],
+				["Freq ratio", "freq_ratio_offset"], ["Glide", "portamento_time"], nil, nil],
+			\sampler -> ["Sound 2", ["Pitch", "note_shift"], ["Release", "aeg_release_time"],
+				["Sustain", "aeg_sustain_level"], nil, ["Filter env", "feg_depth"], ["Filter decay", "feg_decay_time"], nil, nil]
+		]
+	}
+
+	// notes: a function that plays a note: channel from 0, note, velocity (0 = off)
+	*new { |seqtrak, apc, notes| ^super.newCopyArgs(seqtrak, apc, notes).init }
+
+	init {
+		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; position = nil ! 8; touched = false ! 8;
+		held = IdentityDictionary.new; hits = IdentityDictionary.new; taps = List.new;
+		watcher = { |p| shownSet.includes(p) };
+		seqtrak.watchers.add(watcher);
+		seqtrak.addDependant(this); apc.addDependant(this);
+		this.rebuild; this.drawAll
+	}
+
+	free { seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
+
+	// The track in a column from 0, or nil.
+	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { if(column < 4) { column + 8 } } }
+	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
+	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
+	param { |t, path| ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
+	name { ^tracks[track - 1][0].asString }
+
+	kind { ^case { track < 8 } { \drum } { track < 10 } { \synth } { track == 10 } { \dx } { \sampler } }
+
+	// --- which strip controls what ---
+
+	mixer { |title, path|
+		^[title] ++ 8.collect { |c| this.trackAt(c) !? { |t| [tracks[t - 1][0] ++ " " ++ title, this.param(t, path)] } }
+	}
+
+	soundPage { |key|
+		^strips[key].collect { |s, i|
+			if(i == 0 or: { s.isNil }) { s } {
+				var path = s[1];
+				if(path == "lfo/speed" and: { seqtrak.get(this.param(track, "sound/lfo/tempo_sync")) == 1 }) { path = "lfo/tempo_speed" };
+				[s[0], this.param(track, "sound/" ++ path)]
+			}
+		}
+	}
+
+	// The settings of the loaded insert effect, with dry/wet always on strip 8 of the first page.
+	insertPages {
+		var used = (1..24).collect { |n| this.param(track, "sound/insertion_a/parameter/" ++ n) }
+			.select { |p| p.notNil and: { seqtrak.name(p).notEmpty } }.collect { |p| [seqtrak.name(p), p] };
+		var mix = used.detect { |u| u[0].containsi("dry/wet") or: { u[0] == "Mix" } };
+		var type = seqtrak.text(this.param(track, "sound/insertion_a/type")) ? "Insert";
+		if(mix.notNil) {
+			used.remove(mix);
+			used = used.keep(7) ++ (nil ! (7 - used.size).max(0)) ++ [mix] ++ used.drop(7)
+		};
+		if(used.isEmpty) { ^[[type] ++ (nil ! 8)] };
+		^used.clump(8).collect { |u| [type] ++ u.extend(8, nil) }
+	}
+
+	pages {
+		^switch(mode,
+			\volume, { [this.mixer("volume", "volume")] },
+			\pan, { [this.mixer("pan", "pan")] },
+			\sends, { [this.mixer("reverb", "sound/reverb_send"), this.mixer("delay", "sound/variation_send")] },
+			\channel, { [this.soundPage(if(track == 10) { \eqDX } { \eq })] ++ this.insertPages },
+			\device, { [this.soundPage(\sound), this.soundPage(this.kind)] },
+			{ [["Strips off"] ++ (nil ! 8)] }
+		)
+	}
+
+	rebuild {
+		var pages = this.pages, content, extra;
+		modePage = modePage.clip(0, pages.size - 1);
+		content = pages[modePage];
+		if(content[1..].collect { |s| s !? { s[1] } } != shown.collect { |s| s !? { s[1] } }) { position.fill(nil) };
+		shown = content[1..];
+		this.drawTitle(content[0]);
+		// These decide which settings there are, or what they are called.
+		extra = switch(mode,
+			\channel, { ["insertion_a/type", "insertion_b/type"] },
+			\device, { ["lfo/tempo_sync", "lfo/box1_destination"] },
+			{ [] }
+		).collect { |path| this.param(track, "sound/" ++ path) };
+		shownSet = IdentitySet.newFrom(
+			(1..11).collect { |t| this.param(t, "pattern_select") } ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
+		);
+		seqtrak.read(shownSet.asArray);
+		8.do { |i| this.drawStrip(i) }
+	}
+
+	isExtra { |p| ^p.isEffectType or: { p.path.asString.endsWith("tempo_sync") } or: { p.path.asString.endsWith("box1_destination") } }
+
+	// --- lights and display ---
+
+	drawAll {
+		8.do { |c| this.drawColumn(c) };
+		this.drawTracks; this.drawButtons; this.drawTransport
+	}
+
+	color { |t| ^tracks[t - 1][1] }
+
+	drumView { ^apc.get('view') == [\drum] }
+	// The 16 pads at the bottom left play the selected track in the drum view.
+	isDrumPad { |n| ^n < 32 and: { n % 8 < 4 } }
+
+	// Pattern 1 is at the top. The two lowest rows are free.
+	drawColumn { |column|
+		var t = this.trackAt(column), now = t !? { seqtrak.get(this.param(t, "pattern_select")) };
+		if(this.drumView) {
+			8.do { |row|
+				var n = row * 8 + column;
+				apc.set("pad/" ++ (n + 1) ++ "/light", if(this.isDrumPad(n)) { [this.color(track), \dim50] } { [\off] })
+			};
+			^this
+		};
+		8.do { |row|
+			apc.set("pad/" ++ (7 - row * 8 + column + 1) ++ "/light",
+				if(t.isNil or: { row > 5 }) { [\off] } { [this.color(t), if(row == now) { \full } { \dim10 }] })
+		}
+	}
+
+	drawTracks {
+		apc.set("drums", [if(track < 8) { 1 } { 0 }]);
+		8.do { |c|
+			var t = this.trackAt(c);
+			apc.set("track/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(t == track) { \full } { \dim10 }] })
+		}
+	}
+
+	drawButtons {
+		#[volume, pan, sends, channel, device, off].do { |m|
+			apc.set("button/" ++ if(m == \off) { "strips_off" } { m } ++ "/light", [1, if(m == mode) { \full } { \dim10 }])
+		};
+		apc.set("button/left/light", [if(page == 1) { 1 } { 0 }]);
+		apc.set("button/right/light", [if(page == 0) { 1 } { 0 }])
+	}
+
+	drawTransport {
+		var on = this.transport.collect { |p| seqtrak.get(p) == 1 };
+		apc.set("button/play/light", [1, if(on[0]) { \full } { \dim10 }]);
+		apc.set("button/rec/light", [1, if(on[1]) { \full } { \dim10 }]);
+		apc.set("button/stop/light", [1, \dim10]);
+		apc.set("button/tempo/light", [1, \dim10])
+	}
+
+	isCentred { |p|
+		var v = seqtrak.valueOf(p);
+		if(v.isNil or: { p.isEffectType }) { ^false };
+		if(p.path.asString.endsWith(effectB)) { ^true };
+		^v.kind == \pan or: { v.text(v.min).beginsWith("-") and: { v.text(v.max).asFloat > 0 } }
+	}
+
+	drawStrip { |i|
+		var s = shown[i], path = "strip/" ++ (i + 1), norm;
+		norm = s !? { seqtrak.norm(s[1]) };
+		if(norm.isNil) { apc.set(path ++ "/light", [\off]); ^this };
+		apc.set(path ++ "/show", [norm]);
+		apc.set(path ++ "/light", [this.color(if(#[channel, device].includes(mode)) { track } { this.trackAt(i) }),
+			if(this.isCentred(s[1])) { \bipolar } { \bar }])
+	}
+
+	drawTitle { |title|
+		if(touched.includes(true).not) {
+			apc.set("display/1", [if(#[channel, device].includes(mode)) { this.name } { if(page == 0) { "DRUMS" } { "OTHER" } }]);
+			apc.set("display/2", [title])
+		}
+	}
+
+	// The display has 14 characters.
+	shorten { |name|
+		[["Cutoff Frequency", "Cutoff"], ["Frequency", "Freq"], [" (*)", ""], [" Balance", ""], ["Side Chain", "SC"],
+			["Noise Gate", "Gate"], ["Output", "Out"], ["Input", "In"], ["Feedback", "Fb"], ["Threshold", "Thresh"]]
+		.do { |r| if(name.size > 14 or: { r[0].contains("(") } or: { r[0].contains("Bal") }) { name = name.replace(r[0], r[1]) } };
+		^name
+	}
+
+	// The value as the SEQTRAK means it.
+	valueText { |p|
+		var text;
+		if(p.path.asString.endsWith(effectB)) {
+			var n = seqtrak.norm(p) * 2 - 1;
+			^if(n.abs < 0.004) { "open" } { if(n < 0) { "low-pass " } { "high-pass " } ++ (n.abs * 100).round.max(1).asInteger ++ "%" }
+		};
+		text = (seqtrak.text(p) ? "").replace("k Hz", " kHz");
+		// Yamaha's effect tables leave out this unit.
+		if(p.effectNumber > 0 and: { text.notEmpty } and: { text.contains("Hz").not } and: { text[0].isDecDigit }) {
+			var name = seqtrak.name(p);
+			if(name.contains("Frequency")) { text = if(text.last == $k) { text.drop(-1) ++ " kHz" } { text ++ " Hz" } }
+		};
+		^text
+	}
+
+	showValue { |i|
+		var s = shown[i], name;
+		if(s.isNil or: { seqtrak.norm(s[1]).isNil }) { ^this };
+		name = s[0];
+		if(name == "LFO") {
+			// Every sound has its own target.
+			name = "LFO>" ++ (seqtrak.text(this.param(track, "sound/lfo/box1_destination")) ? "").replace("Element ", "")
+				.replace("Insertion Effect A Parameter", "Insert")
+		};
+		name = this.shorten(name);
+		apc.set("display/1", [name]); apc.set("display/2", [this.valueText(s[1])]);
+	}
+
+	// Leave a value readable for a moment.
+	titleLater {
+		var time = labelTime = Main.elapsedTime;
+		SystemClock.sched(1.5, {
+			if(time == labelTime and: { touched.includes(true).not }) { this.drawTitle(this.pages[modePage][0]) };
+			nil
+		})
+	}
+
+	// --- input ---
+
+	selectTrack { |t|
+		if(t.notNil and: { t != track }) {
+			track = t;
+			this.drawTracks; this.rebuild;
+			if(this.drumView) { 8.do { |c| this.drawColumn(c) } }
+		}
+	}
+
+	selectPage { |n|
+		if(n != page) {
+			page = n;
+			track = this.trackAt(0);
+			this.drawAll; this.rebuild
+		}
+	}
+
+	// The same button again shows the next page.
+	selectMode { |m|
+		if(m == mode) { modePage = modePage + 1 % this.pages.size } { mode = m; modePage = 0 };
+		this.drawButtons; this.rebuild
+	}
+
+	play { |on| seqtrak.set(this.transport[0], on.binaryValue, this) }
+
+	// The SEQTRAK only accepts this while it plays, so start it first.
+	record {
+		var p = this.transport;
+		if(seqtrak.get(p[0]) == 1) { seqtrak.set(p[1], 1 - (seqtrak.get(p[1]) ? 0), this) } {
+			this.play(true);
+			SystemClock.sched(0.05, { seqtrak.set(p[1], 1, this); nil })
+		}
+	}
+
+	// Hold Tempo and turn the encoder, or tap it at least four times.
+	tempoButton { |on|
+		var now = Main.elapsedTime;
+		if(on) {
+			turned = false;
+			if(taps.notEmpty and: { now - taps.last > 2 }) { taps.clear };
+			taps.add(now);
+			if(taps.size > 8) { taps.removeAt(0) };
+			if(taps.size >= 4) { this.setTempo(60 * (taps.size - 1) / (now - taps.first)) } { this.showTempo }
+		} { if(turned) { taps.clear }; this.titleLater }
+	}
+
+	turn { |steps|
+		var tempo = seqtrak.get(this.transport[2]);
+		if(apc.get('button/tempo') == [127] and: { tempo.notNil }) { turned = true; this.setTempo(tempo + steps) }
+	}
+
+	setTempo { |bpm| seqtrak.set(this.transport[2], bpm, this); this.showTempo }
+	showTempo { apc.set("display/1", ["Tempo"]); apc.set("display/2", [seqtrak.text(this.transport[2]) ? ""]) }
+
+	// Moves the value from where it is. Shift makes it finer.
+	slide { |i, finger|
+		var s = shown[i], before = last[i];
+		last[i] = finger;
+		if(s.isNil or: { touched[i].not }) { ^this };
+		if(position[i].isNil) { position[i] = seqtrak.norm(s[1]); ^this };
+		if(before.isNil) { ^this };
+		position[i] = (position[i] + (finger - before * if(apc.get('button/shift') == [127]) { 0.2 } { 1 })).clip(0.0, 1.0);
+		seqtrak.setNorm(s[1], position[i], this);
+		this.showValue(i)
+	}
+
+	touch { |i, on|
+		touched[i] = on; last[i] = nil; position[i] = nil;
+		if(on) { shown[i] !? { |s| position[i] = seqtrak.norm(s[1]) }; this.showValue(i) } { this.titleLater }
+	}
+
+	// A held note ends on the track where it began.
+	playNote { |note, velocity|
+		if(velocity > 0) { held[note] !? { |t| notes.value(t - 1, note, 0) }; held[note] = track };
+		held[note] !? { |t| notes.value(t - 1, note, velocity) };
+		if(velocity == 0) { held.removeAt(note) }
+	}
+
+	// 60 is the original pitch of a drum sound.
+	hit { |n, velocity|
+		if(velocity > 0 and: { this.isDrumPad(n) }) { hits[n] = track };
+		hits[n] !? { |t| notes.value(t - 1, 60, velocity) };
+		if(velocity == 0) { hits.removeAt(n) }
+	}
+
+	update { |object, what, a, b, c|
+		if(what != \value) { ^this };
+		if(object === seqtrak) { this.valueChanged(a) } { this.input(a.asString.split($/), b[0], b) }
+	}
+
+	valueChanged { |p|
+		var t;
+		if(shownSet.includes(p).not) { ^this };
+		if(this.isExtra(p)) { ^this.rebuild };
+		if(p.path.asString.beginsWith("/seqtrak/live")) { ^this.drawTransport };
+		if(p.path.asString.endsWith("/pattern_select")) {
+			t = p.path.asString.split($/)[3].asInteger;
+			this.columnOf(t) !? { |column| this.drawColumn(column) };
+			^this
+		};
+		shown.do { |s, i| if(s.notNil and: { s[1] === p }) { this.drawStrip(i) } }
+	}
+
+	input { |path, value, values|
+		var n = (path[1] ? "0").asInteger - 1, t;
+		if(#["light", "show"].any { |x| x == path.last }) { ^this };
+		if(path[0] == "strip") { if(path.size == 3) { this.touch(n, value > 0) } { this.slide(n, value) }; ^this };
+		if(path == ["notes"]) { ^this.playNote(values[0], values[1]) };
+		if(path == ["button", "tempo"]) { ^this.tempoButton(value > 0) };
+		if(path == ["encoder"]) { ^this.turn(value) };
+		if(path == ["view"]) { 8.do { |column| this.drawColumn(column) }; ^this };
+		if(path[0] == "pad" and: { value == 0 or: { this.drumView } }) { ^this.hit(n, value) };
+		if(value.isNumber.not or: { value <= 0 }) { ^this };
+		switch(path[0].asSymbol,
+			\pad, {
+				t = this.trackAt(n % 8);
+				if(t.notNil and: { n >= 16 }) { seqtrak.set(this.param(t, "pattern_select"), 7 - (n div: 8), this) }
+			},
+			\track, { this.selectTrack(this.trackAt(n)) },
+			\button, {
+				var b = path[1].asSymbol;
+				case
+				{ b == \play } { this.play(true) }
+				{ b == \stop } { this.play(false) }
+				{ b == \rec } { this.record }
+				{ b == \left } { this.selectPage(0) }
+				{ b == \right } { this.selectPage(1) }
+				{ #[volume, pan, sends, channel, device].includes(b) } { this.selectMode(b) }
+				{ b == \strips_off } { this.selectMode(\off) }
+			}
+		)
+	}
+}

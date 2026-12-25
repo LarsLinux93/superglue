@@ -1,0 +1,147 @@
+// The APC64's surface with a simulated SEQTRAK and a simulated APC64.
+(
+var passed = 0, failed = 0, played = List.new;
+var x = Seqtrak.new, sim = SeqtrakSimulator(x), osc = SeqtrakOSC(x), apc = APC64.new, asim = APC64Simulator(apc), u;
+var check = { |what, value, expected|
+	if(value == expected) { passed = passed + 1 } { failed = failed + 1; "FAILED %: got %, expected %".format(what, value.asCompileString, expected.asCompileString).postln }
+};
+var settle = { 0.05.wait; while { x.pending > 0 } { 0.02.wait }; 0.05.wait };
+var press = { |note, channel = 0| apc.noteOn(channel, note, 127); apc.noteOff(channel, note) };
+var put = { |path, raw| var p = x.table.at(path); sim.memory[p.address] = p.encode(raw) };
+var light = { |path| apc.get(path ++ "/light") };
+var text = { [asim.text[0], asim.text[1]] };
+var slide = { |i, from, to| apc.noteOn(0, 82 + i, 127); apc.bend(i, (from * 16383).asInteger); 5.do { |k| apc.bend(i, (from + (to - from * (k + 1) / 5) * 16383).asInteger) } };
+var lift = { |i| apc.noteOff(0, 82 + i) };
+{ try {
+	(1..11).do { |t|
+		put.("/seqtrak/track/%/volume".format(t), 100); put.("/seqtrak/track/%/pan".format(t), 64);
+		put.("/seqtrak/track/%/pattern_select".format(t), t % 6)
+	};
+	put.("/seqtrak/track/1/sound/3bandeq_mid_gain", 64); put.("/seqtrak/track/1/sound/3bandeq_low_frequency", 100);
+	put.("/seqtrak/track/1/sound/insertion_b/type", x.table.effectName(0) !? { x.table.slotTypes[\single].detect { |r| x.table.effectName(r) == "LP-HP FILTER" } });
+	put.("/seqtrak/track/1/sound/insertion_b/parameter/1", 256);
+	put.("/seqtrak/track/1/sound/insertion_a/type", x.table.slotTypes[\single].detect { |r| x.table.effectName(r) == "SPX HALL" });
+	apc.check; 0.3.wait;
+	u = Surface(x, apc, { |channel, note, velocity| played.add([channel, note, velocity]) });
+	settle.value;
+
+	// Patterns: P1 at the top, 6 rows, one column per track.
+	check.("kick plays pattern 2", light.("pad/49"), [9, \full]);
+	check.("its other patterns", [light.("pad/57"), light.("pad/17")], [[9, \dim10], [9, \dim10]]);
+	check.("free rows and column", [light.("pad/9"), light.("pad/64")], [[0, \full], [0, \full]]);
+	sim.log.clear; press.(56, 6);
+	check.("lit at once", [light.("pad/57"), light.("pad/49")], [[9, \full], [9, \dim10]]);
+	settle.value;
+	check.("pattern message", sim.log.first.asArray, [0xF0, 0x43, 0x10, 0x7F, 0x1C, 0x0C, 0x30, 0x50, 0x0F, 0, 0xF7]);
+	sim.log.clear; press.(0, 6); press.(63, 6); settle.value; check.("free pads do nothing", sim.log.size, 0);
+	0.4.wait; sim.turn("/seqtrak/track/1/pattern_select", 5); 0.1.wait;
+	check.("changed on the SEQTRAK", [light.("pad/17"), light.("pad/57")], [[9, \full], [9, \dim10]]);
+
+	// Volume strips: moving, not jumping.
+	check.("volume bar", [light.("strip/1"), apc.get("strip/1/show")], [[9, \bar], [100 / 127]]);
+	check.("free strip is dark", light.("strip/8"), [0, \bar]);
+	apc.noteOn(0, 82, 127); apc.bend(0, 1000); check.("touching changes nothing", x.get("/seqtrak/track/1/volume"), 100);
+	check.("touching shows", text.value, ["KICK volume", "100"]); lift.(0);
+	slide.(0, 0.9, 0.4); check.("slides by the distance", absdif(x.get("/seqtrak/track/1/volume"), 100 - 63.5) < 2, true);
+	slide.(0, 0.9, 0.1); check.("stops at the end", x.get("/seqtrak/track/1/volume"), 0);
+	apc.bend(0, (0.2 * 16383).asInteger); check.("and turns round at once", absdif(x.get("/seqtrak/track/1/volume"), 12.7) < 2, true); lift.(0);
+	apc.noteOn(0, 120, 127); slide.(1, 0.9, 0.4); apc.noteOff(0, 120); lift.(1);
+	check.("shift is finer", absdif(x.get("/seqtrak/track/2/volume"), 100 - 12.7) < 2, true);
+	settle.value; 0.4.wait; check.("device got it", sim.memory[x.table.at("/seqtrak/track/2/volume").address], [x.get("/seqtrak/track/2/volume")]);
+	1.3.wait; check.("title returns", text.value, ["DRUMS", "volume"]);
+
+	press.(122 + 0); press.(123); settle.value; check.("pan", [light.("strip/1"), apc.get("display/2")], [[9, \bipolar], ["pan"]]);
+	press.(124); settle.value; check.("reverb", u.shown[0][1].path, '/seqtrak/track/1/sound/reverb_send');
+	press.(124); settle.value; check.("delay", u.shown[0][1].path, '/seqtrak/track/1/sound/variation_send');
+
+	// Channel: EQ, then the insert effect with real names and values.
+	press.(125); settle.value;
+	check.("EQ title", text.value, ["KICK", "EQ "]);
+	apc.noteOn(0, 84, 127); check.("gain in dB", text.value, ["Mid gain", "0.0 dB"]); lift.(2);
+	apc.noteOn(0, 83, 127); check.("frequency in Hz", text.value[1].endsWith("Hz"), true); lift.(1);
+	apc.noteOn(0, 88, 127); check.("filter open", text.value, ["LP-HP filter", "open"]); lift.(6);
+	press.(125); settle.value;
+	check.("insert title", text.value, ["KICK", "SPX HALL"]);
+	check.("insert names", u.shown.collect { |s| s !? { s[0] } },
+		["Reverb Time", "Diffusion", "Initial Delay", "HPF Cutoff Frequency", "LPF Cutoff Frequency", "Reverb Delay", "Density", "Dry/Wet Balance"]);
+	apc.noteOn(0, 85, 127); check.("name fits", text.value[0], "HPF Cutoff"); lift.(3);
+	put.("/seqtrak/track/1/sound/insertion_a/type", 0);
+	sim.turn("/seqtrak/track/1/sound/insertion_a/type", x.table.slotTypes[\single].detect { |r| x.table.effectName(r) == "VCM FLANGER" }); settle.value;
+	check.("follows a new effect", [u.shown[0][0], u.shown[7][0]], ["Speed", "Mix"]);
+	press.(125); settle.value; check.("back to EQ", apc.get("display/2"), ["EQ"]);
+
+	// Device, and the other page.
+	press.(121); settle.value; check.("sound", u.shown.collect { |s| s !? { s[0] } }, ["Attack", "Decay", "Cutoff", "Resonance", "LFO", "LFO speed", nil, nil]);
+	apc.noteOn(0, 86, 127); check.("LFO target", text.value[0].beginsWith("LFO>"), true); lift.(4);
+	press.(97); settle.value;
+	check.("other page", [u.track, light.("track/1"), light.("track/4"), light.("track/5")], [8, [45, \full], [57, \dim10], [0, \full]]);
+	press.(102); settle.value; press.(121); settle.value;
+	check.("DX sound", u.shown[2][0], "Mod amount");
+	press.(125); settle.value; check.("DX has no mid", [u.shown[2], light.("strip/3")], [nil, [0, \bar]]);
+
+	// The APC64 is told whether the track plays drums or keys.
+	check.("keys", apc.get("drums"), [0]);
+	asim.log.clear; press.(94 + 2); check.("drums", [apc.get("drums"), asim.log.any { |b| b == [0xF0, 0x47, 0, 0x53, 0x1B, 0, 1, 1, 0xF7] }], [[1], true]);
+	press.(97); press.(102); settle.value;
+
+	// Notes go to the selected track and end where they began.
+	apc.playedNote('notes', 0, 60, 99); press.(100); apc.playedNote('notes', 0, 60, 0); apc.playedNote('notes', 0, 61, 50);
+	check.("notes", played.asArray, [[9, 60, 99], [9, 60, 0], [7, 61, 50]]);
+
+	// In the drum view 16 pads play the selected drum with velocity, and never switch patterns.
+	press.(96); press.(101); settle.value; asim.pressView(5); 0.3.wait; played.clear; sim.log.clear;
+	check.("drum lights", [asim.pads[0], asim.pads[27], asim.pads[4], asim.pads[32], asim.pads[56]], [13, 13, 0, 0, 0]);
+	apc.noteOn(6, 18, 85); apc.noteOff(6, 18); apc.noteOn(6, 40, 99); apc.noteOff(6, 40); settle.value;
+	check.("drum hit", played.asArray, [[1, 60, 85], [1, 60, 0]]);
+	check.("no pattern switched", sim.log.size, 0);
+	apc.noteOn(6, 0, 50); asim.pressView(0); apc.noteOff(6, 0); 0.3.wait;
+	check.("ends after leaving the view", played.last, [1, 60, 0]);
+	check.("patterns are back", light.("pad/57")[0], 9);
+	press.(97); settle.value;
+
+	// Transport.
+	sim.log.clear; press.(91); settle.value; 0.4.wait; settle.value;
+	check.("start", [sim.log.first.asArray, light.("button/play")], [[0xFA], [1, \full]]);
+	press.(92); settle.value; 0.4.wait; settle.value;
+	check.("record", [sim.memory[sim.live("recording")], light.("button/rec")], [[1], [1, \full]]);
+	press.(92); settle.value; 0.4.wait; check.("record off, still playing", [sim.memory[sim.live("recording")], sim.memory[sim.live("playing")]], [[0], [1]]);
+	press.(92); 0.1.wait; sim.log.clear; press.(93); settle.value; 0.4.wait; settle.value;
+	check.("stop message", sim.log.first.asArray, [0xF0, 0x43, 0x10, 0x7F, 0x1C, 0x0C, 1, 0x10, 0x20, 0, 0xF7]);
+	check.("stop ends recording", [light.("button/play"), light.("button/rec")], [[1, \dim10], [1, \dim10]]);
+	press.(92); 0.2.wait; settle.value; 0.4.wait; settle.value;
+	check.("record from stop", [sim.memory[sim.live("playing")], sim.memory[sim.live("recording")], light.("button/rec")], [[1], [1], [1, \full]]);
+	press.(93); 0.5.wait; settle.value;
+	sim.turn("/seqtrak/project/tempo", 140); 0.1.wait;
+	apc.control(0, 90, 1); check.("encoder alone does nothing", x.get("/seqtrak/project/tempo"), 140);
+	apc.noteOn(0, 72, 127); check.("shows tempo", text.value, ["Tempo", "140 BPM"]);
+	3.do { apc.control(0, 90, 1) }; apc.control(0, 90, 127); apc.noteOff(0, 72);
+	check.("hold and turn", [x.get("/seqtrak/project/tempo"), text.value[1]], [142, "142 BPM"]);
+	5.do { press.(72); 0.5.wait }; check.("tapped", absdif(x.get("/seqtrak/project/tempo"), 120) <= 3, true);
+	settle.value; 0.4.wait; settle.value; check.("device tempo", sim.memory[x.table.at("/seqtrak/project/tempo").address], x.table.at("/seqtrak/project/tempo").encode(x.get("/seqtrak/project/tempo")));
+
+	// A new sound on the device is read again, even without any OSC app.
+	press.(121); settle.value; put.("/seqtrak/track/8/sound/aeg_decay_time", 20); x.program(7); 0.4.wait; settle.value;
+	check.("new sound", x.get("/seqtrak/track/8/sound/aeg_decay_time"), 20);
+
+	// Shortened names stay different within an effect.
+	x.table.slotTypes[\single].do { |type|
+		var p1 = x.table.at("/seqtrak/track/1/sound/insertion_a/parameter/1");
+		var names = p1.typeParam.siblings.collect { |p| x.table.effectValue(p, type) }.reject(_.isNil).collect(_.name)
+			.reject(_.isEmpty).collect { |n| u.shorten(n).keep(14) };
+		if(names.size != names.collect(_.asSymbol).asSet.size) { "same name twice: % %".format(x.table.effectName(type),
+			names.select { |n| names.count { |m| m == n } > 1 }).postln }
+	};
+
+	// Every page of every track: each used strip exists and has a text.
+	u.selectPage(0); 11.do { |i|
+		if(i == 7) { u.selectPage(1) };
+		u.selectTrack(i + 1);
+		[\channel, \device].do { |m|
+			if(u.mode != m) { u.selectMode(m) };
+			2.do { settle.value; u.shown.do { |s| s !? { if(s[1].isNil or: { x.text(s[1]).isNil } or: { x.text(s[1]).isEmpty }) { check.("track % % has a value".format(i + 1, s[0]), false, true) } } }; u.selectMode(m) }
+		}
+	};
+	check.("all pages read", true, true);
+} { |e| failed = failed + 1; e.reportError };
+"% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock);
+)

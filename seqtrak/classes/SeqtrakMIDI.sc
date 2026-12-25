@@ -7,8 +7,9 @@ SeqtrakMIDI {
 
 	init {
 		sources = IdentityDictionary.new;
+		out.latency = 0;    // otherwise notes come 0.2 s late
 		this.find;
-		seqtrak.send = { |bytes| out.sysex(bytes) };
+		seqtrak.send = { |bytes| if(bytes.size == 1) { out.start } { out.sysex(bytes) } };    // a single byte is Start
 		seqtrak.onSilence = seqtrak.onSilence.addFunc({ this.find });
 		// SysEx names its device, controls and programs don't: other controllers may share the input.
 		functions = (

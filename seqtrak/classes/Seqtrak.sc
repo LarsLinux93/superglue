@@ -5,7 +5,8 @@
 // or \device. Changes of an effect type also announce its parameters again, as their meaning changes.
 Seqtrak {
 	classvar <>gap = 0.004, <>timeout = 0.5, <>settle = 0.3;
-	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false;
+	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads;
+	var <watchers;    // functions that say whether a parameter is being shown somewhere
 	var <>onSilence;    // called when a parameter doesn't answer twice
 
 	// send: a function that sends an Int8Array to the device
@@ -15,7 +16,10 @@ Seqtrak {
 		table = argTable; send = argSend;
 		values = IdentityDictionary.new; written = IdentityDictionary.new; waiting = IdentityDictionary.new; texts = IdentityDictionary.new;
 		writes = List.new; reads = List.new; readSet = IdentitySet.new;
+		watchers = List.new; reloads = Dictionary.new;
 	}
+
+	isWatched { |p| ^watchers.any { |f| f.(p) } }
 
 	param { |p| ^if(p.isKindOf(SeqtrakParam)) { p } { table.at(p) } }
 	get { |p| ^values[this.param(p)] }
@@ -114,7 +118,10 @@ Seqtrak {
 					SystemClock.sched(i * gap, { this.sendParam(16r10, item, [b], i); nil })
 				}
 			} {
-				this.sendParam(16r10, item, item.encode(values[item]))
+				// Starting is an ordinary MIDI message, everything else a parameter. It only records while it plays.
+				if(item.path == '/seqtrak/live/playing' and: { values[item] == 1 }) { send.value(Int8Array[-6]) } {
+					this.sendParam(16r10, item, item.encode(values[item]))
+				}
 			};
 			this.readBack(item);
 			^true
@@ -199,6 +206,8 @@ Seqtrak {
 		// Our own newer value is still on its way: this one is out of date.
 		if(written[p].notNil) { ^this };
 		this.store(p, p.decode(data), \device);
+		// Recording ends with playing.
+		if(p.path == '/seqtrak/live/playing') { this.read([this.param("/seqtrak/live/recording")]) };
 		// Another project: everything else is out of date.
 		if(p.path == '/seqtrak/live/project' and: { old.notNil } and: { old != values[p] }) { this.reload("/seqtrak") }
 	}
@@ -215,6 +224,19 @@ Seqtrak {
 	// A new sound on one track.
 	program { |channel| if(channel < 11) { this.reload("/seqtrak/track/" ++ (channel + 1)) } }
 
-	// These values may be out of date. Whoever shows them should read them again.
-	reload { |path| this.changed(\reload, path) }
+	// These values may be out of date: read what is shown somewhere, forget the rest.
+	// Many knob messages in a row lead to one reading, shortly after the last.
+	reload { |path|
+		var stamp = Main.elapsedTime;
+		reloads[path] = stamp;
+		SystemClock.sched(0.2, {
+			if(reloads[path] == stamp) {
+				var list = table.under(path);
+				reloads.removeAt(path);
+				this.read(list.select { |p| this.isWatched(p) and: { p.path.asString.beginsWith("/seqtrak/live").not } });
+				this.forget(list.reject { |p| this.isWatched(p) or: { p.path.asString.beginsWith("/seqtrak/live") } })
+			};
+			nil
+		})
+	}
 }
