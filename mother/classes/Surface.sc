@@ -5,6 +5,7 @@ Surface {
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, throws, thrown, <repeat;
+	var <row = \mute, rowHeld, soloBefore = 0;
 
 	*initClass {
 		// Red is reserved for recording and deleting.
@@ -50,6 +51,7 @@ Surface {
 	init {
 		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; position = nil ! 8; touched = false ! 8;
 		held = IdentityDictionary.new; hits = IdentityDictionary.new; taps = List.new;
+		rowHeld = List.new;
 		throws = IdentityDictionary.new; thrown = IdentityDictionary.new;
 		repeat = NoteRepeat({ |t, note, velocity|
 			if(velocity > 0 and: { thrown[t].notNil }) { thrown[t] = Main.elapsedTime };
@@ -68,6 +70,7 @@ Surface {
 	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { if(column < 4) { column + 8 } } }
 	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
+	solo { ^seqtrak.table.at("/seqtrak/project/solo_track") }
 	param { |t, path| ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
 	padParams { |t| ^padColumns.collect { |c| this.param(t, "sound/" ++ c[0]) } }
 	name { ^tracks[track - 1][0].asString }
@@ -130,7 +133,7 @@ Surface {
 		).collect { |path| this.param(track, "sound/" ++ path) };
 		if(track < 8) { extra = extra ++ this.padParams(track) };    // the drum pads need them at once
 		shownSet = IdentitySet.newFrom(
-			(1..11).collect { |t| this.param(t, "pattern_select") } ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
+			(1..11).collect { |t| [this.param(t, "pattern_select"), this.param(t, "mute")] }.flat ++ [this.solo] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
 		);
 		seqtrak.read(shownSet.asArray);
 		8.do { |i| this.drawStrip(i) }
@@ -142,7 +145,7 @@ Surface {
 
 	drawAll {
 		8.do { |c| this.drawColumn(c) };
-		this.drawTracks; this.drawButtons; this.drawTransport
+		this.drawTracks; this.drawButtons; this.drawTransport; this.drawRow
 	}
 
 	color { |t| ^tracks[t - 1][1] }
@@ -197,6 +200,19 @@ Surface {
 		};
 		apc.set("button/left/light", [if(page == 1) { 1 } { 0 }]);
 		apc.set("button/right/light", [if(page == 0) { 1 } { 0 }])
+	}
+
+	// The row under the pads: bright tracks can be heard (Mute), or the bright track is alone (Solo).
+	drawRow {
+		var solo = seqtrak.get(this.solo) ? 0;
+		8.do { |c|
+			var t = this.trackAt(c), bright;
+			bright = t !? { if(row == \mute) { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } { solo == t } };
+			apc.set("track_control/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { [this.color(t), if(bright) { \full } { \dim10 }] })
+		};
+		apc.set("button/mute/light", [1, if(row == \mute) { \full } { \dim10 }]);
+		// It moves while a track is alone, so that isn't forgotten on the other page or row.
+		apc.set("button/solo/light", [1, case { solo > 0 } { \pulse4 } { row == \solo } { \full } { \dim10 }])
 	}
 
 	drawTransport {
@@ -312,6 +328,31 @@ Surface {
 		if(apc.ownView) { this.drawTitle(this.pages[modePage][0], true); this.titleLater }
 	}
 
+	// A tap switches a track, holding the button does so only for that time. The SEQTRAK has one solo track at most.
+	rowPress { |column|
+		var t = this.trackAt(column), p, before;
+		if(t.isNil) { ^this };
+		p = if(row == \mute) { this.param(t, "mute") } { this.solo };
+		before = seqtrak.get(p);
+		if(before.isNil) { ^this };
+		if(row == \solo and: { rowHeld.any { |h| h[\param] === p }.not }) { soloBefore = before };
+		rowHeld.add((column: column, track: t, param: p, before: before, time: Main.elapsedTime));
+		seqtrak.set(p, if(row == \mute) { if(before == 0) { 125 } { 0 } } { if(before == t) { 0 } { t } }, this);
+		this.drawRow
+	}
+
+	rowRelease { |column|
+		var h = rowHeld.detect { |h| h[\column] == column }, other;
+		if(h.isNil) { ^this };
+		rowHeld.remove(h);
+		if(Main.elapsedTime - h[\time] < NoteRepeat.tap) { soloBefore = seqtrak.get(this.solo) ? 0; ^this };
+		if(h[\param] === this.solo) {
+			other = rowHeld.reverse.detect { |o| o[\param] === this.solo };
+			seqtrak.set(this.solo, other !? { other[\track] } ? soloBefore, this)
+		} { seqtrak.set(h[\param], h[\before], this) };
+		this.drawRow
+	}
+
 	play { |on| seqtrak.set(this.transport[0], on.binaryValue, this) }
 
 	// The SEQTRAK only accepts this while it plays, so start it first.
@@ -392,7 +433,7 @@ Surface {
 	}
 
 	// The APC64 is gone, so nobody can release its pads.
-	letGo { hits.keys.asArray.do { |n| this.hit(n, 0) }; repeat.clear }
+	letGo { rowHeld.collect(_[\column]).do { |c| this.rowRelease(c) }; hits.keys.asArray.do { |n| this.hit(n, 0) }; repeat.clear }
 
 	// The SEQTRAK has these settings once per track, so they change just before the hit. throws keeps the normal
 	// value and the one sent.
@@ -436,6 +477,7 @@ Surface {
 		if(shownSet.includes(p).not) { ^this };
 		if(this.isExtra(p)) { ^this.rebuild };
 		if(p.path.asString.beginsWith("/seqtrak/live")) { ^this.drawTransport };
+		if(p === this.solo or: { p.path.asString.endsWith("/mute") }) { ^this.drawRow };
 		if(p.path.asString.endsWith("/pattern_select")) {
 			t = p.path.asString.split($/)[3].asInteger;
 			this.columnOf(t) !? { |column| this.drawColumn(column) };
@@ -451,6 +493,7 @@ Surface {
 		if(path == ["connected"] and: { value == 0 }) { ^this.letGo };
 		if(path == ["notes"]) { ^this.playNote(values[0], values[1]) };
 		if(path == ["button", "tempo"]) { ^this.tempoButton(value > 0) };
+		if(path[0] == "track_control") { if(value > 0) { this.rowPress(n) } { this.rowRelease(n) }; ^this };
 		if(path == ["encoder"]) { ^this.turn(value) };
 		if(path == ["view"]) { 8.do { |column| this.drawColumn(column) }; this.rest; ^this };
 		if(path[0] == "pad" and: { value == 0 or: { this.drumView } }) { ^this.hit(n, value) };
@@ -467,6 +510,7 @@ Surface {
 				{ b == \play } { this.play(true) }
 				{ b == \stop } { this.play(false) }
 				{ b == \rec } { this.record }
+				{ #[mute, solo].includes(b) } { row = b; this.drawRow }
 				{ b == \left } { this.selectPage(0) }
 				{ b == \right } { this.selectPage(1) }
 				{ #[volume, pan, sends, channel, device].includes(b) } { this.selectMode(b) }

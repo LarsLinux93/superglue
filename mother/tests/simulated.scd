@@ -178,6 +178,27 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	apc.noteOff(0, 72); 1.7.wait; check.("menus after tempo", asim.daw, false); u.taps.clear;
 	asim.pressView(0); 0.3.wait; check.("title in Session", [asim.daw, text.value], [true, ["OTHER", "pan"]]);
 
+	// Mute and solo.
+	{
+		var down = { |c| apc.noteOn(0, 64 + c, 127) }, up = { |c| apc.noteOff(0, 64 + c) }, tap = { |c| down.(c); up.(c); 0.05.wait; settle.value };
+		var mute = { |t| sim.memory[x.table.at("/seqtrak/track/" ++ t ++ "/mute").address][0] }, solo = { sim.memory[x.table.at("/seqtrak/project/solo_track").address][0] };
+		press.(96); settle.value; 0.4.wait; settle.value;
+		check.("all can be heard", [light.("track_control/1"), light.("track_control/8"), light.("button/mute")], [[9, \full], [0, \full], [1, \full]]);
+		tap.(1); check.("muted", [mute.(2), light.("track_control/2")], [125, [13, \dim10]]);
+		down.(0); 0.4.wait; settle.value; check.("mute while held", mute.(1), 125); up.(0); 0.05.wait; settle.value; check.("back", mute.(1), 0);
+		down.(1); 0.4.wait; settle.value; check.("heard while held", mute.(2), 0); up.(1); 0.05.wait; settle.value; check.("muted again", mute.(2), 125);
+		tap.(1); check.("on again", mute.(2), 0);
+		0.4.wait; settle.value; sim.turn("/seqtrak/track/3/mute", 125); 0.1.wait; check.("muted on the SEQTRAK", light.("track_control/3"), [17, \dim10]); sim.turn("/seqtrak/track/3/mute", 0); 0.1.wait;
+		press.(110); check.("solo row", [light.("track_control/1"), light.("button/solo"), light.("button/mute")], [[9, \dim10], [1, \full], [1, \dim10]]);
+		tap.(0); check.("solo", [solo.value, light.("track_control/1"), light.("button/solo")], [1, [9, \full], [1, \pulse4]]);
+		tap.(3); check.("only one", [solo.value, light.("track_control/1")], [4, [9, \dim10]]);
+		down.(4); 0.4.wait; down.(5); 0.4.wait; settle.value; check.("solo while held", solo.value, 6);
+		up.(5); 0.05.wait; settle.value; check.("the other held one", solo.value, 5); up.(4); 0.05.wait; settle.value; check.("the solo from before", solo.value, 4);
+		press.(97); settle.value; tap.(0); check.("other page", [solo.value, light.("track_control/1")], [8, [45, \full]]);
+		tap.(0); check.("solo off", [solo.value, light.("button/solo")], [0, [1, \full]]);
+		tap.(6); check.("free columns do nothing", solo.value, 0); press.(109); 0.4.wait; settle.value
+	}.value;
+
 	// Transport.
 	sim.log.clear; press.(91); settle.value; 0.4.wait; settle.value;
 	check.("start", [sim.log.first.asArray, light.("button/play")], [[0xFA], [1, \full]]);
