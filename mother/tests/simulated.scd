@@ -33,7 +33,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	check.("lit at once", [light.("pad/57"), light.("pad/49")], [[9, \full], [9, \dim10]]);
 	settle.value;
 	check.("pattern message", sim.log.first.asArray, [0xF0, 0x43, 0x10, 0x7F, 0x1C, 0x0C, 0x30, 0x50, 0x0F, 0, 0xF7]);
-	sim.log.clear; press.(0, 6); press.(63, 6); settle.value; check.("free pads do nothing", sim.log.size, 0);
+	1.6.wait; settle.value; sim.log.clear; press.(0, 6); press.(63, 6); settle.value; check.("free pads do nothing", sim.log.size, 0);
 	0.4.wait; sim.turn("/seqtrak/track/1/pattern_select", 5); 0.1.wait;
 	check.("changed on the SEQTRAK", [light.("pad/17"), light.("pad/57")], [[9, \full], [9, \dim10]]);
 
@@ -287,13 +287,11 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 			asim.pressView(0); 0.3.wait; check.("patterns again", light.("pad/57")[0], 9)
 		}.value;
 
-		// Kept in a file per project
+		// Kept for each project
 		{
-			var folder = "/tmp/superglue-test", y, z; File.deleteAll(folder);
-			y = Sections(x, Mover(Layers(x)), { false }, folder); y.update(x, \value, y.nameParam, 0); y.store(4); y.store(4);
-			z = Sections(x, Mover(Layers(x)), { false }, folder); z.load;
-			check.("read from the file", [z.moments[4].collect(_.notNil).keep(3), z.moments[4][1] == y.moments[4][1], z.moments[4][0].size], [[true, true, false], true, 66]);
-			y.free; z.free; File.deleteAll(folder)
+			var y = Sections(x, Mover(Layers(x)), { false }); y.open(1); y.store(4); y.store(4);
+			y.open(2); check.("another project has its own", y.isEmpty, true); y.store(0);
+			y.open(1); check.("and back", [y.moments[4].collect(_.notNil).keep(3), y.isFilled(0, 0)], [[true, true, false], false]); y.free
 		}.value;
 		s.clear; sim.turn("/seqtrak/live/playing", 0); 0.4.wait; settle.value; press.(97); settle.value; 0.4.wait; settle.value
 	}.value;

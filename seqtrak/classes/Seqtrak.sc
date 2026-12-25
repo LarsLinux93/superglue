@@ -18,7 +18,7 @@ Seqtrak {
 	init { |argTable, argSend|
 		table = argTable; send = argSend;
 		values = IdentityDictionary.new; written = IdentityDictionary.new; waiting = IdentityDictionary.new; texts = IdentityDictionary.new;
-		writes = List.new; reads = List.new; readSet = IdentitySet.new;
+		writes = List.new; reads = SeqtrakQueue.new; readSet = IdentitySet.new;
 		watchers = List.new; reloads = Dictionary.new; expected = IdentityDictionary.new; readBacks = IdentitySet.new; due = IdentityDictionary.new; guarded = IdentitySet.new;
 	}
 
@@ -137,7 +137,7 @@ Seqtrak {
 	unguard { |list| guarded.removeAll(list) }
 
 	cancelReads { |keep| // keep: a function that says which parameters are still wanted
-		reads = List.newFrom(reads.select { |r| var k = keep.(r[0]); if(k.not) { readSet.remove(r[0]) }; k })
+		reads = SeqtrakQueue(reads.asArray.select { |r| var k = keep.(r[0]); if(k.not) { readSet.remove(r[0]) }; k })
 	}
 
 	forget { |list| list.do { |p| if(writes.includes(p).not) { values.removeAt(p); expected.removeAt(p) } } }
@@ -170,7 +170,7 @@ Seqtrak {
 		};
 		// Keep a limited number of questions open, so a silent device isn't flooded.
 		if(reads.notEmpty and: { waiting.size < 16 }) {
-			item = reads.removeAt(0);
+			item = reads.next;
 			waiting[item[0]] = [now, item[1]];
 			if(item[0].isText) { texts[item[0].address] = [item[0], List.new] };
 			this.sendParam(16r30, item[0], []);

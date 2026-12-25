@@ -194,7 +194,7 @@ Master {
 	// The first slider of every track's insert effect. What it is known to change comes back at once, everything else
 	// a few at a time, so that notes aren't held up.
 	moveInserts { |raw|
-		var rest;
+		var rest, done = 0;
 		tail = nil;
 		if(raw > 0) {
 			if(insertsMoved.not) { insertsMoved = true; (1..last).do { |t| this.takeOver(types[t + 2]) } };
@@ -215,8 +215,8 @@ Master {
 		tail = rest;
 		SystemClock.sched(0, {
 			if(tail !== rest) { nil } {
-				min(2, rest.size).do { var r = rest.removeAt(0); this.restore(r[0], r[1], [r[2]]); seqtrak.unguard([r[2]]) };
-				if(rest.notEmpty) { 0.008 } { (1..last).do { |t| saved.removeAt(types[t + 2]) }; tail = nil; nil }
+				min(2, rest.size - done).do { var r = rest[done]; done = done + 1; this.restore(r[0], r[1], [r[2]]); seqtrak.unguard([r[2]]) };
+				if(done < rest.size) { 0.008 } { (1..last).do { |t| saved.removeAt(types[t + 2]) }; tail = nil; nil }
 			}
 		})
 	}
@@ -240,6 +240,31 @@ Master {
 	bypass { |on|
 		bypassed = on;
 		this.switches.do { |p| if(on) { layers.hold(p, \bypass, 0) } { layers.release(p, \bypass) } }
+	}
+
+	// The first three effects of the master so that they aren't heard, and their knobs still work. Not the compressor.
+	// Returns the numbers of effects that have nothing neutral, such as an amplifier, or nil if they aren't known yet.
+	reset {
+		var stay = List.new;
+		if(types.keep(3).any { |type| seqtrak.get(type).isNil }) { ^nil };
+		types.keep(3).do { |type, i|
+			var list = this.neutral(type);
+			if(list.isEmpty) { stay.add(i + 1) };
+			list.do { |n|
+				// While a control moves it, this is where it goes back to.
+				if(saved[type].notNil) { saved[type][\values].do { |v| if(v[0] === n[0]) { v[1] = n[1] } } } { if(seqtrak.get(n[0]) != n[1]) { seqtrak.resend(n[0], n[1], true) } }
+			}
+		};
+		^stay.asArray
+	}
+	// Switched off if it has a switch for that, as its knob doesn't change how dry it is. Otherwise dry.
+	neutral { |type|
+		var all = this.settings(type), named = { |names| all.select { |p| names.any { |n| seqtrak.name(p).beginsWith(n) } } }, found;
+		found = all.select { |p| #["Repeat", "Break", "Freeze"].includesEqual(seqtrak.name(p)) };
+		if(found.isEmpty) { found = named.(["Dry/Wet"]) };
+		if(found.isEmpty) { found = named.(["Mix"]).select { |p| seqtrak.name(p) == "Mix" } };
+		if(found.notEmpty) { ^found.collect { |p| [p, seqtrak.valueOf(p).min] } };
+		^named.(["LPF/HPF Cutoff"]).collect { |p| [p, 256] }    // open
 	}
 
 	// Solo: only kick and bass. The bass is every synth with a sound from the category Bass, otherwise SYNTH1.

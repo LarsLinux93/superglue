@@ -77,29 +77,29 @@ Mover {
 		this.cancel(p, key);
 		if(from.isNil) { ^this };
 		if(length < 1) { this.put(p, key, to); onEnd.value; ^this };
-		moves.add((param: p, key: key, from: from, to: to, start: now, length: length, last: from, onEnd: onEnd))
+		moves = moves.add((param: p, key: key, from: from, to: to, start: now, length: length, last: from, onEnd: onEnd))
 	}
 
 	put { |p, key, raw| if(key.isNil) { layers.set(p, raw) } { layers.hold(p, key, raw) } }
 	find { |p, key| ^moves.detect { |m| m[\param] === p and: { m[\key] == key } } }
-	cancel { |p, key| this.find(p, key) !? { |m| moves.remove(m) } }
+	cancel { |p, key| this.find(p, key) !? { |m| moves = moves.reject { |x| x === m } } }
 	// Where a normal value is going, or nil.
 	target { |p| ^this.find(p) !? { |m| m[\to] } }
 	isEmpty { ^moves.isEmpty }
 
 	// Whoever had to wait is first at the next tick. The end is always on time.
 	tick {
-		var count = 0, ended = List.new;
+		var count = 0, ended = List.new, waited = List.new, moved = List.new;
 		now = now + 1;
-		moves.copy.do { |m|
-			var part = (now - m[\start] / m[\length]).min(1), raw = (m[\from] + (m[\to] - m[\from] * part)).round.asInteger;
+		moves.do { |m|
+			var used = false, part = (now - m[\start] / m[\length]).min(1), raw = (m[\from] + (m[\to] - m[\from] * part)).round.asInteger;
 			if(raw != m[\last] and: { part == 1 or: { count < budget } }) {
-				count = count + 1; m[\last] = raw;
-				this.put(m[\param], m[\key], raw);
-				moves.remove(m); moves.add(m)
+				count = count + 1; m[\last] = raw; used = true;
+				this.put(m[\param], m[\key], raw)
 			};
-			if(part == 1) { moves.remove(m); ended.add(m) }
+			if(part == 1) { ended.add(m) } { if(used) { moved.add(m) } { waited.add(m) } }
 		};
+		moves = waited ++ moved;    // a new list, see SeqtrakQueue
 		ended.do { |m| m[\onEnd].value }
 	}
 }

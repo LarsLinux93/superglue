@@ -24,6 +24,11 @@ The APC64 plays the SEQTRAK, on two pages: the seven drum tracks, and the synths
 - **Duplicate + Launch** stores what you hear as the section's next moment. Later changes don't alter it.
 - **Launch** plays the section's selected moment at the next bar, or at another point set with Shift + track button. The display counts down to it.
 - **Holding Launch** shows the section's moments in the right-most column. **Overview** shows all of them, to choose, replace, clear and undo.
+- **Shift + Launch 5** saves the whole sound of the project: mixer, patterns, mutes, sound settings, effects and tempo. **Undo + Launch 5** brings it back, whatever happened since. Pressed again, it brings back the state saved before that.
+- **Saving also imports the SEQTRAK's scenes** if there are no moments yet: scenes 1 and 2 become section 1, scenes 3 and 4 section 2, and so on, with the levels of that time.
+- **Moments and saved states** are kept for each project until the box restarts superglue.
+- **Loops:** in Overview, hold one moment and press another. All moments between them play in order, each for its length. Tap the one that plays to stay on it, or launch anything else to leave the loop.
+- **Length:** in Overview, hold a moment and turn the encoder: automatic, or 1 to 128 bars. With Shift it moves by single bars. Automatic is as long as the longest pattern that can be heard.
 - **Fixed** makes levels glide to the new moment instead of jumping.
 
 **Movements** are recorded from the strips of an armed track, and repeat every 1, 2, 4 or 8 bars. They belong to the setting and not to the strip, and each moment has its own.
@@ -50,7 +55,7 @@ Those that grow do so up to the next launch, or for one bar. Pumping needs a com
 
 **The level of the whole mix** is on column 7 of the synth page, as long as the visualizer runs. The height is the level, 6 dB per pad. The colours show what it is made of: orange for bass, green for mids, cyan for highs. The top pad blinks white when it clips.
 
-**Mute and Solo on the master** (button 7 on the synth page): Mute switches off the first three master effects, Solo leaves only the kick and the bass. The bass is every synth with a sound from the category Bass, otherwise SYNTH1.
+**Mute and Solo on the master** (button 7 on the synth page): Mute switches off the first three master effects, Shift + Mute sets them to neutral (dry, or Beat Repeat and Vinyl Break switched off) and ends their movements, Solo leaves only the kick and the bass. The bass is every synth with a sound from the category Bass, otherwise SYNTH1.
 
 **Master punch-ins** play the values of the master strips in time with the beat, whatever effects are loaded. They are buttons 5 to 8 of the punch-in row, four on each page. While one is held, the track buttons set its rate, from 8 bars to 1/32, and it remembers that until the box restarts.
 

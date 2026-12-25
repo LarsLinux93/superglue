@@ -19,7 +19,7 @@ Patterns {
 	*new { |seqtrak, isPlaying| ^super.newCopyArgs(seqtrak, isPlaying).init }
 	init {
 		lost = IdentityDictionary.new;
-		seqtrak.onAnswer = { |address, data| if(answers.notNil and: { wanted.includes(address) }) { answers[address] = data } }
+		seqtrak.onAnswer = seqtrak.onAnswer.addFunc({ |address, data| if(answers.notNil and: { wanted.includes(address) }) { answers[address] = data } })
 	}
 
 	// What was put aside on a track: the newest first.
@@ -122,6 +122,7 @@ Patterns {
 			} { |e| e.reportError; result = \unread };
 			if(live) { if(this.isOwnBack(t).not) { result = \unequal } } { if(away) { this.select(t, now) } };
 			answers = nil; own = nil; tooMany = false; busy = nil;
+			seqtrak.read([this.param(t, "pattern_" ++ (slot + 1) ++ "_step")]);    // it may have another length now
 			done.value(result)
 		}.fork(SystemClock)
 	}

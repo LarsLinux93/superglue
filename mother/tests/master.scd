@@ -96,17 +96,31 @@ var ticks = { |n| n.do { x.tick } };
 		// Stopped in the middle of it
 		while { x.get(knob) < 0 } { x.tick }; sim.turn("/seqtrak/live/playing", 0); 0.05.wait; x.tick; 0.02.wait; check.("stopping ends it", [x.get(knob), mem.("master_effect/3/parameter/1")], [-1, 0]);
 		sim.turn("/seqtrak/live/playing", 1); 0.05.wait;
-		// They belong to a moment, also in its file.
+		// They belong to a moment.
 		{
-			var s = u.sections, dir = "/tmp/superglue-master-" ++ 100000.rand, y, loop = v.copyAll[knob], other, beat = x.onTick;
+			var s = u.sections, loop = v.copyAll[knob];
 			s.clear; s.storeAt(0, 1); v.removeTrack(14); check.("removed", [v.has(knob), x.get(knob)], [false, -1]); s.storeAt(0, 0);
 			s.quantum = 6; s.selected[0] = 1; s.launch(0); while { s.waiting.notNil } { x.tick }; check.("launched", v.copyAll[knob], loop);
 			s.selected[0] = 0; s.launch(0); while { s.waiting.notNil } { x.tick }; check.("another without", [v.has(knob), x.get(knob)], [false, -1]);
-			other = Surface(x, apc, {}, dir); settle.value; other.sections.moments[0][1] = s.moments[0][1]; other.sections.moves[0][1] = s.moves[0][1]; other.sections.save; other.free; x.onTick = beat;
-			y = Sections(x, u.mover, { false }, dir); y.movements = v; y.load; check.("from the file", y.moves[0][1] !? { |a| a.keys.detect { |p| p.path == '/master/knob/5' } !? { |p| a[p] } }, loop); y.free;
-			File.deleteAll(dir)
 		}.value;
 		press.(70)
+	}.value;
+
+	// Shift + Mute: neutral for good, and the knobs still work.
+	{
+		var fx = { |path| mem.("master_effect/" ++ path) }, shifted = { apc.noteOn(0, 120, 127); press.(70); apc.noteOff(0, 120); settle.value }, one = x.table.at("/seqtrak/master_effect/1/type");
+		press.(109);
+		[["1/parameter/10", 90], ["2/parameter/10", 100], ["3/parameter/1", 1], ["3/parameter/3", 1], ["3/parameter/2", 7]].do { |c| x.set("/seqtrak/master_effect/" ++ c[0], c[1]) };
+		u.movements.replace(IdentityDictionary[m.knobs[2] -> (60 ! 96)]); settle.value; 0.4.wait; settle.value;
+		apc.noteOn(0, 120, 127); press.(70); apc.noteOff(0, 120); check.("told", text.value, ["MASTER", "FX neutral"]); settle.value; 0.4.wait; settle.value;
+		check.("neutral", ["1/parameter/10", "2/parameter/10", "3/parameter/1", "3/parameter/3"].collect(fx), [1, 1, 0, 0]);
+		check.("the rest stays", [fx.("3/parameter/2"), fx.("1/parameter/1"), m.bypassed, u.movements.has(m.knobs[2])], [7, 30, false, false]);
+		// While a knob is held, it goes back to neutral.
+		x.set("/seqtrak/master_effect/1/parameter/10", 90); settle.value; 0.4.wait; settle.value;
+		u.layers.hold(m.knobs[0], \finger, 100); shifted.value; u.layers.release(m.knobs[0], \finger); settle.value; 0.4.wait; settle.value; check.("after letting go", fx.("1/parameter/10"), 1);
+		x.set(one, type.(\master1, "US COMBO")); settle.value; 0.5.wait; settle.value; apc.noteOn(0, 120, 127); press.(70); apc.noteOff(0, 120); check.("nothing neutral", text.value[1], "FX1 unchanged"); settle.value;
+		press.(70); check.("without Shift as before", m.bypassed, true); press.(70); check.("and back", m.bypassed, false);
+		x.set(one, type.(\master1, "SPX ROOM")); settle.value; 0.5.wait; settle.value; x.set("/seqtrak/master_effect/1/parameter/10", 31); x.set("/seqtrak/master_effect/1/parameter/1", 30); settle.value; 0.4.wait; settle.value; press.(108)
 	}.value;
 
 	// VJ

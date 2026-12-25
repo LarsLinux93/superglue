@@ -2,6 +2,7 @@
 //     x = Seqtrak.new; SeqtrakSimulator(x); SeqtrakOSC(x);
 SeqtrakSimulator {
 	var <seqtrak, <memory, <log, <>silent = false;
+	var <>scenes;    // 16 times 33 bytes, or empty
 	var <patterns, clipboard, cleared = 0;    // drums: step -> 7 bytes, others: a list of 8 bytes
 
 	*new { |seqtrak| ^super.newCopyArgs(seqtrak).init }
@@ -12,6 +13,7 @@ SeqtrakSimulator {
 			memory[p.address] = p.encode(case { p.isText } { "Sim" } { p.isEffectType } { seqtrak.table.slotTypes[p.slot].last } { p.value.min })
 		};
 		patterns = { |t| { if(t < 7) { IdentityDictionary.new } { List.new } } ! 6 } ! 11;
+		scenes = [] ! 16;
 		seqtrak.send = { |bytes| this.receive(bytes) };
 	}
 
@@ -33,6 +35,7 @@ SeqtrakSimulator {
 	note { |command, a, b, c, data|
 		var t = b & 15, address = a << 16 | (b << 8) | c, late = Main.elapsedTime - cleared > 0.01;
 		case
+		{ a == 16r71 and: { command == 16r30 } and: { b == 16r40 } } { this.answer(address, scenes[c]) }
 		{ a == 16r70 and: { command == 16r30 } } {
 			var step = if(t < 7) { this.selected(t)[c] };
 			if(t < 7) { this.answer(address, switch(b >> 4, 4, { step !? { step.keep(6) } ? [] }, 6, { step !? { [step[6]] } ? [] }, { [] })) }

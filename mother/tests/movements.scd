@@ -77,7 +77,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		{
 			var s = u.sections, store = { |n| apc.noteOn(0, 74, 127); press.(112 + n); apc.noteOff(0, 74) }, launch = { |n| press.(112 + n); while { s.waiting.notNil } { x.tick } };
 			var record = { |by| x.tick; apc.noteOn(0, 82, 127); apc.bend(0, 8000); apc.bend(0, 8000 + (by * 16383).asInteger); ticks.(12); apc.noteOff(0, 82) };
-			var filter = x.table.at("/seqtrak/track/1/sound/insertion_b/parameter/1"), one, two, dir = "/tmp/superglue-moves-" ++ 100000.rand, y;
+			var filter = x.table.at("/seqtrak/track/1/sound/insertion_b/parameter/1"), one, two;
 			press.(122); settle.value; m.removeTrack(1); x.set(vol, 100); s.clear; s.quantum = 6;
 			store.(0); launch.(0); record.(-0.2); check.("moves live", m.has(vol), true);
 			launch.(0); check.("not stored: launching again clears it", [m.has(vol), now.value, s.current], [false, 100, [0, 0]]);
@@ -96,11 +96,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 			s.remove(1, 0); check.("cleared", s.moves[1][0], nil); s.undoLast; check.("undone", s.moves[1][0][vol], two);
 			// A finger that stays on the strip during a launch
 			s.selected[1] = 0; down.(0); by.(0, -0.1); ticks.(3); s.launch(1, false); while { s.waiting.notNil } { x.tick }; check.("a running recording isn't taken along", m.isRecording(vol), false); lift.(0); check.("then the new moment moves", [m.copyAll[vol], now.value], [two, two.wrapAt(x.ticks)]);
-			// The file, read by another one that knows no values yet
-			y = Sections(x, u.mover, { true }, dir); y.movements = m; settle.value; 0.3.wait; y.moments[2][1] = s.moments[1][0]; y.moves[2][1] = IdentityDictionary[vol -> two, filter -> (300 ! 96)]; y.save; y.free;
-			y = Sections(x, u.mover, { true }, dir); y.movements = m; y.load; check.("saved", [y.moves[2][1][vol], y.moves[2][1][filter], y.moments[2][1]], [two, 300 ! 96, s.moments[1][0]]);
-			x.forget([filter]); m.replace(y.moves[2][1]); ticks.(1); settle.value; ticks.(2); check.("a setting nobody looked at", x.get(filter), 300); y.free;
-			File.deleteAll(dir)
+			x.forget([filter]); m.replace(IdentityDictionary[vol -> two, filter -> (300 ! 96)]); ticks.(1); settle.value; ticks.(2); check.("a setting nobody looked at", x.get(filter), 300)
 		}.value;
 		sim.turn("/seqtrak/live/project", 2); 0.1.wait; check.("another project", [m.has(vol), u.layers.isHeld(vol)], [false, false])
 	}.value;
