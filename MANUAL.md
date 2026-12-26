@@ -1,6 +1,6 @@
 # User manual
 
-You play the SEQTRAK with the APC64. The box between them needs no attention.
+You play the SEQTRAK, a groovebox, with the pads, strips and buttons of the APC64. The small box between them needs no attention. What the special words mean is under [Words](#words).
 
 [Start here](#start-here) · [Playing](#playing) · [Building a song](#building-a-song) · [Shortcuts](#shortcuts) · [Words](#words) · [If something is odd](#if-something-is-odd)
 
@@ -88,7 +88,7 @@ Arm a track, press Play and move a strip. The movement repeats every 1, 2, 4 or 
 
 ## Building a song
 
-A **moment** is a photo of the arrangement: pattern, mute, volume, pan, reverb and delay of all tracks, and the movements. A **section** has up to eight moments. The eight Launch buttons are the sections.
+A **moment** is a snapshot of all tracks: which patterns play, which tracks are muted, their volume, pan, reverb and delay, and the movements. A **section** is a part of the song, such as a verse, with up to eight moments. The eight Launch buttons are the sections.
 
 1. **Make it sound right**, then press **Duplicate + Launch**. The section has its next moment.
 2. **Tap Launch** to play a section. It comes in at the next bar.
@@ -173,7 +173,7 @@ A **moment** is a photo of the arrangement: pattern, mute, volume, pan, reverb a
 |---|---|
 | **Pattern** | Up to 8 bars of notes of one track. Lives on the SEQTRAK |
 | **Scene** | The SEQTRAK's own combination of patterns and mutes |
-| **Moment** | A photo of the arrangement, see above |
+| **Moment** | A snapshot of all tracks: patterns, mutes, volume, pan, reverb, delay and movements |
 | **Section** | Up to eight moments on one Launch button |
 | **Loop** | The moments of a section that play in order |
 | **Sequence** | Several sections in order, each with its loop and repeats |
