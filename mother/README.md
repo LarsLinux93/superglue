@@ -1,0 +1,45 @@
+# The interface
+
+Decides what the controls of the APC64 mean for the SEQTRAK. How to play it is in the [user manual](../MANUAL.md), and the rules it follows are in the [main README](../README.md#the-rules-of-the-interface).
+
+    u = Surface(x, apc, { |channel, note, velocity| ... });    // a Seqtrak, an APC64, and a function that plays notes
+
+| Class | What it does |
+|---|---|
+| `Surface` | Everything you touch and see: buttons, pads, strips, lights and display |
+| `Sections` | Sections, moments, loops, repeats, sequences, launches and glides, and the import of scenes |
+| `States` | Saves and restores the sound of a project |
+| `Movements` | Records how settings are moved and repeats that |
+| `Patterns` | Clears, brings back, copies and doubles patterns |
+| `Master` | The strips of the master and VJ channel, its mute, solo and reset |
+| `MasterPunches`, `PagePunches` | The punch-ins on the right and left half of the row |
+| `NoteRepeat` | Repeats held drum pads in time |
+| `Meter` | The level of the mix as a column of pads |
+| `Layers`, `Mover` | Who decides a setting, and moving it over time |
+
+## Who decides a setting
+
+`Layers` keeps the values that want the same setting on top of each other:
+
+1. **At the bottom, the normal value.** Strips, launches and glides change it. Moments and saved states only store this one.
+2. **Above it, a recorded movement.**
+3. **On top, whatever is held:** a finger on a strip with a movement, a mute button, a drum pad, a punch-in. The latest one wins.
+
+When something held ends, the value below comes back.
+
+## Good to know
+
+- **Time** is counted in ticks of the SEQTRAK's clock, 96 per bar. Lengths of moments are in steps, 16 per bar.
+- **Launches are sent about 40 ms early,** because the SEQTRAK decides on its next pattern shortly before the first note.
+- **At most eight settings move per tick,** so notes aren't held up.
+- **Lost messages:** a held setting is read back when it ends, and sent again up to four times.
+- **Don't remove entries from the front of a long `List`.** SuperCollider can lose others then. Use `SeqtrakQueue`, or build a new list.
+- **A project has 13,000 settings.** Whatever goes through all of them has to do it in small parts, see `Seqtrak.sift`.
+
+## Tests
+
+    mother/tests/run                          # simulated devices
+    LIMIT=90 mother/tests/run loops.scd       # one of the other files, with a time limit in seconds
+    mother/tests/run device.scd               # the real ones
+
+`loops` sections, saving and project changes, `movements`, `patterns`, `punches`, `master`, `meter`.

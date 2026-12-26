@@ -39,12 +39,12 @@ You receive these. If you send one, it counts as a touch, so a TouchOSC page can
 | `/apc64/display/show` | 1: this text, 0: the APC64's own menus |
 | `/apc64/display/light` | Colour. The APC64 also uses it for the root notes in its Note view |
 | `/apc64/view` | Switches to `session`, `note`, `chord`, `step` or `custom` |
+| `/apc64/drums` | 1: the Note button shows drum pads, 0: keys |
 
 - **Colours:** `off` `dimwhite` `grey` `white` `red` `orange` `yellow` `lime` `green` `mint` `teal` `cyan` `blue` `purple` `magenta` `pink`, or a number from 0 to 127 of Ableton's palette.
 - **How:** `dim10` `dim25` `dim50` `dim60` `dim75` `dim90` `full` (normal), `pulse16` `pulse8` `pulse4` `pulse2`, `blink24` `blink16` `blink8` `blink4` `blink2`, or a number from 0 to 15 in this order.
 
 `/apc64/watch PATH PATH ...`, `/apc64/reply_port` and asking for a single address work [as for the SEQTRAK](../seqtrak/README.md#messages), but without `*`. `/apc64/watch /apc64` shows everything. What you send isn't sent back to you.
-| `/apc64/drums` | 1: the Note button shows drum pads, 0: keys. |
 
 ## Good to know
 
@@ -53,7 +53,9 @@ You receive these. If you send one, it counts as a touch, so a TouchOSC page can
 - **In its own views** (all but `session` and `overview`) the APC64 needs the display for its settings. While `/apc64/display/show` is 1, its menus stay hidden.
 - **In Custom view** most buttons are silent.
 - **The view buttons and the project menu** stay with the APC64. Only the new view is reported.
-- **Shift** is an ordinary button here. What it does with others is up to the mother patch.
+- **Shift** is an ordinary button here, and most others arrive as usual while it is held. What they do together is up to the mother patch.
+- **Shift + scene 5 never arrives.** It is labelled Save, and the APC64 saves its own project then and says so on the display. Scene 6 (Save to) probably does the same.
+- **`session` and `overview`** share one button, which switches between the two.
 
 The messages come from the [apc64-control](https://github.com/esazhin/apc64-control) project's protocol description, partly read from Bitwig's extension.
 

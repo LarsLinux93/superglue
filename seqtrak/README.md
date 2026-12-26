@@ -29,7 +29,8 @@ For each watched parameter you receive its value, `/norm`, `/text` ("115 BPM", "
 - **The control you move only gets `/text` back**, so it doesn't jump. Everyone else gets everything.
 - **The device has the last word.** Each change is read back 0.3 s later, and if the SEQTRAK chose another value, that one is sent out.
 - **Effects:** setting `type` loads the new effect's values, names and ranges. An unused parameter has an empty name.
-- **Limits:** numbers are kept in their documented range. `/seqtrak/system` can only be read.
+- **Another project:** the SEQTRAK answers nothing for a while. Then patterns, mutes and volumes are read first, everything else that is watched next, and the rest is forgotten until someone asks. Reading never blocks notes, clock or controls.
+- **Limits:** numbers are kept in their documented range. `/seqtrak/system` can only be read, except `record_quantize_value`.
 - **Transport:** `/seqtrak/live/playing` and `/seqtrak/live/recording`, 1 or 0. It only records while it plays. `/seqtrak/project/tempo` is in BPM.
 
 ## Data
