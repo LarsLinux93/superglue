@@ -51,5 +51,8 @@ VisualizerMIDI {
 	// The eight controls of the VJ channel, CC 20 to 27
 	vj { |i, value| out !? { out.control(vjChannel, 20 + i, value) } }
 
+	// Presses one of the 32 pads that stay on in the visuals' Custom mode, 0 to 31. The next press switches it off.
+	pad { |number| out !? { out.noteOn(vjChannel, 16 + number, 127); out.noteOff(vjChannel, 16 + number, 0) } }
+
 	free { functions !? { functions.keysValuesDo { |type, f| MIDIIn.removeFuncFrom(type, f) } }; functions = nil }
 }

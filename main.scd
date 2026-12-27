@@ -20,6 +20,8 @@ APC64OSC(~apc64);
 ~visualizer.onLevel = { |value| ~surface.meter.level = value };
 ~visualizer.onBand = { |i, value| ~surface.meter.band(i, value) };
 ~surface.master.onVJ = { |i, value| ~visualizer.vj(i, value) };
+~surface.looks.onPad = { |number| ~visualizer.pad(number) };
+~surface.looks.onStrip = { |i, value| ~visualizer.vj(i, value) };
 ~surface.onPunch = { |number, on| ~visualizer.punch(number, on) };
 
 "superglue: % SEQTRAK addresses".format(~seqtrak.table.params.size).postln;

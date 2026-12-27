@@ -6,7 +6,7 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, watchSet, last, swipes, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale, <boost;
+	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale, <boost, <looks;
 	var padsHeld, padsUsed = false, undoUsed = false, <states;    // in Overview: the moments whose pads are held, the first one first
 	var <>silence;    // a function that ends all sounds at once
 	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 7 on the drum page, 8 to 15 on the other one
@@ -67,7 +67,10 @@ Surface {
 		// Column 7 of the synth page, the master, has no patterns.
 		meter = Meter.new;
 		meter.onChange = { if(page == 1 and: { this.sessionView }) { this.drawColumn(6) } };
-		meter.onReturn = { master.repeatVJ };
+		meter.onReturn = { master.repeatVJ; looks.current !? { |i| looks.pads(i) } };    // restarted visuals have all pads off
+		looks = Looks(master.vj);
+		looks.onSet = { |p, value| layers.set(p, value) };
+		looks.onGet = { |p| seqtrak.get(p) };
 		master.extras = { pagePunches.needs ++ boost.params };
 		master.onReady = { if(track == 14) { this.rebuild } };
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 });
@@ -90,7 +93,7 @@ Surface {
 	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { column + 8 } }
 	isTrack { |t| ^t.notNil and: { t < 12 } }    // the others have no patterns and notes
 	// Which buttons under the pads do something: Mute and Solo also on the master, Rec Arm everywhere but on the engine.
-	hasRow { |t| ^this.isTrack(t) or: { t.notNil and: { this.isDown("fixed").not } and: { if(row == \arm) { t != 13 } { t == 14 } } } }
+	hasRow { |t| ^this.isTrack(t) or: { t.notNil and: { this.isDown("fixed").not } and: { if(row == \arm) { t != 13 } { t == 14 or: { t == 15 and: { row == \mute } } } } } }
 	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
 	quantizeParam { ^seqtrak.table.at("/seqtrak/system/record_quantize_value") }
@@ -231,6 +234,7 @@ Surface {
 			};
 			^this
 		};
+		if(this.trackAt(column) == 15) { ^8.do { |row| apc.set("pad/" ++ (7 - row * 8 + column + 1) ++ "/light", if(row > 5) { [\off] } { [this.color(15), if(row == looks.current) { \full } { \dim10 }] }) } };
 		if(this.trackAt(column) == 14) { ^meter.lights.do { |light, row| apc.set("pad/" ++ (row * 8 + column + 1) ++ "/light", light) } };
 		8.do { |row|
 			apc.set("pad/" ++ (7 - row * 8 + column + 1) ++ "/light",
@@ -310,7 +314,7 @@ Surface {
 				bright = t !? { rowHeld.any { |h| h[\number] == (page * 8 + c) } }
 			};
 			if(row == \arm and: { fixed.not }) { bright = t !? { movements.armed.includes(t) or: { movements.isOn(t) } } };
-			if(fixed.not and: { #[mute, solo].includes(row) }) { bright = t !? { if(row == \mute) { if(t == 14) { master.bypassed.not } { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } } { if(t == 14) { master.alone } { solo == t } } } };
+			if(fixed.not and: { #[mute, solo].includes(row) }) { bright = t !? { if(row == \mute) { if(t > 13) { if(t == 14) { master.bypassed.not } { looks.current.notNil } } { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } } { if(t == 14) { master.alone } { solo == t } } } };
 			apc.set("track_control/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { if(row == \arm and: { fixed.not } and: { movements.armed.includes(t) }) { [\red, \full] } { [this.color(t), if(bright) { \full } { \dim10 }] } })
 		};
 		// It moves while a track is armed, so that isn't forgotten either.
@@ -459,6 +463,7 @@ Surface {
 		if(row == \punch) { ^this.punch(column) };
 		if(t.isNil) { ^this };
 		if(row == \arm) { ^this.armButton(t) };
+		if(t == 15) { looks.allOff; this.write("VJ", "all pads off"); this.titleLater; this.drawPads; ^this.drawRow };
 		if(t == 14 and: { row == \mute } and: { this.isDown("shift") }) { ^this.resetMaster };
 		if(t == 14) { rowHeld.add((column: column, switch: row, time: Main.elapsedTime)); ^this.masterSwitch(row) };
 		if(row == \solo and: { master.alone }) { this.masterSwitch(\solo) };
@@ -741,6 +746,14 @@ Surface {
 
 	// --- patterns ---
 
+	// The pads of the VJ column: a look for the visuals, with new values at every press.
+	lookPad { |slot|
+		if(slot > 5) { ^this };
+		looks.choose(slot);
+		this.write("VJ", looks.name); this.titleLater;
+		this.drawPads; this.drawRow
+	}
+
 	// A pad in Session view. Clear, Undo and Duplicate change what it does, and the two lowest rows only answer to Undo.
 	patternPad { |t, slot|
 		var shift = this.isDown("shift"), place = { |i| "P" ++ (i + 1) }, title = tracks[t - 1][0].asString, item;
@@ -997,6 +1010,7 @@ Surface {
 		switch(path[0].asSymbol,
 			\pad, {
 				t = this.trackAt(n % 8);
+				if(t == 15 and: { this.ourPads }) { ^this.lookPad(7 - (n div: 8)) };
 				if(this.isTrack(t) and: { this.ourPads }) { this.patternPad(t, 7 - (n div: 8)) }
 			},
 			\track, { if(this.lengths.notNil) { ^this.chooseLength(n) }; this.selectTrack(this.trackAt(n)) },

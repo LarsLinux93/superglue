@@ -34,7 +34,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	check.("lit at once", [light.("pad/57"), light.("pad/49")], [[9, \full], [9, \dim10]]);
 	settle.value;
 	check.("pattern message", sim.log.first.asArray, [0xF0, 0x43, 0x10, 0x7F, 0x1C, 0x0C, 0x30, 0x50, 0x0F, 0, 0xF7]);
-	1.6.wait; settle.value; sim.log.clear; press.(0, 6); press.(63, 6); settle.value; check.("free pads do nothing", sim.log.size, 0);
+	3.wait; settle.value; sim.log.clear; press.(0, 6); press.(63, 6); settle.value; check.("free pads do nothing", sim.log.size, 0);
 	0.4.wait; sim.turn("/seqtrak/track/1/pattern_select", 5); 0.1.wait;
 	check.("changed on the SEQTRAK", [light.("pad/17"), light.("pad/57")], [[9, \full], [9, \dim10]]);
 

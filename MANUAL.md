@@ -28,6 +28,21 @@ ENGINE does nothing yet. On the synth page, the pads of column 7 show the level 
 
 ## Playing
 
+### Looks for the visuals
+
+The upper six pads of the VJ column switch the visuals to a look. Each press turns on its own pads of Custom mode, turns off all others, and picks new values for the VJ strips. So press the same pad again for a variation.
+
+| Pad | Look |
+|---|---|
+| 1 | **Sparse**: only kick and percussion |
+| 2 | **Main**: all tracks, mirrored |
+| 3 | **Variation**: other colours, sweeping and swaying |
+| 4 | **Odd length**: echoes and copies in steps of 3, 5, 7 or 11 |
+| 5 | **Dense**: the wall fills up |
+| 6 | **Fill**: hard cuts, zooming with the kick |
+
+**VJ in the Mute row** turns all pads off, also those from Custom mode. The strips stay where they are.
+
 ### Patterns
 
 The upper six rows of pads are the six patterns of each track, pattern 1 at the top. The two lowest rows show what you cleared or replaced, and Undo brings it back.
@@ -68,7 +83,7 @@ Four buttons choose what it does. Then tap to switch, or hold to do it only for 
 
 | Button | The row |
 |---|---|
-| Mute | Mutes tracks. On MASTER: switches its effects off |
+| Mute | Mutes tracks. On MASTER: switches its effects off. On VJ: turns all pads of the visuals off |
 | Solo | Lets one track play alone. On MASTER: only kick and bass |
 | Rec Arm | Arms tracks, so that strip movements are recorded |
 | Clip Stop | Punch-in effects, only while you hold them |

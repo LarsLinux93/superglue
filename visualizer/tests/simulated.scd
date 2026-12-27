@@ -21,6 +21,7 @@ var check = { |what, value, expected|
 	MIDIIn.doNoteOnAction(1, 14, 3, 100); check.("the punch-ins' channel is theirs", sent.size, 0);
 	v.punch(8, true); v.punch(8, false); check.("punch-in", sent.asArray, [[\on, 14, 8, 127], [\off, 14, 8, 0]]); sent.clear;
 	v.knob(105, 40); v.knob(107, 40); v.vj(0, 5); v.vj(7, 127);
+	{ var before = sent.asArray; sent.clear; v.pad(0); v.pad(31); check.("pads", sent.asArray, [[\on, 14, 16, 127], [\off, 14, 16, 0], [\on, 14, 47, 127], [\off, 14, 47, 0]]); sent.clear; sent.addAll(before) }.value;
 	check.("knobs and VJ controls", sent.asArray, [[\control, 0, 105, 40], [\control, 14, 20, 5], [\control, 14, 27, 127]]); sent.clear;
 	// The level comes from its own port (source 3) only, and nothing from there is passed on.
 	{

@@ -46,8 +46,8 @@ var ticks = { |n| n.do { x.tick } };
 	// The page
 	u.selectPage(1); settle.value;
 	check.("track buttons", (1..8).collect { |i| light.("track/" ++ i)[1] }, [\full] ++ (\dim10 ! 7));
-	check.("mute row: the tracks and the master", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, true, true, false, true]);
-	check.("no patterns there", (5..8).collect { |i| light.("pad/" ++ (56 + i)) }, ({ [0, \full] } ! 4));
+	check.("mute row: the tracks, the master and the VJ channel", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, true, true, false, false]);
+	check.("no patterns there", (5..7).collect { |i| light.("pad/" ++ (56 + i)) }, ({ [0, \full] } ! 3));
 	press.(108); check.("arm row", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, false, true, false, false]);
 	check.("volume strips", [u.shown[4][1], u.shown[5], u.shown[6], u.shown[7]], [at.("usb_in/volume"), nil, nil, nil]);
 	sim.log.clear; press.(60); press.(4); check.("their pads do nothing", sim.log.count { |b| b[2] == 16 }, 0);
