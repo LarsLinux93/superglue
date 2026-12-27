@@ -46,6 +46,10 @@ Six buttons choose what the strips do. Press the same button again for its next 
 
 Select a track with the track buttons. MASTER, VJ and AUX/USB have their own strips on Channel Strip and Device. The master's only work while you touch them.
 
+**A strip moves a value from where it is,** wherever you touch it: up is more, down is less. The lower two thirds are for fine changes, the top third for big ones. **Turn the encoder** to change how fine: a lower number is finer at the bottom and faster at the top, 100% is the same everywhere. It starts at 70% after a restart.
+
+**Settings with a middle stop there,** such as pan, EQ gains and the LP-HP filter. One swipe along the whole strip takes them back to neutral. To go past it, lift your finger and swipe again. While a movement is recorded, they don't stop.
+
 ### Drum pads and keys
 
 Press **Note** to play the selected track. Synths and DX get keys. A drum gets 16 pads at the bottom left: the first plays it as it is, the others change it, more with each row.
@@ -119,6 +123,7 @@ A **moment** is a snapshot of all tracks: which patterns play, which tracks are 
 | **Undo + Launch 5** | Brings the saved sound back. Again: the one saved before |
 | **Left**, **Right** | Drum page, synth page |
 | **Shift + strip** | Finer |
+| **Encoder** | How fine the strips are, in Session View and Overview |
 | **Tempo + encoder** | Tempo |
 | **Tempo**, four taps or more | Tempo by tapping |
 | **Quantize + encoder** | How the SEQTRAK quantizes recordings |

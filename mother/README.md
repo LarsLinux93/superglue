@@ -10,6 +10,7 @@ Decides what the controls of the APC64 mean for the SEQTRAK. How to play it is i
 | `Sections` | Sections, moments, loops, repeats, sequences, launches and glides, and the import of scenes |
 | `States` | Saves and restores the sound of a project |
 | `Movements` | Records how settings are moved and repeats that |
+| `Swipe` | How a strip responds to a finger: the curve, and the stop in the middle |
 | `Patterns` | Clears, brings back, copies and doubles patterns |
 | `Master` | The strips of the master and VJ channel, its mute, solo and reset |
 | `MasterPunches`, `PagePunches` | The punch-ins on the right and left half of the row |

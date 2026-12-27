@@ -13,6 +13,7 @@ var text = { [asim.text[0], asim.text[1]] };
 var slide = { |i, from, to| apc.noteOn(0, 82 + i, 127); apc.bend(i, (from * 16383).asInteger); 5.do { |k| apc.bend(i, (from + (to - from * (k + 1) / 5) * 16383).asInteger) } };
 var lift = { |i| apc.noteOff(0, 82 + i) };
 { try {
+	Swipe.fine = 1; Swipe.reach = 1;    // strips move by exactly the distance, the curve has its own test: swipes.scd
 	(1..11).do { |t|
 		put.("/seqtrak/track/%/volume".format(t), 100); put.("/seqtrak/track/%/pan".format(t), 64);
 		put.("/seqtrak/track/%/pattern_select".format(t), t % 6)

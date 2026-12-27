@@ -4,7 +4,7 @@ Surface {
 	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns;
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
-	var <shown, shownSet, last, position, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
+	var <shown, shownSet, last, swipes, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
 	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale;
 	var padsHeld, padsUsed = false, undoUsed = false, <states;    // in Overview: the moments whose pads are held, the first one first
@@ -55,7 +55,7 @@ Surface {
 	*new { |seqtrak, apc, notes| ^super.newCopyArgs(seqtrak, apc, notes).init }
 
 	init {
-		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; position = nil ! 8; touched = false ! 8;
+		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; swipes = nil ! 8; touched = false ! 8;
 		held = IdentityDictionary.new; hits = IdentityDictionary.new; taps = List.new;
 		rowHeld = List.new; padsHeld = List.new; fingers = nil ! 8;
 		thrown = IdentityDictionary.new;
@@ -168,7 +168,7 @@ Surface {
 		var pages = this.pages, content, extra;
 		modePage = modePage.clip(0, pages.size - 1);
 		content = pages[modePage];
-		if(content[1..].collect { |s| s !? { s[1] } } != shown.collect { |s| s !? { s[1] } }) { position.fill(nil) };
+		if(content[1..].collect { |s| s !? { s[1] } } != shown.collect { |s| s !? { s[1] } }) { swipes.fill(nil) };
 		shown = content[1..];
 		this.drawTitle(content[0]);
 		// These decide which settings there are, or what they are called.
@@ -338,6 +338,17 @@ Surface {
 		if(p.isOwn) { ^v.centred };
 		if(p.path.asString.endsWith(effectB)) { ^true };
 		^v.kind == \pan or: { v.text(v.min).beginsWith("-") and: { v.text(v.max).asFloat > 0 } }
+	}
+
+	// The place from 0 to 1 where a setting does nothing, or nil if it has no such middle.
+	middle { |p|
+		var v;
+		if(this.isCentred(p).not) { ^nil };
+		v = seqtrak.valueOf(p);
+		if(p.isOwn) { ^0.5 };
+		if(p.path.asString.endsWith(effectB)) { ^if(v.max > 256) { v.norm(256) } };    // the filter is open
+		if(v.kind == \pan) { ^v.norm(64) };
+		^if(v.kind == \number) { v.norm((v.offset.neg / v.scale).round.asInteger) }
 	}
 
 	drawStrip { |i|
@@ -805,22 +816,29 @@ Surface {
 		};
 		if(padsHeld.notEmpty) { ^this.turnLength(steps) };
 		if(launchHeld.notNil) { ^this.turnRepeats(steps) };
-		if(apc.get('button/tempo') == [127] and: { tempo.notNil }) { turned = true; this.setTempo(tempo + steps) }
+		if(apc.get('button/tempo') == [127]) { if(tempo.notNil) { turned = true; this.setTempo(tempo + steps) }; ^this };
+		// On its own it sets how the strips respond. In its own views the APC64 needs the encoder for its menus.
+		if(apc.ownView.not) { Swipe.turn(steps); this.write("Strip curve", "fine " ++ (Swipe.fine * 100).round.asInteger ++ "%"); this.titleLater }
 	}
 
 	setTempo { |bpm| seqtrak.set(this.transport[2], bpm, this); this.showTempo }
 	showTempo { this.write("Tempo", seqtrak.text(this.transport[2]) ? "") }
 
-	// Moves the value from where it is. Shift makes it finer.
+	// Moves the value from where it is, see Swipe. Shift makes it finer.
 	slide { |i, finger|
-		var s = shown[i], before = last[i];
+		var s = shown[i], before = last[i], swipe;
 		last[i] = finger;
 		if(s.isNil or: { touched[i].not }) { ^this };
-		if(position[i].isNil) { position[i] = seqtrak.norm(s[1]); ^this };
+		if(swipes[i].isNil) { ^this.beginSwipe(i) };
 		if(before.isNil) { ^this };
-		position[i] = (position[i] + (finger - before * if(apc.get('button/shift') == [127]) { 0.2 } { 1 })).clip(0.0, 1.0);
-		this.move(i, s[1], position[i]);
+		swipe = swipes[i];
+		swipe.move(before, finger, if(apc.get('button/shift') == [127]) { 0.2 } { 1 }, movements.wants(s[1]));
+		this.move(i, s[1], swipe.place);
 		this.showValue(i)
+	}
+	beginSwipe { |i|
+		var p = shown[i] !? { |s| s[1] }, place = p !? { seqtrak.norm(p) };
+		swipes[i] = place !? { Swipe(place, this.middle(p)) }
 	}
 
 	// The normal value, unless the setting is being recorded or already has a movement: then the finger only holds it.
@@ -847,8 +865,8 @@ Surface {
 
 	touch { |i, on|
 		if(on.not) { this.letFinger(i) };
-		touched[i] = on; last[i] = nil; position[i] = nil;
-		if(on) { shown[i] !? { |s| position[i] = seqtrak.norm(s[1]) }; this.showValue(i) } { this.titleLater }
+		touched[i] = on; last[i] = nil; swipes[i] = nil;
+		if(on) { this.beginSwipe(i); this.showValue(i) } { this.titleLater }
 	}
 
 	// A held note ends on the track where it began.

@@ -50,6 +50,7 @@ These keep it predictable, and every new function has to follow them.
 - **A column is a track.** The pads, the buttons around them and the volume strips in one column all belong to the same track.
 - **Tap to change, hold to borrow.** Tap Mute, and the track stays silent. Hold it, and the track is back when you let go.
 - **Values never jump.** A strip moves a value from where it is, wherever you touch it.
+- **Neutral is always one swipe away.** Settings with a middle, such as pan, stop there until you swipe again.
 - **Buttons keep their meaning.** Shift is for finer steps or a second function, Duplicate stores or copies, Clear removes, and Undo brings back.
 - **Your hand comes first.** If you move a volume while it glides, the glide lets go of it.
 
