@@ -3,6 +3,7 @@
 //
 // Dependants get: update(seqtrak, \value, param, raw, source). source is whatever was given to set,
 // or \device. Changes of an effect type also announce its parameters again, as their meaning changes.
+// Also: update(seqtrak, \sound, track) when a track gets another sound, and \loading, true or false, around another project.
 Seqtrak {
 	classvar <>gap = 0.004, <>timeout = 0.5, <>settle = 0.3;
 	var <table, <>send, values, writes, reads, readSet, waiting, written, texts, running = false, reloads, expected, readBacks, due, guarded;
@@ -305,7 +306,7 @@ Seqtrak {
 	started { ticks = -1 }
 
 	// A new sound on one track.
-	program { |channel| if(channel < 11) { this.reload("/seqtrak/track/" ++ (channel + 1)) } }
+	program { |channel| if(channel < 11) { this.changed(\sound, channel + 1); this.reload("/seqtrak/track/" ++ (channel + 1)) } }
 
 	// These values may be out of date: read what is shown somewhere, forget the rest.
 	// Many knob messages in a row lead to one reading, shortly after the last.

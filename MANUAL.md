@@ -40,7 +40,7 @@ Six buttons choose what the strips do. Press the same button again for its next 
 |---|---|
 | Volume, Pan | One strip for each column |
 | Sends | Reverb, then delay |
-| Channel Strip | Of the selected track: filter, resonance, reverb, delay, then the three main controls of its insert effect |
+| Channel Strip | Of the selected track: filter, resonance, reverb, delay, then the three main controls of its insert effect, and Boost on the drums |
 | Device | Sound of the selected track, then more sound |
 | Off | Nothing |
 
@@ -49,6 +49,8 @@ Select a track with the track buttons. MASTER, VJ and AUX/USB have their own str
 **A strip moves a value from where it is,** wherever you touch it: up is more, down is less. The lower two thirds are for fine changes, the top third for big ones. **Turn the encoder** to change how fine: a lower number is finer at the bottom and faster at the top, 100% is the same everywhere. It starts at 70% after a restart.
 
 **Settings with a middle stop there,** such as pan and the filter on Channel Strip. One swipe along the whole strip takes them back to neutral. To go past it, lift your finger and swipe again. While a movement is recorded, they don't stop.
+
+**Boost** pushes the EQ of a drum to what suits it, for example more depth and click for the kick. At the bottom the sound is as in its patch. What the patch cuts stays cut, what it raises is raised further. It gets louder too. Another sound starts at 0 again. **Pull it down before you save the project on the SEQTRAK,** otherwise the boosted EQ is saved.
 
 ### Drum pads and keys
 

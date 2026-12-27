@@ -4,9 +4,9 @@ Surface {
 	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns;
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
-	var <shown, shownSet, last, swipes, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
+	var <shown, shownSet, watchSet, last, swipes, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale;
+	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale, <boost;
 	var padsHeld, padsUsed = false, undoUsed = false, <states;    // in Overview: the moments whose pads are held, the first one first
 	var <>silence;    // a function that ends all sounds at once
 	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 7 on the drum page, 8 to 15 on the other one
@@ -29,7 +29,7 @@ Surface {
 		];
 		// Per page: a title, then [name, path below sound] for each strip. nil: not used.
 		strips = IdentityDictionary[
-			// The three main controls of the insert effect come between these, see channelPage. Strip 8 is kept for Boost.
+			// The three main controls of the insert effect come between these, see channelPage. Strip 8 of the drums is Boost.
 			\channel -> ["Channel strip", ["Filter", effectB], ["Resonance", "insertion_b/parameter/2"],
 				["Reverb", "reverb_send"], ["Delay", "variation_send"]],
 			\sound -> ["Sound", ["Attack", "aeg_attack_time"], ["Decay", "aeg_decay_time"],
@@ -51,7 +51,7 @@ Surface {
 	*new { |seqtrak, apc, notes| ^super.newCopyArgs(seqtrak, apc, notes).init }
 
 	init {
-		shown = nil ! 8; shownSet = IdentitySet.new; last = nil ! 8; swipes = nil ! 8; touched = false ! 8;
+		shown = nil ! 8; shownSet = IdentitySet.new; watchSet = shownSet; last = nil ! 8; swipes = nil ! 8; touched = false ! 8;
 		held = IdentityDictionary.new; hits = IdentityDictionary.new; taps = List.new;
 		rowHeld = List.new; padsHeld = List.new; fingers = nil ! 8;
 		thrown = IdentityDictionary.new;
@@ -62,13 +62,13 @@ Surface {
 		layers = Layers(seqtrak); mover = Mover(layers);
 		movements = Movements(layers, { seqtrak.get(this.transport[0]) == 1 });
 		movements.onChange = { this.drawRow; 8.do { |i| this.drawStrip(i) } };
-		master = Master(seqtrak, layers);
+		master = Master(seqtrak, layers); boost = Boost(seqtrak, layers);
 		punches = MasterPunches(master, layers); pagePunches = PagePunches(seqtrak, layers, mover, master);
 		// Column 7 of the synth page, the master, has no patterns.
 		meter = Meter.new;
 		meter.onChange = { if(page == 1 and: { this.sessionView }) { this.drawColumn(6) } };
 		meter.onReturn = { master.repeatVJ };
-		master.extras = { pagePunches.needs };
+		master.extras = { pagePunches.needs ++ boost.params };
 		master.onReady = { if(track == 14) { this.rebuild } };
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 });
 		patterns = Patterns(seqtrak, { seqtrak.get(this.transport[0]) == 1 });
@@ -78,7 +78,7 @@ Surface {
 		sections.onLand = { this.endPunches };
 		sections.onChange = { |landed| this.drawLaunch; if(landed.notNil and: { this.mayCount(landed) } and: { sections.queued.isNil }) { this.showLanded(landed) } };
 		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); punches.tick(count); pagePunches.tick; mover.tick; movements.tick(count); this.countdown };
-		watcher = { |p| shownSet.includes(p) };
+		watcher = { |p| watchSet.includes(p) };    // one set, as this is asked for every setting of a new project
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this); apc.addDependant(this);
 		this.rebuild; this.drawAll
@@ -123,8 +123,8 @@ Surface {
 		}
 	}
 
-	// The filter, the sends and the insert effect of a track.
-	channelPage { ^this.soundPage(\channel) ++ (1..3).collect { |n| this.insertStrip(n) } ++ [nil] }
+	// The filter, the sends and the insert effect of a track, and Boost on the drums.
+	channelPage { ^this.soundPage(\channel) ++ (1..3).collect { |n| this.insertStrip(n) } ++ [boost.at(track) !? { |p| ["Boost", p] }] }
 
 	// What one of the SEQTRAK's three sliders moves in the loaded insert effect, moved directly: so it has its real name
 	// and range. Several delay times stay together. Of other settings that share a slider only the main one is used.
@@ -175,10 +175,12 @@ Surface {
 		).collect { |path| this.param(track, "sound/" ++ path) } };
 		if(track == 14) { extra = (1..3).collect { |n| seqtrak.table.at("/seqtrak/master_effect/" ++ n ++ "/type") } };    // for the names
 		if(track < 8) { extra = extra ++ this.padParams(track) };    // the drum pads need them at once
+		if(track < 8 and: { mode == \channel }) { extra = extra ++ boost.paramsOf(track) };    // and Boost these
 		shownSet = IdentitySet.newFrom(
 			(1..11).collect { |t| [this.param(t, "pattern_select"), this.param(t, "mute")] }.flat
 			++ this.groupTracks.collect { |t| [this.filterType(t), this.filter(t)] }.flat ++ [this.solo, this.quantizeParam] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect { |s| s[1..] }.flat
 		);
+		watchSet = shownSet.copy.addAll(boost.watched);
 		seqtrak.read(shownSet.asArray);
 		8.do { |i| this.drawStrip(i) }
 	}
@@ -926,12 +928,14 @@ Surface {
 	}
 
 	update { |object, what, a, b, c|
-		if(what == \loading) { ^this.showLoading(a) };
+		if(what == \loading) { if(a) { boost.newProject } { boost.loaded }; ^this.showLoading(a) };
+		if(what == \sound) { ^boost.newSound(a) };
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
 			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; rowHeld.select { |h| h[\switch].notNil }.do { |h| rowHeld.remove(h) }; this.drawRow };
 			layers.changedElsewhere(a, b, c);
 			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
+			boost.arrived(a);
 			this.valueChanged(a)
 		} { this.input(a.asString.split($/), b[0], b) }
 	}

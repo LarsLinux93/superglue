@@ -58,10 +58,10 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	// Channel strip: one page with filter, sends and what the SEQTRAK's three sliders move in the insert effect.
 	press.(125); settle.value;
 	check.("channel strip", [text.value, u.shown.collect { |s| s !? { s[0] } }], [["KICK", "Channel strip"],
-		["Filter", "Resonance", "Reverb", "Delay", "Dry/Wet Balance", "Reverb Time", "LPF Cutoff Frequency", nil]]);
+		["Filter", "Resonance", "Reverb", "Delay", "Dry/Wet Balance", "Reverb Time", "LPF Cutoff Frequency", "Boost"]]);
 	apc.noteOn(0, 82, 127); check.("filter open", text.value, ["Filter", "open"]); lift.(0);
 	apc.noteOn(0, 87, 127); check.("real name and value", text.value, ["Reverb Time", x.text(x.table.at("/seqtrak/track/1/sound/insertion_a/parameter/1"))]); lift.(5);
-	check.("strip 8 is dark", light.("strip/8"), [0, \bar]);
+	check.("Boost at 0", [light.("strip/8"), apc.get("strip/8/show")], [[9, \bar], [0.0]]);
 	press.(125); settle.value; check.("only one page", apc.get("display/2"), ["Channel strip"]);
 	{
 		var type = "/seqtrak/track/1/sound/insertion_a/type", set = { |name| sim.turn(type, x.table.slotTypes[\single].detect { |r| x.table.effectName(r) == name }); settle.value };

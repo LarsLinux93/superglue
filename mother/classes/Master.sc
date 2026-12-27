@@ -114,7 +114,8 @@ Master {
 		this.ask(gaps)
 	}
 	ask { |gaps|
-		if(seqtrak.pending == 0) {
+		// Not while it opens a project: these would then come before what plays.
+		if(seqtrak.pending == 0 and: { seqtrak.isLoading.not }) {
 			gaps = gaps.select { |p| (asked[p] ? 0) < 5 }.keep(48);
 			gaps.do { |p| asked[p] = (asked[p] ? 0) + 1 };
 			seqtrak.read(gaps)
