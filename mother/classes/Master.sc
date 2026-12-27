@@ -15,6 +15,7 @@ OwnParam : SeqtrakParam {
 			.setOwn(track, false, if(centred) { 64 } { 0 }, action)
 	}
 	setOwn { |argTrack, argMomentary, argRest, argAction| track = argTrack; momentary = argMomentary; rest = argRest; action = argAction }
+	setRest { |raw| rest = raw }
 	isOwn { ^true }
 	// Makes it known by its path, at rest.
 	addTo { |seqtrak| seqtrak.table.add(this); seqtrak.store(this, rest) }

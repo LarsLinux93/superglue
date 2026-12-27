@@ -5,9 +5,9 @@
 //     cut:    left alone
 //     flat:   the values below. Its frequency can be moved, as nobody hears that of a flat band
 // All of it is held above the patch's own values, see Layers.
-Boost {
+Boost : SoundStrips {
 	classvar <>table, <>more = 4;    // more: dB for a raised band without a value in the table
-	var <seqtrak, <layers, <controls, bands, <watched, resting, waiting;    // watched: its settings, which have to be read again when they may have changed
+	var <controls, bands, <watched;    // watched: its settings, which have to be read again when they may have changed
 
 	*initClass {
 		// For each drum track: low, mid and high, as [Hz, dB] with the strip at its top.
@@ -26,18 +26,21 @@ Boost {
 	*new { |seqtrak, layers| ^super.newCopyArgs(seqtrak, layers).init }
 
 	init {
+		super.init;
 		bands = table.collect { |row, i|
 			#[low, mid, high].collect { |b, k|
 				var at = { |n| seqtrak.table.at("/seqtrak/track/%/sound/3bandeq_%_%".format(i + 1, b, n)) }, freq = at.("frequency"), v = row[k];
 				(freq: freq, gain: at.("gain"), hz: v !? { this.nearest(freq, v[0]) }, db: v !? { v[1] })
 			}
 		};
-		watched = IdentitySet.newFrom(this.params); resting = Set.new; waiting = Set.new;
+		watched = IdentitySet.newFrom(this.params);
 		controls = table.collect { |row, i| OwnParam("/boost/" ++ (i + 1), i + 1, false, "%", { this.apply(i + 1) }).addTo(seqtrak) }
 	}
 
 	// The control of a track, or nil
 	at { |t| ^if(t <= controls.size) { controls[t - 1] } }
+	tracks { ^(1..controls.size) }
+	stripsOf { |t| ^[controls[t - 1]] }
 	params { ^bands.flat.collect { |b| [b[\freq], b[\gain]] }.flat }
 	paramsOf { |t| ^bands[t - 1].collect { |b| [b[\freq], b[\gain]] }.flat }
 
@@ -73,35 +76,5 @@ Boost {
 	releaseBand { |b| layers.release(b[\gain], \boost); layers.release(b[\freq], \boost) }
 	release { |t| bands[t - 1].do { |b| this.releaseBand(b) } }
 
-	// A setting has arrived that something may have waited for.
-	arrived { |p|
-		if(waiting.isEmpty or: { watched.includes(p).not }) { ^this };
-		waiting.copy.do { |t| if(this.paramsOf(t).includes(p) and: { this.paramsOf(t).every { |x| seqtrak.get(x).notNil } }) { this.apply(t) } }
-	}
-
-	// Another sound: the patch before is gone, so nothing goes back there. The new one starts at 0, unless a movement goes on.
-	// Until its own values can be read, nothing is changed.
-	newSound { |t|
-		if(this.at(t).isNil) { ^this };
-		this.leave(t);
-		SystemClock.sched(0.25, { if(seqtrak.isLoading.not) { this.begin(t); seqtrak.read(this.paramsOf(t)) }; nil })
-	}
-	// The same for all tracks, while another project is opened.
-	newProject { controls.size.do { |i| this.leave(i + 1) } }
-	// The SEQTRAK is asked for all watched settings then, those that play first.
-	loaded { controls.size.do { |i| this.begin(i + 1) } }
-
-	leave { |t|
-		var p = this.at(t), list = this.paramsOf(t);
-		resting.add(t); waiting.remove(t);
-		list.do { |x| layers.drop(x) };
-		seqtrak.unexpect(list);
-		if(layers.isHeld(p)) { layers.set(p, 0) } { seqtrak.store(p, 0) }
-	}
-	begin { |t|
-		if(resting.includes(t).not) { ^this };
-		seqtrak.forget(this.paramsOf(t));    // Only now: gaps are read at once, before what plays
-		resting.remove(t);
-		if(seqtrak.get(this.at(t)) > 0) { waiting.add(t) }
-	}
+	arrived { |p| if(watched.includes(p)) { super.arrived(p) } }
 }

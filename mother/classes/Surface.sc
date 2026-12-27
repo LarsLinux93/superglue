@@ -6,7 +6,7 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, watchSet, last, swipes, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale, <boost, <looks, <groups;
+	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale, <boost, <macros, <looks, <groups;
 	var padsHeld, padsUsed = false, undoUsed = false, <states;    // in Overview: the moments whose pads are held, the first one first
 	var <>silence;    // a function that ends all sounds at once
 	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 7 on the drum page, 8 to 15 on the other one
@@ -29,7 +29,7 @@ Surface {
 		];
 		// Per page: a title, then [name, path below sound] for each strip. nil: not used.
 		strips = IdentityDictionary[
-			// The three main controls of the insert effect come between these, see channelPage. Strip 8 of the drums is Boost.
+			// The three main controls of the insert effect come between these, see channelPage. Strip 8 is Boost.
 			\channel -> ["Channel strip", ["Filter", effectB], ["Resonance", "insertion_b/parameter/2"],
 				["Reverb", "reverb_send"], ["Delay", "variation_send"]],
 			\sound -> ["Sound", ["Attack", "aeg_attack_time"], ["Decay", "aeg_decay_time"],
@@ -69,6 +69,8 @@ Surface {
 		meter.onChange = { if(page == 1 and: { this.sessionView }) { this.drawColumn(this.columnOf(14)) } };
 		meter.onReturn = { master.repeatVJ; looks.restore };    // restarted visuals have all pads off
 		groups = Groups(seqtrak, layers, { |key, raw, f| master.spaced(key, raw, f) });
+		macros = Macros(seqtrak, layers, { |key, raw, f| master.spaced(key, raw, f) });
+		macros.onChange = { |t| this.newMacros(t) };
 		looks = Looks(master.vj);
 		looks.onSet = { |p, value| layers.set(p, value) };
 		looks.onGet = { |p| seqtrak.get(p) };
@@ -129,8 +131,8 @@ Surface {
 		}
 	}
 
-	// The filter, the sends and the insert effect of a track, and Boost on the drums.
-	channelPage { ^this.soundPage(\channel) ++ (1..3).collect { |n| this.insertStrip(n) } ++ [boost.at(track) !? { |p| ["Boost", p] }] }
+	// The filter, the sends and the insert effect of a track, and Boost on the drums and on our own synth sounds.
+	channelPage { ^this.soundPage(\channel) ++ (1..3).collect { |n| this.insertStrip(n) } ++ [(boost.at(track) ?? { macros.boost(track) }) !? { |p| ["Boost", p] }] }
 
 	// What one of the SEQTRAK's three sliders moves in the loaded insert effect, moved directly: so it has its real name
 	// and range. Several delay times stay together. Of other settings that share a slider only the main one is used.
@@ -160,9 +162,16 @@ Surface {
 			\pan, { [this.mixer("pan", "pan")] },
 			\sends, { [this.mixer("reverb", "sound/reverb_send"), this.mixer("delay", "sound/variation_send")] },
 			\channel, { [this.channelPage] },
-			\device, { [this.soundPage(\sound), this.soundPage(this.kind)] },
+			\device, { macros.page(track) !? { |p| [p] } ?? { [this.soundPage(\sound), this.soundPage(this.kind)] } },
 			{ [["Strips off"] ++ (nil ! 8)] }
 		)
+	}
+
+	// Another sound on a synth track: its strips can be others.
+	newMacros { |t|
+		if(shown.isNil) { ^this };
+		if(t == track and: { #[channel, device].includes(mode) }) { swipes.fill(nil); ^this.rebuild };
+		watchSet = watchSet.copy.addAll(macros.watched)
 	}
 
 	rebuild {
@@ -185,7 +194,7 @@ Surface {
 			(1..11).collect { |t| [this.param(t, "pattern_select"), this.param(t, "mute")] }.flat
 			++ this.groupTracks.collect { |t| [this.filterType(t), this.filter(t)] }.flat ++ [this.solo, this.quantizeParam] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect { |s| s[1..] }.flat
 		);
-		watchSet = shownSet.copy.addAll(boost.watched);
+		watchSet = shownSet.copy.addAll(boost.watched).addAll(macros.watched);
 		seqtrak.read(shownSet.asArray);
 		8.do { |i| this.drawStrip(i) }
 	}
@@ -952,14 +961,14 @@ Surface {
 	}
 
 	update { |object, what, a, b, c|
-		if(what == \loading) { if(a) { boost.newProject } { boost.loaded }; ^this.showLoading(a) };
-		if(what == \sound) { ^boost.newSound(a) };
+		if(what == \loading) { if(a) { boost.newProject; macros.newProject } { boost.loaded; macros.loaded }; ^this.showLoading(a) };
+		if(what == \sound) { macros.newSound(a); ^boost.newSound(a) };
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
 			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; groups.forget; rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; rowHeld.select { |h| h[\switch].notNil }.do { |h| rowHeld.remove(h) }; this.drawRow };
 			layers.changedElsewhere(a, b, c);
 			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
-			boost.arrived(a);
+			boost.arrived(a); macros.arrived(a);
 			this.valueChanged(a)
 		} { this.input(a.asString.split($/), b[0], b) }
 	}

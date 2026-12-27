@@ -1,0 +1,503 @@
+# Made by mother/tools/sounds.py. A line can be added by hand: only name, category and one tag are needed.
+# name, category, tag 1, tag 2, layers in their order, safe: strip:percent above which it gets much louder,
+# Boost: steps for low, mid and high gain and the volume
+Aether Pump	Pad	Endless	Sway	main;second		10;5;-13;-16
+Air Raid Practice	Lead	Hoover	Tide	main;second;sub		12;4;-13;-17
+Alarm Clock	Lead	303	Whip	main		2;-13;14;2
+Alien Postcard	Lead	Odyssey	Orbit	main;second		16;1;-13;-19
+All Machines On	Pad	Endless	Swarm	main;second		16;-3;-10;-24
+Alpine Horn	Lead	Hoover	Canyon	main;second;sub		14;2;-13;-21
+Amber	Lead	Model D	Loose	main;second		14;2;-12;-19
+Angle Grinder	Bass	MS-20	Shred	main;extra;noise		-13;5;11;2
+Angle Of Attack	Lead	Screecher	Bone	main;second;sub;noise		-7;-5;16;4
+Antenna	Lead	Theremin	Booth	main;second		12;4;-13;-17
+Aquarium Glass	Pad	Prophet	Breathe	main;second		-12;5;11;5
+Ash Cloud	Pad	Granules	Soot	main;second;noise		16;-7;-5;-22
+Assembly Line	Pad	Trancegate	Rust	main;second		7;-13;9;-5
+Attic Fan	Bass	101	Flutter	main;second;sub;noise		-2;16;-11;-10
+Avalanche Layer	Pad	Stacked	Meltdown	main;second;upper		-2;-10;16;5
+Bad Signal	Lead	MS-20	Broken	main;noise		-1;-12;16;-5
+Bad Wiring	Bass	MS-20	Broken	main;extra;noise	2:72	-13;0;15;13
+Bakelite	Pad	Mellotron	Soot	main;second;noise		16;-6;-7;-21
+Ballpoint	Bass	Pro-One	Knock	main;second;extra		5;-13;12;-8
+Barbed Wire	Lead	303	Rust	main		4;-13;12;-1
+Basement Tape	Bass	Dubplate	Worn	main;sub;extra		13;-13;4;-21
+Bass Cabinet	Bass	Roller	Concrete	main;sub;noise		16;-5;-7;-26
+Bath Duck	Bass	Rubber	Hallway	main;extra		-10;16;-3;-2
+Battery Acid	Bass	303	Scorch	main		-11;-2;16;7
+Bent Rail	Bass	Reese	Warped	main;second;sub		16;1;-13;-30
+Bent Reel	Pad	Mellotron	Seasick	main;second;noise		1;15;-12;-21
+Big Door	Bass	Model D	Granite	main;second;sub		-7;-5;16;8
+Black Forest	Bass	Taurus	Timber	main;second;sub		14;2;-13;-13
+Black Ice	Bass	Reese	Rigid	main;second;sub		16;-6;-7;-29
+Black Monday	Bass	Monolith	Throb	main;second;sub		6;-13;10;-9
+Black Tide	Pad	Dread	Churn	main;second;noise		14;3;-13;-24
+Blast Door	Bass	Donk	Scorch	main;extra		-6;-7;16;6
+Blue Terminal	Pad	PPG	Rigid	main;second		-6;-6;16;17
+Boat Engine Prayer	Pad	Endless	Molten	main;second		-9;-4;16;-1
+Boiler Suit	Lead	Oberheim	Grit	main;second		16;-4;-9;-8
+Bone Orchestra	Pad	Dread	Rust	main;second;noise		2;-13;14;-1
+Bonfire Of The Tapes	Pad	Slowburn	Meltdown	main;second		-9;-5;16;9
+Brass Knuckle	Lead	Model D	Granite	main;second;sub		16;-11;-1;-14
+Brass Plate	Pad	Oberheim	Knock	main;second		-13;5;11;14
+Broken Escalators	Bass	Monolith	Broken	main;second;sub		3;-13;13;7
+Broken Fax	Bass	Odyssey	Broken	main;second		-9;-4;16;8
+Broken Glass Beach	Pad	Granules	Loose	main;second;noise		-13;9;6;4
+Broken Kettle	Lead	MS-20	Rust	main;noise	2:80;4:92	-3;-9;16;4
+Broken Radiator	Pad	Prophet	Grit	main;second		2;-12;14;1
+Broken Shutter	Pad	Trancegate	Broken	main;second		5;12;-13;-19
+Broken Speaker Cone	Lead	G-Funk	Grit	main;second		-12;12;4;-11
+Broken String Machine	Pad	Solina	Broken	main;second		-12;1;15;16
+Bronze Age	Bass	Odyssey	Timber	main;second;sub		-8;-4;16;11
+Brutalist Choir	Lead	Oberheim	Concrete	main;second;sub		10;6;-13;-17
+Bus Lane	Bass	Juno	Tap	main;second;sub		-1;16;-13;-17
+Bus Shelter	Pad	Juno	Hallway	main;second		-9;-4;16;-4
+Cable Car	Lead	Prophet	Loose	main;second		14;2;-13;-20
+Can Opener	Lead	Hard Sync	Shred	main;second	2:99	-12;3;13;-3
+Carbon Copy	Lead	Oberheim	Dust	main;second		16;-7;-6;-15
+Card House	Lead	JP-8000	Loose	main;second		-12;0;16;8
+Cardboard Box	Bass	Pro-One	Paper	main;second;sub;extra		5;10;-13;-17
+Carousel	Lead	Prophet	Seasick	main;second		-11;16;-2;-2
+Carpet Cleaner	Lead	Hoover	Shred	main;second;extra;sub		13;3;-12;-13
+Cassette Organist	Pad	Mellotron	Dust	main;noise		8;-12;8;-11
+Cathedral Cleaner	Lead	Hoover	Cathedral	main;second;extra;sub		14;2;-13;-21
+Cathedral Floor	Bass	Taurus	Cathedral	main;second;sub		11;5;-12;-21
+Cathedral Of Mouths	Pad	Formant	Cathedral	main;second		-1;-12;16;8
+Ceiling Fan	Pad	Juno	Flutter	main;second		-6;-7;16;11
+Cellar Bird	Lead	MS-20	Cellar	main		16;1;-12;-21
+Cellar Spider	Bass	303	Cellar	main;sub		7;9;-13;-16
+Cement Works	Bass	Monolith	Grit	main;second;extra;sub		-9;-3;16;13
+Chainmail	Bass	Reese	Rust	main;second;sub		-11;-3;16;16
+Channel One	Lead	Dub Siren	Granite	main;sub		15;1;-12;-21
+Cheap Thrill	Lead	Hoover	Dust	main;second		16;0;-13;-20
+Choir Practice Drunk	Pad	Formant	Drunken	main;second		-1;16;-13;-18
+Chrome Finger	Lead	101	Scorch	main;second;sub		-4;-8;16;7
+Chrome Goose	Bass	Odyssey	Flick	main;second		-13;3;12;18
+Chrome Rim	Lead	G-Funk	Rigid	main;second		-13;6;10;2
+Cinder Choir	Lead	Theremin	Soot	main		6;10;-12;-12
+Cinema Exit	Lead	Oberheim	Fog	main;second		2;13;-13;-14
+Clay Oven	Pad	Oberheim	Clay	main;second;sub		-5;16;-7;-9
+Cloakroom Ticket	Lead	303	Drunken	main	4:87	16;-8;-5;-8
+Closing Credits	Pad	Prophet	Concrete	main;second;sub		-12;15;1;-2
+Cloud Shadow	Pad	Slowburn	Feather	main;second;sub		-11;-2;16;19
+Coal Barge	Bass	Roller	Soot	main;sub;noise		7;9;-13;-13
+Coal Gas	Bass	303	Soot	main;sub		8;9;-13;-18
+Coastline	Pad	Slowburn	Tide	main;second;upper		-5;-8;16;18
+Cold Solder	Bass	MS-20	Cellar	main;noise;sub		-12;16;-2;-11
+Cold Tea	Lead	Prophet	Paper	main;second;sub		16;-10;-2;-7
+Commuter	Lead	101	Rigid	main;second;sub	4:88	2;-12;14;9
+Compost	Pad	Stacked	Worn	main;second;upper		-13;10;5;16
+Compton Express	Lead	G-Funk	Sway	main;second		-13;11;4;1
+Concrete Curtain	Pad	Trancegate	Concrete	main;second;sub		16;-3;-10;-20
+Concrete Flute	Lead	MS-20	Paper	main;sub;noise		16;-1;-11;-22
+Concrete Mixer	Bass	808	Meltdown	main;extra		2;-13;14;1
+Conveyor	Bass	Rubber	Rigid	main;second		12;-13;5;-18
+Conveyor Dust	Pad	Granules	Rigid	main;second;noise		16;-2;-11;-26
+Copper Choir	Pad	Overtones	Warped	main;second		16;0;-13;-21
+Copper Hand	Lead	Theremin	Press	main		-12;7;9;4
+Copper Kettle	Lead	Model D	Clay	main;second;sub		5;12;-13;-5
+Copper Roof	Pad	Juno	Worn	main;second		16;-5;-9;-28
+Copper Snake	Lead	MS-20	Molten	main;noise		16;-10;-3;-1
+Copper Tooth	Bass	303	Knock	main;extra		-12;3;13;22
+Copper Wire	Bass	Odyssey	Loose	main;second		-7;16;-5;6
+Copy Machine Choir	Pad	Trancegate	Dust	main;second	1:92;3:95	-11;-1;16;9
+Cracked Vase	Pad	Juno	Broken	main;second		-13;2;14;14
+Crocodile Translator	Lead	Talkbox	Swarm	main;second		16;-11;-3;-7
+Crooked Nail	Bass	Pro-One	Broken	main;second		2;-13;14;-4
+Curtain Fire	Pad	Solina	Rust	main;second		-13;7;8;11
+Data Loss	Pad	PPG	Broken	main;second		16;-4;-9;-26
+Deep Freeze	Bass	Dubplate	Rigid	main;sub		16;-7;-6;-28
+Dentist	Lead	MS-20	Shred	main;noise	2:85	-13;2;14;-4
+Dial Tone Diva	Lead	Talkbox	Dust	main;second		3;12;-13;-17
+Didgeridoo Turbine	Pad	Overtones	Granite	main;second;sub		11;6;-13;-16
+Diesel	Bass	Taurus	Churn	main;second;extra		-12;1;15;7
+Diving Bell	Bass	Snarl	Throb	main;second;sub		16;-3;-9;-27
+Dogfight	Bass	Reese	Shred	main;second;sub		-10;-3;16;11
+Domino Day	Pad	Trancegate	Bounce	main;second		8;8;-12;-13
+Door Policy	Bass	Donk	Granite	main;sub;extra		-4;-8;16;8
+Double Glazing	Pad	Stacked	Fog	main;second;upper		-11;16;-2;-4
+Drain Pipe	Bass	303	Grit	main;extra		-12;5;11;-5
+Drill Hall	Pad	Oberheim	Hangar	main;second		11;5;-13;-19
+Drive Through	Lead	Talkbox	Grit	main;second		3;12;-12;-15
+Drunk Uncle	Bass	Model D	Drunken	main;second;sub		-2;-11;16;6
+Dry Dock	Bass	101	Bone	main;second;sub;noise		-12;4;12;10
+Duck Whistle	Lead	Odyssey	Bounce	main;second		-11;16;-1;-19
+Dust Devil	Lead	Hoover	Swarm	main;second		-4;-8;16;6
+Elastic Band	Bass	Pro-One	Bounce	main;second		-12;16;0;-16
+Ember Bed	Pad	Slowburn	Molten	main;second		-1;-12;16;0
+Emergency Exit	Pad	Stacked	Knock	main;second;upper		-5;-9;16;11
+Empty Ballroom	Pad	Mellotron	Hangar	main;second;noise		8;8;-12;-19
+Empty Barrel	Bass	Donk	Hallway	main;extra		-8;-5;16;12
+Engine Oil	Bass	Roller	Molten	main;sub;noise		16;-4;-8;-16
+Erebus At Dawn	Pad	Endless	Breathe	main;second		16;-6;-8;-26
+Escalator	Bass	Roller	Rigid	main;sub;noise		7;-13;9;-11
+Fever Dream	Bass	101	Seasick	main;second;sub;noise		8;8;-12;-14
+Fever Pitch	Lead	Jupiter	Molten	main;second		-13;1;15;11
+Fever Ward	Lead	Hoover	Seasick	main;second		11;4;-13;-16
+Fire Exit	Bass	303	Shred	main;extra		-13;5;12;7
+Fire Hose	Bass	Rubber	Molten	main;second		-10;-3;16;1
+Fist	Bass	808	Knock	main;extra		5;11;-13;-10
+Flicker Noise	Pad	Granules	Flutter	main;second;noise		-9;-3;16;19
+Flight Of Stairs	Pad	Stacked	Churn	main;second;upper		-3;16;-10;-15
+Flower Pot	Bass	Donk	Clay	main;sub;extra	6:84	16;-9;-4;-10
+Fluorescent	Lead	JP-8000	Rigid	main;second		-8;-5;16;10
+Foghorn	Bass	Taurus	Fog	main;second;extra		16;-1;-12;-28
+Foot Pedal	Bass	Taurus	Loose	main;second;sub		16;-5;-8;-24
+Foundry At Four	Pad	Slowburn	Rust	main;second		11;-13;5;-11
+Frozen Lake	Pad	Solina	Tide	main;second		-12;6;10;9
+Funhouse Mirror	Bass	303	Warped	main		-13;4;12;9
+Fuse Box	Bass	MS-20	Scorch	main;noise		-13;-1;16;10
+Garden Gnome	Bass	Rubber	Nudge	main;second		9;7;-12;-16
+Garden Hose	Bass	101	Tap	main;second;sub;noise		-7;-6;16;6
+Garden Sprinkler	Lead	101	Flutter	main;second;sub		-5;-7;16;1
+Gate Nineteen	Bass	Roller	Flick	main;sub;noise		5;11;-13;-7
+Gearbox	Bass	Snarl	Grit	main;second;sub		-12;0;16;10
+Ghost Ferry	Lead	Theremin	Fog	main;second		16;-5;-8;-34
+Glacier Mint	Lead	JP-8000	Feather	main;second;sub		-8;-5;16;11
+Glass Bead	Lead	Prophet	Flick	main;second		-11;-2;16;4
+Glass Elevator	Bass	101	Hallway	main;second;sub;noise		-13;6;11;8
+Glass Fibre	Pad	PPG	Feather	main;second;sub		-7;-6;16;6
+Glass Harmonics	Pad	Overtones	Feather	main;second;sub		-13;2;14;17
+Glitter Cannon	Lead	JP-8000	Frenzy	main;second		-12;0;15;6
+Glossolalia	Pad	Formant	Warped	main;second		-10;-3;16;13
+Glow Worm	Lead	303	Breathe	main		9;7;-12;-17
+Grand Hotel	Bass	Monolith	Loose	main;second;sub		16;-1;-12;-20
+Grandfather	Lead	Model D	Timber	main;second;sub		-7;16;-6;-23
+Grandmother's Radio	Pad	Mellotron	Paper	main;sub;noise		-13;8;8;1
+Gravel Choir	Pad	Granules	Grit	main;second;noise		-6;-6;16;19
+Gravel Pit	Bass	Model D	Grit	main;second;sub		-12;4;12;-1
+Green Room	Lead	303	Hallway	main		16;-9;-4;1
+Greenhouse	Pad	Juno	Breathe	main;second		-13;2;13;16
+Grey Suit	Pad	Solina	Clay	main;second;sub		6;10;-12;-25
+Hail Storm	Pad	Jupiter	Frenzy	main;second;upper		-13;1;16;20
+Hall Of Fans	Pad	Trancegate	Hangar	main;second		11;5;-13;-27
+Halogen Snake	Bass	303	Whip	main		16;-6;-7;-18
+Hands Up Harry	Lead	JP-8000	Whip	main;second		-10;-3;16;11
+Hangar Queen	Bass	Model D	Hangar	main;second;sub		15;1;-13;-21
+Harbour Fog	Bass	Reese	Fog	main;second;sub		16;-4;-9;-28
+Hard Disk	Pad	PPG	Grit	main;second		-10;-3;16;11
+Harmonium Mass	Pad	Endless	Tide	main;second		-7;16;-6;7
+Heartbeat Of The Block	Pad	Trancegate	Throb	main;second		16;-1;-12;-25
+Heartburn	Bass	808	Scorch	main;extra;extra		6;-12;11;-9
+Heat Haze	Bass	Roller	Worn	main;sub;noise	5:99	5;-13;11;-5
+Heat Lamp	Lead	303	Molten	main	2:92	2;-13;14;0
+Helium Priest	Lead	Talkbox	Seasick	main;second		-12;14;1;-18
+Hidden Track	Pad	Jupiter	Dust	main;second;upper		13;-13;3;-16
+Hinge	Lead	Screecher	Haunted	main;second;noise		16;-11;-2;-10
+Hive	Bass	Reese	Swarm	main;second;sub		2;14;-12;-8
+Hologram Singer	Pad	Formant	Orbit	main;second		-2;16;-10;-13
+Hornet Nest	Bass	MS-20	Swarm	main;noise		-13;2;14;3
+Hot Air Balloon	Pad	Oberheim	Loose	main;second		7;8;-13;-17
+Hot Wax	Bass	Model D	Molten	main;second;sub		-6;-7;16;2
+Hourglass Falls	Pad	Granules	Tide	main;second;noise		10;6;-12;-17
+Howl In The Duct	Pad	Endless	Haunted	main;second		8;-13;7;-7
+Hydraulics	Lead	G-Funk	Bounce	main;second		-2;-10;16;6
+Ice Cream Dub	Lead	Dub Siren	Bounce	main;second		16;-6;-7;-24
+Ice Cream Van	Lead	101	Warped	main;second;sub		-11;-1;16;10
+Ice Palace	Pad	Solina	Hangar	main;second		-13;5;11;2
+Ice Rink Organ	Pad	Oberheim	Throb	main;second		-7;-6;16;15
+Iceberg	Bass	Monolith	Fog	main;second;sub;extra		16;-5;-8;-25
+Icepick	Lead	Hard Sync	Flick	main;second		-13;0;16;-5
+Ink Stain	Bass	101	Clay	main;second;sub;noise		6;10;-12;-14
+Insect Radio	Bass	Snarl	Swarm	main;second		-10;-2;16;15
+Iron Curtain	Bass	Odyssey	Concrete	main;second;sub		2;-13;14;0
+Jackhammer Sunday	Bass	Roller	Shred	main;sub;noise		-7;-6;16;9
+Jellyfish	Bass	Juno	Breathe	main;second;sub		1;15;-13;-10
+Junkyard Dog	Bass	Snarl	Shred	main;second;sub		-4;-8;16;4
+Kaleidoscope	Lead	Odyssey	Churn	main;second;extra		-12;14;3;-15
+Kennel Club	Bass	Snarl	Frenzy	main;second;sub		-13;10;6;1
+Kerosene	Bass	Juno	Grit	main;second;sub		-12;15;1;4
+Kettle Bell	Bass	MS-20	Knock	main;noise;sub		-12;5;11;0
+Kettle Orchestra	Lead	Screecher	Scorch	main;second;noise		-12;0;16;3
+Kingston Rain	Bass	Dubplate	Cellar	main;sub		9;7;-13;-16
+Klaxon	Lead	Odyssey	Concrete	main;second;sub		16;-2;-11;-21
+Kosmische Allee	Pad	Solina	Churn	main;second		-12;1;14;10
+Lab Mice	Bass	303	Swarm	main		-5;-7;16;11
+Lacquer	Lead	Jupiter	Clay	main;second;sub		12;4;-13;-7
+Larynx	Pad	Formant	Churn	main;second		12;3;-13;-15
+Last Bus Whistle	Lead	G-Funk	Worn	main;second		-10;-3;16;28
+Last Supper	Pad	Oberheim	Cathedral	main;second	1:90	13;3;-13;-21
+Late Checkout	Pad	Prophet	Loose	main;second		-10;16;-4;-8
+Latex	Bass	Rubber	Press	main;sub		16;-3;-10;-28
+Lava Lamp	Bass	Model D	Churn	main;second;sub		11;5;-12;-17
+Lead Boots	Bass	Taurus	Granite	main;second;sub		14;-13;3;-19
+Leather Jacket	Bass	Roller	Grit	main;sub;noise		-12;6;10;-2
+Lemon Peel	Lead	303	Flick	main		10;-13;6;2
+Lift Music	Pad	Prophet	Tide	main;second		1;14;-13;-13
+Lift Off	Pad	Slowburn	Whip	main;second		-13;8;9;12
+Lighthouse	Lead	Model D	Tide	main;second		11;6;-13;-16
+Lion Gate	Bass	Dubplate	Granite	main;sub		14;3;-13;-24
+Little Monster	Lead	MS-20	Flutter	main		-12;10;5;-3
+Loading Dock	Lead	Hoover	Granite	main;second;sub		14;2;-13;-19
+Long Exposure	Lead	101	Cathedral	main;second;sub		-7;16;-6;-8
+Long Goodbye	Bass	808	Fog	main;extra		16;-1;-12;-26
+Long Wave Radio	Pad	Overtones	Tide	main;second		-11;-2;16;8
+Loose Tooth	Bass	Rubber	Loose	main;second		12;4;-13;-21
+Lost Diver	Lead	Theremin	Seasick	main		1;16;-12;-4
+Low Rider Ghost	Lead	G-Funk	Loose	main;second		16;-4;-9;-21
+Low Tide Signal	Lead	Dub Siren	Tide	main		12;5;-12;-20
+Lunar Module	Pad	Slowburn	Orbit	main;second		-9;-4;16;8
+Magnetic North	Pad	PPG	Loose	main;second		7;8;-13;-14
+Marble Run	Bass	303	Rigid	main		-5;16;-9;-12
+Marble Staircase	Pad	Jupiter	Cathedral	main;second;upper		16;-4;-9;-26
+Marching Orders	Lead	Oberheim	Rigid	main;second	4:97	9;-12;7;-3
+Matryoshka	Pad	Stacked	Loose	main;second;upper		-12;11;5;13
+Melting Clock	Pad	Slowburn	Seasick	main;second		3;13;-13;-16
+Memory Foam	Bass	808	Velvet	main;sub;extra		16;-7;-6;-26
+Memory Implant	Pad	Replicant	Seasick	main;second;upper		7;8;-13;-16
+Meridian	Pad	Jupiter	Throb	main;second;upper		-13;11;5;17
+Metal Detector	Lead	Screecher	Whip	main;second;noise	2:83	-13;6;10;-9
+Midnight Generator	Pad	Endless	Rust	main;second		16;-11;-2;-16
+Milk Bar	Bass	Juno	Nudge	main;second;sub		9;7;-12;-17
+Milk Crate	Bass	Donk	Paper	main;extra;sub;extra		-8;-5;16;9
+Milky Quartz	Pad	Prophet	Feather	main;second;sub		-12;-2;16;27
+Moon Landing	Lead	Theremin	Orbit	main		16;-8;-5;-16
+Moped	Bass	Snarl	Flutter	main;second		-10;16;-3;0
+Morse Code	Lead	Dub Siren	Tap	main		1;15;-13;-18
+Morse Sunrise	Pad	Trancegate	Breathe	main;second		-12;6;10;8
+Moss	Pad	Granules	Velvet	main;second;noise;sub		6;10;-13;-16
+Motel Pool	Pad	Juno	Sway	main;second;sub		-13;4;11;9
+Moth Light	Lead	Oberheim	Flutter	main;second		-12;5;12;6
+Moth Wing	Bass	101	Loose	main;second;sub;noise		15;-13;1;-23
+Motorway	Bass	Reese	Throb	main;second;sub		16;-5;-7;-27
+Mudslide Preacher	Lead	Talkbox	Molten	main;second		16;-6;-7;-13
+Nail On Slate	Lead	Screecher	Shred	main;second;noise	2:73	-13;4;13;-3
+Neon Canal	Bass	Juno	Hallway	main;second;sub		-2;16;-10;-16
+Neon Fog Machine	Pad	Slowburn	Swarm	main;second;upper		-8;-4;16;13
+Neon Rain	Pad	Replicant	Swarm	main;second;upper		-6;16;-6;-19
+Neon Sign	Lead	Hard Sync	Flutter	main;second		-6;-6;16;4
+Night Bus	Bass	Reese	Sway	main;second;sub		4;12;-13;-10
+Night Ferry	Pad	Juno	Tide	main;second;sub		9;-13;7;-10
+Night Heron	Lead	Theremin	Sway	main;second		-10;16;-3;-8
+Night Nurse	Lead	101	Nudge	main;second;sub		1;15;-13;-22
+Night Orchestra	Pad	Solina	Granite	main;second;sub		16;1;-13;-26
+Night Shift	Bass	303	Throb	main		16;-1;-12;-26
+Night Swimming	Lead	G-Funk	Tide	main;second		15;0;-12;-19
+Nurse With Megaphone	Pad	Formant	Shred	main;second		-9;-4;16;17
+Observatory	Lead	Jupiter	Hangar	main;second		5;-12;12;-1
+Off-World Radio	Pad	Replicant	Dust	main;second;upper		4;11;-13;-12
+Office Plant	Bass	101	Paper	main;second;sub;noise		-13;0;16;11
+Oil Drum Gamelan	Pad	Overtones	Bounce	main;second		-13;6;10;0
+Old Fridge	Bass	808	Soot	main;extra;extra		16;-7;-6;-26
+Old Harbour	Pad	Oberheim	Worn	main;second		-12;16;-2;2
+Old Money	Bass	Model D	Velvet	main;second;sub;extra		16;-3;-10;-27
+Old Projector	Lead	Model D	Worn	main;second		-9;16;-4;-16
+Old Tractor	Bass	Taurus	Worn	main;second;extra		1;-12;15;-14
+Opera House	Pad	Jupiter	Hangar	main;second;upper		-13;7;9;13
+Oracle Machine	Pad	Formant	Haunted	main;second		7;9;-13;-14
+Origami	Lead	Prophet	Rigid	main;second	4:85	-12;0;16;6
+Overexposed	Pad	Oberheim	Scorch	main;second		-6;-7;16;8
+Oxide Creek	Bass	303	Worn	main		-13;9;7;-6
+Palm Trees In Rain	Lead	G-Funk	Fog	main		16;-4;-8;-18
+Panic Button	Lead	MS-20	Whip	main		-3;-10;16;6
+Paper Cut	Lead	Screecher	Flick	main;second;noise		-13;0;16;-4
+Paper Plane	Lead	101	Sway	main;second;sub		-9;16;-3;-14
+Paper Tiger	Lead	303	Paper	main;sub		-4;16;-9;-2
+Paper Unicorn	Pad	Replicant	Feather	main;second;sub;upper		-4;-10;16;22
+Parachute	Lead	Oberheim	Loose	main;second		6;10;-13;-17
+Parade Ground	Pad	Jupiter	Rigid	main;second;upper		-4;-9;16;5
+Parallel Fifths	Lead	Odyssey	Rigid	main;second		10;6;-13;-13
+Paris Metro	Pad	Solina	Tap	main;second		-12;-1;16;5
+Parrot	Lead	Screecher	Broken	main;second;noise	2:83	-13;2;13;-22
+Particle Collider	Pad	Granules	Shred	main;second;noise	2:92	-10;-4;16;7
+Party Whistle	Lead	Hoover	Bounce	main;second		3;-13;13;5
+Payphone	Bass	Pro-One	Booth	main;second		-13;4;12;6
+Phone Box	Lead	101	Grit	main;second;sub		-3;-10;16;-2
+Phoneme Rain	Pad	Formant	Swarm	main;second		-12;4;13;-3
+Pig Iron	Bass	MS-20	Granite	main;extra;noise;sub		-11;-2;16;2
+Ping Pong	Bass	Donk	Bounce	main;extra		-13;2;14;16
+Piston	Bass	Roller	Knock	main;sub;noise	5:93	7;-13;9;-12
+Pixel Rain	Pad	PPG	Frenzy	main;second;upper		-11;-2;16;-1
+Plastic Toy	Bass	Odyssey	Bounce	main;second		-13;7;10;6
+Pocket Watch	Bass	Roller	Tap	main;sub;noise	5:90	6;10;-13;-19
+Polaroid	Bass	Juno	Worn	main;second;sub		10;5;-13;-16
+Pollen	Pad	Granules	Feather	main;second;noise;sub		-9;-4;16;17
+Polyester Suit	Pad	Solina	Sway	main;second		-12;2;14;8
+Porcelain	Lead	Oberheim	Paper	main;second;sub	4:99	11;-12;5;-4
+Porch Light	Bass	Model D	Nudge	main;second;sub		6;9;-12;-11
+Postcard Edge	Lead	Hard Sync	Loose	main;second		-12;11;4;-13
+Postman	Bass	Donk	Knock	main;extra		-12;2;13;9
+Power Station	Bass	Monolith	Churn	main;second;sub		6;10;-13;-13
+Prayer Wheel	Pad	Formant	Throb	main;second		13;3;-13;-16
+Preacher	Lead	Model D	Press	main;second		7;-13;8;2
+Pressure Cooker	Pad	Slowburn	Scorch	main;second		-1;-12;16;0
+Pressure Drop	Lead	Dub Siren	Molten	main;sub		16;-9;-4;-12
+Pressure Valve	Bass	101	Press	main;second;sub;noise		7;9;-13;-12
+Quarry	Bass	808	Granite	main;sub;extra		13;3;-13;-20
+Quicksilver Tongue	Lead	303	Swarm	main		16;0;-13;-17
+Quintessence	Pad	Overtones	Press	main;second		11;4;-13;-10
+Radio Cassandra	Lead	303	Haunted	main	2:95	11;5;-12;-8
+Rain Cape	Bass	Juno	Feather	main;second;sub		-10;-4;16;21
+Rasta Tram	Lead	Dub Siren	Sway	main;second		16;-3;-10;-22
+Rattlesnake	Bass	MS-20	Flutter	main;noise		-13;7;8;2
+Rave Seagull	Lead	Screecher	Frenzy	main;second;noise	4:94	-2;-10;16;6
+Red Brick	Bass	808	Timber	main;sub;extra		16;-13;0;-28
+Red Carpet	Lead	Jupiter	Whip	main;second		-12;-1;16;14
+Requiem For A Relay	Pad	Dread	Cathedral	main;second;noise	1:91;3:86	16;-3;-10;-25
+Robot Barber	Lead	Talkbox	Flick	main;second		-12;2;14;-3
+Robot Funeral	Pad	Formant	Soot	main;second		16;-3;-10;-21
+Robot Knee	Bass	Donk	Flick	main;extra		-13;5;12;5
+Rockfall	Bass	Dubplate	Rust	main;sub		13;-13;3;-26
+Rolling Mill	Pad	Jupiter	Granite	main;second;sub;upper		16;0;-12;-24
+Rooftop Garden	Pad	Replicant	Breathe	main;second;upper		-13;12;3;2
+Rotor Blade	Bass	Reese	Flutter	main;second;sub		16;-4;-9;-29
+Royal Box	Pad	Jupiter	Velvet	main;second;sub;upper		6;10;-13;-17
+Rubber Glove	Bass	303	Bounce	main		-13;3;13;5
+Rubber Whistle	Lead	G-Funk	Warped	main;second		16;-8;-4;-17
+Rubble	Bass	808	Rust	main;extra		8;-13;8;-13
+Rust Belt	Bass	Model D	Rust	main;second;sub		-5;-8;16;9
+Rust Never Hurries	Pad	Slowburn	Dust	main;second		8;-13;8;-9
+Sand Clock	Pad	Granules	Swarm	main;second;noise		-6;-6;16;5
+Satellite Choir	Pad	PPG	Orbit	main;second		-4;16;-9;-18
+Satellite Dish	Bass	Odyssey	Orbit	main;second		-12;7;8;9
+School Of Frost	Pad	Mellotron	Haunted	main;second;noise	1:88;3:83	-12;0;16;12
+Scrapyard Dog	Lead	Dub Siren	Rust	main;second		16;-5;-8;-6
+Screen Burn	Pad	PPG	Meltdown	main;second		-13;-1;16;2
+Sea Fog	Pad	Juno	Fog	main;second;sub		2;14;-12;-15
+Sealed Letter	Lead	101	Velvet	main;second;sub		5;10;-12;-17
+Seance	Lead	Theremin	Warped	main		-12;13;4;-9
+Search Beam	Pad	Trancegate	Whip	main;second		14;2;-12;-20
+Second Winter	Pad	Prophet	Haunted	main;second		-13;11;6;2
+Sector Four	Pad	Replicant	Soot	main;second;upper		9;7;-13;-17
+Sediment	Pad	Stacked	Granite	main;second;sub;upper		6;-12;10;-7
+Seed Vault	Pad	Granules	Hangar	main;second;noise		16;0;-13;-23
+Selector	Lead	Dub Siren	Flutter	main		-8;16;-5;-7
+Series Of Twelve	Pad	Overtones	Rigid	main;second		9;7;-13;-21
+Seven Hundred Volts	Pad	Endless	Throb	main;second		16;-6;-6;-30
+Sharp Lawyer	Lead	Prophet	Knock	main;second		-11;-2;16;6
+Sharp Suit	Bass	Pro-One	Tap	main;second;sub		5;11;-13;-12
+Shoreline Shuffle	Pad	Granules	Bounce	main;second;noise		-6;-6;16;13
+Short Fuse	Bass	Pro-One	Scorch	main;second		-13;3;13;10
+Siege	Pad	Dread	Meltdown	main;second;noise	2:86	6;-13;10;-4
+Silver Thaw	Pad	Jupiter	Sway	main;second;upper		-9;-4;16;27
+Singing Rails	Pad	Overtones	Loose	main;second		-9;-4;16;15
+Siren Factory	Lead	Hard Sync	Meltdown	main;second;extra	2:98	-13;5;12;-4
+Sirens Of The A6	Pad	Endless	Frenzy	main;second		2;-13;14;-3
+Six Feet Of Water	Pad	Stacked	Seasick	main;second;upper		9;6;-13;-15
+Skyscraper	Bass	Monolith	Granite	main;second;sub		14;3;-13;-23
+Slap Fish	Bass	Rubber	Whip	main;second		-13;3;12;15
+Sleep Paralysis	Pad	Dread	Fog	main;second;noise		10;6;-13;-17
+Sleepwalker	Lead	Model D	Seasick	main;second		13;4;-13;-19
+Sleet	Pad	Trancegate	Feather	main;second;sub		-13;0;15;21
+Slipping Belt	Lead	Screecher	Rust	main;second;noise	2:97	-8;-4;16;6
+Slotted Light	Pad	Trancegate	Tide	main;second		-10;-3;16;10
+Slow Applause	Pad	Jupiter	Rust	main;second;upper		-2;16;-11;-7
+Slow Collision	Bass	Reese	Seasick	main;second;sub		13;3;-13;-21
+Slow Fireworks	Lead	JP-8000	Breathe	main;second		-12;1;15;17
+Slow Motion Riot	Pad	Endless	Churn	main;second		-13;11;5;-2
+Slow Scan	Pad	PPG	Tide	main;second;upper		-3;-10;16;10
+Slow Solvent	Bass	303	Molten	main;second	2:95	-12;1;15;3
+Slow Train	Pad	Slowburn	Loose	main;second		12;3;-13;-14
+Smoked Glass	Bass	Reese	Soot	main;second;sub		16;-7;-6;-18
+Snow Field Relay	Pad	Endless	Flutter	main;second		4;12;-12;-16
+Snow On The Line	Pad	Granules	Dust	main;second;noise		-1;-11;16;5
+Snowed In	Pad	Solina	Fog	main;second		8;8;-12;-16
+Soft Consonants	Pad	Formant	Velvet	main;second;sub		-4;16;-9;-18
+Solar Panel	Pad	Oberheim	Breathe	main;second		-2;16;-11;-15
+Soldering Iron	Lead	MS-20	Scorch	main;noise		-10;-3;16;3
+Something Below	Pad	Dread	Haunted	main;second;noise		12;5;-13;-21
+Sonar Field	Pad	Endless	Orbit	main;second		8;7;-13;-16
+Sound System Six	Lead	Dub Siren	Orbit	main		8;8;-13;-16
+Space Hopper	Bass	Rubber	Bounce	main;second	7:94	-4;16;-8;-22
+Speed Dial	Lead	Model D	Flick	main;second		16;-10;-3;-21
+Stained Glass	Lead	Prophet	Cathedral	main;second		-12;5;12;-4
+Stained Paper	Pad	Stacked	Dust	main;second;upper		11;-12;5;-13
+Standing Stones	Bass	Monolith	Cathedral	main;second;sub		11;4;-13;-20
+Stapler	Bass	Pro-One	Flick	main;second		-13;12;4;-2
+Static Garden	Pad	Granules	Sway	main;second;noise		-13;9;7;-2
+Steam Whistle	Bass	MS-20	Press	main;noise		-13;0;15;10
+Steel Drum Major	Lead	Jupiter	Knock	main;second		-9;-4;16;5
+Strawberry Cellar	Pad	Mellotron	Worn	main;noise		-12;8;8;-9
+Street Lamp	Lead	Odyssey	Hallway	main;second		1;16;-12;-18
+Strobe Tunnel	Pad	Trancegate	Frenzy	main;second		-11;-1;16;9
+Submarine Door	Bass	808	Cellar	main		16;-2;-10;-27
+Subtitles	Pad	Trancegate	Paper	main;second;sub		-4;16;-9;-4
+Sugar Crash	Lead	JP-8000	Meltdown	main;second		-10;-4;16;10
+Summer Rent	Bass	Juno	Sway	main;second;sub		-4;16;-9;-17
+Sunday Driver	Lead	Jupiter	Sway	main;second		-13;3;12;16
+Sunday Roast	Bass	Dubplate	Clay	main;sub;extra		10;7;-12;-19
+Sunday Vowels	Lead	Talkbox	Sway	main;second		-13;8;9;10
+Swamp Thing	Bass	Snarl	Molten	main;second;sub		-12;14;2;-7
+Switchboard	Pad	Stacked	Whip	main;second;upper		16;-5;-7;-22
+Talking Pipe	Bass	Snarl	Churn	main;second;sub		-13;1;15;11
+Tape Splice	Pad	Mellotron	Broken	main;noise	2:75	4;-12;13;-4
+Tar Paper	Bass	MS-20	Dust	main;noise;sub		-13;7;9;15
+Tar Pit	Pad	Slowburn	Granite	main;second;sub		-1;16;-11;-9
+Tarantula	Bass	Reese	Haunted	main;second;sub		16;0;-13;-24
+Tartarus Gate	Pad	Dread	Concrete	main;second;noise;sub		14;2;-13;-23
+Tear Down The Ceiling	Lead	G-Funk	Scorch	main;second		-12;3;13;2
+Tear Gas	Lead	303	Meltdown	main;extra		-2;-11;16;4
+Tears In Drizzle	Pad	Replicant	Haunted	main;second;upper		-13;14;2;6
+Tectonic	Bass	Taurus	Concrete	main;second;sub		16;-1;-12;-25
+Telegraph Pole	Lead	Theremin	Rigid	main;second		9;-13;7;-6
+Terraced Houses	Pad	Juno	Rigid	main;second		-10;-4;16;11
+Terrazzo	Lead	Jupiter	Hallway	main;second		-9;-4;16;11
+The Ninth Door	Pad	Dread	Broken	main;second;noise	2:96	-1;-13;16;-3
+Three Floors Up	Pad	Stacked	Hangar	main;second;upper		-10;16;-3;6
+Tibetan Substation	Pad	Overtones	Cathedral	main;second		3;-13;13;-4
+Tide Table	Bass	Taurus	Tide	main;second;sub		12;4;-12;-19
+Tin Foil Hat	Lead	303	Broken	main		6;-13;10;7
+Tin Tongue	Bass	303	Flick	main		-1;16;-11;2
+Tinnitus	Lead	Screecher	Grit	main;second;noise		-13;6;10;-5
+Toothpick	Lead	101	Tap	main;second;sub		0;-12;16;13
+Torn Poster	Lead	Hard Sync	Rust	main;second		2;-13;14;20
+Tourniquet	Lead	Oberheim	Scorch	main;second		-11;-1;16;8
+Traffic Island	Lead	Jupiter	Churn	main;second		-13;7;9;15
+Trampoline	Bass	Donk	Whip	main;extra	6:98	-12;9;6;-13
+Trap Door	Lead	Odyssey	Broken	main;second		5;11;-13;-18
+Trapeze	Lead	Oberheim	Bounce	main;second		16;-8;-4;-15
+Treadmill	Bass	Roller	Throb	main;sub;noise	5:97	-8;-4;16;1
+Tremor	Bass	Dubplate	Haunted	main;sub		16;-6;-7;-24
+Tuned Boiler	Pad	Overtones	Rust	main;second		10;-13;6;-11
+Tuning Fork	Lead	Odyssey	Bone	main;second;sub	4:98	1;-13;14;0
+Tunnel Vision	Bass	808	Hangar	main		16;-3;-10;-29
+Turbine	Lead	MS-20	Churn	main		-3;-10;16;-1
+Turnstile	Lead	JP-8000	Throb	main;second		-13;4;13;11
+Two Moons	Pad	Prophet	Canyon	main;second		9;7;-13;-16
+Two Mouths	Lead	Talkbox	Churn	main;second		-13;2;14;-2
+Two Tongues	Bass	Odyssey	Rust	main;second		-12;4;11;2
+Typewriter Ribbon	Pad	Prophet	Paper	main;second;sub		-13;1;15;6
+Tyre Fire	Bass	Snarl	Meltdown	main;second;sub		-6;-7;16;8
+Tyre Track	Lead	Hard Sync	Grit	main;second		-2;-11;16;8
+Tyrell Steps	Pad	Replicant	Cathedral	main;second;upper;extra		10;6;-13;-16
+Underground Announcement	Pad	Formant	Dust	main;second		16;-10;-4;-5
+Underground River	Bass	Roller	Tide	main;sub;noise		16;-7;-6;-30
+Undertow	Bass	Reese	Churn	main;second;extra;sub		16;-4;-8;-28
+Union Speaker	Lead	Talkbox	Press	main;second		8;9;-12;-14
+Unmarked Van	Pad	Dread	Soot	main;second;noise		11;5;-13;-16
+Vacuum Bag	Lead	Hoover	Churn	main;second;sub		16;-8;-4;-20
+Velcro	Lead	Jupiter	Tap	main;second		-6;-7;16;-11
+Velour	Lead	Prophet	Velvet	main;second;sub		4;11;-12;-18
+Velvet Hammer	Bass	Dubplate	Velvet	main;sub;extra		16;-3;-10;-27
+Velvet Rope	Bass	Juno	Velvet	main;second;sub		9;7;-12;-19
+Vending Machine	Pad	Prophet	Swarm	main;second		5;12;-12;-23
+Venetian Blinds	Pad	Trancegate	Rigid	main;second		12;4;-12;-20
+Ventriloquist	Pad	Formant	Press	main;second		8;8;-13;-14
+Voight Kampff	Pad	Replicant	Rigid	main;second;upper		14;-12;2;2
+Voltage Drop	Bass	303	Broken	main		4;-13;13;-22
+Vowel Movement	Pad	Formant	Sway	main;second		-13;9;7;-8
+Wall Of Sound System	Bass	Monolith	Hangar	main;second;sub		6;11;-12;-12
+Walnut Desk	Bass	Model D	Timber	main;second;sub		12;-12;3;-19
+Warehouse Alarm	Lead	Dub Siren	Meltdown	main;second		-5;-8;16;5
+Warehouse Dawn	Pad	Slowburn	Hangar	main;second		-9;-5;16;12
+Washing Line	Bass	Roller	Sway	main;second;sub;noise		-9;16;-4;-8
+Weather Vane	Lead	Hard Sync	Seasick	main;second		12;4;-13;-8
+Weekend House	Pad	Oberheim	Sway	main;second		-6;16;-7;-7
+Welder's Glove	Lead	Odyssey	Rust	main;second		-5;16;-8;-27
+Welding Mask	Lead	Model D	Scorch	main;second		-2;-11;16;6
+Wellington	Bass	Rubber	Tap	main;sub	7:98	10;6;-13;-19
+Wet Cement	Bass	303	Rust	main		-12;6;10;2
+Wet Floor	Bass	Donk	Cellar	main;extra		16;-2;-10;-25
+Whiplash	Bass	808	Whip	main		16;-6;-7;-23
+Whisper Network	Pad	Dread	Paper	main;second;noise;sub		16;0;-12;-5
+Wide Load	Bass	Reese	Concrete	main;second;sub		16;-4;-8;-26
+Widow's Walk	Lead	Theremin	Haunted	main		16;-7;-6;-20
+Wind Tunnel	Lead	JP-8000	Hangar	main;second		-12;2;14;5
+Winter Flute	Pad	Mellotron	Feather	main;sub;noise		5;-13;11;-8
+Wire Brush	Lead	Prophet	Grit	main;second		-12;5;10;-6
+Wobble Board	Bass	Dubplate	Throb	main;second;sub		2;-13;15;1
+Wool Blanket	Pad	Juno	Velvet	main;second;sub;noise		-6;16;-6;-7
+Wrong Number	Bass	Odyssey	Haunted	main;second		6;10;-13;-11
+Wrong Siren	Lead	Dub Siren	Broken	main		-6;-6;16;14
+Zip Tie	Bass	Pro-One	Whip	main;second		-10;-3;16;9
+Zipper Merge	Lead	Hard Sync	Whip	main;second		-5;-7;16;5

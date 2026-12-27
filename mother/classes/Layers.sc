@@ -1,6 +1,7 @@
 // Who decides a setting: at the bottom its normal value, above it whatever is held, by a key such as \pad.
 // A recorded movement lies directly above the normal value, below everything that is held.
 // When a held value is released, the one below comes back. Works on settings, whatever control moves them.
+// Instead of a value, a function can be held: it gets the value below and returns its own, so it adds to that.
 Layers {
 	var <seqtrak, base, over, sent;
 
@@ -17,8 +18,10 @@ Layers {
 		var list = over[p], i;
 		if(list.isNil) { ^seqtrak.get(p) };
 		i = list.detectIndex { |item| item[0] == key } ? list.size;
-		^if(i == 0) { base[p] } { list[i - 1][1] }
+		^this.upTo(p, i)
 	}
+	// The value of the lowest n of what is held
+	upTo { |p, n| var v = base[p]; over[p].do { |item, i| if(i < n) { v = item[1].value(v) } }; ^v }
 
 	// Changes the normal value. It is heard once nothing is held any more.
 	set { |p, raw| if(this.isHeld(p)) { base[p] = raw } { seqtrak.setNow(p, raw, this) } }
@@ -42,7 +45,7 @@ Layers {
 	// The held value becomes the normal one.
 	keep { |p, key|
 		var item = over[p] !? { over[p].detect { |i| i[0] == key } };
-		item !? { base[p] = item[1]; this.release(p, key) }
+		item !? { base[p] = item[1].value(base[p]); this.release(p, key) }
 	}
 
 	send { |p|
@@ -53,11 +56,16 @@ Layers {
 			seqtrak.setNow(p, raw, this);
 			// A lost message must not leave a held sound or effect behind.
 			if(["/sound/", "effect", "/dx/"].any { |s| p.path.asString.contains(s) }) { seqtrak.expect(p) }
-		} { sent[p] = seqtrak.setNow(p, over[p].last[1], this) }
+		} { sent[p] = seqtrak.setNow(p, this.upTo(p, over[p].size), this) }
 	}
 
 	// Someone else sets it from now on.
 	drop { |p| over.removeAt(p); base.removeAt(p); sent.removeAt(p) }
+
+	// Only this key ends, and nothing is sent: what was there is gone anyway.
+	forget { |p, key|
+		over[p] !? { |list| list.removeAllSuchThat { |i| i[0] == key }; if(list.isEmpty) { this.drop(p) } }
+	}
 
 	// Changed elsewhere while it is held: that is the new normal value. But not if it's only our own coming back,
 	// or what is there because our own got lost.
