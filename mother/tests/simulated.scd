@@ -55,21 +55,34 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	press.(124); settle.value; check.("reverb", u.shown[0][1].path, '/seqtrak/track/1/sound/reverb_send');
 	press.(124); settle.value; check.("delay", u.shown[0][1].path, '/seqtrak/track/1/sound/variation_send');
 
-	// Channel: EQ, then the insert effect with real names and values.
+	// Channel strip: one page with filter, sends and what the SEQTRAK's three sliders move in the insert effect.
 	press.(125); settle.value;
-	check.("EQ title", text.value, ["KICK", "EQ "]);
-	apc.noteOn(0, 84, 127); check.("gain in dB", text.value, ["Mid gain", "0.0 dB"]); lift.(2);
-	apc.noteOn(0, 83, 127); check.("frequency in Hz", text.value[1].endsWith("Hz"), true); lift.(1);
-	apc.noteOn(0, 88, 127); check.("filter open", text.value, ["LP-HP filter", "open"]); lift.(6);
-	press.(125); settle.value;
-	check.("insert title", text.value, ["KICK", "SPX HALL"]);
-	check.("insert names", u.shown.collect { |s| s !? { s[0] } },
-		["Reverb Time", "Diffusion", "Initial Delay", "HPF Cutoff Frequency", "LPF Cutoff Frequency", "Reverb Delay", "Density", "Dry/Wet Balance"]);
-	apc.noteOn(0, 85, 127); check.("name fits", text.value[0], "HPF Cutoff"); lift.(3);
-	put.("/seqtrak/track/1/sound/insertion_a/type", 0);
-	sim.turn("/seqtrak/track/1/sound/insertion_a/type", x.table.slotTypes[\single].detect { |r| x.table.effectName(r) == "VCM FLANGER" }); settle.value;
-	check.("follows a new effect", [u.shown[0][0], u.shown[7][0]], ["Speed", "Mix"]);
-	press.(125); settle.value; check.("back to EQ", apc.get("display/2"), ["EQ"]);
+	check.("channel strip", [text.value, u.shown.collect { |s| s !? { s[0] } }], [["KICK", "Channel strip"],
+		["Filter", "Resonance", "Reverb", "Delay", "Dry/Wet Balance", "Reverb Time", "LPF Cutoff Frequency", nil]]);
+	apc.noteOn(0, 82, 127); check.("filter open", text.value, ["Filter", "open"]); lift.(0);
+	apc.noteOn(0, 87, 127); check.("real name and value", text.value, ["Reverb Time", x.text(x.table.at("/seqtrak/track/1/sound/insertion_a/parameter/1"))]); lift.(5);
+	check.("strip 8 is dark", light.("strip/8"), [0, \bar]);
+	press.(125); settle.value; check.("only one page", apc.get("display/2"), ["Channel strip"]);
+	{
+		var type = "/seqtrak/track/1/sound/insertion_a/type", set = { |name| sim.turn(type, x.table.slotTypes[\single].detect { |r| x.table.effectName(r) == name }); settle.value };
+		var names = { u.shown[4..6].collect { |s| s !? { s[0] } } }, at = { |n| x.table.at("/seqtrak/track/1/sound/insertion_a/parameter/" ++ n) };
+		set.("VCM FLANGER"); check.("follows a new effect", names.value, ["Mix", "Speed", "Depth"]);
+		set.("CLASSIC COMPRESSOR"); check.("the main one of a shared slider", names.value, ["Ratio", "Threshold", "Output Level"]);
+		set.("CONTROL FILTER"); check.("filter before dry/wet", names.value[0].beginsWith("Cutoff"), true);
+		set.("DAMPER RESONANCE"); check.("no strip twice", names.value, ["Dry/Wet Balance", "Damper Control", nil]);
+		set.("DELAY LR"); check.("delay times together", u.shown[5][1..], [at.(1), at.(2)]);
+		[1, 2].do { |n| var v = x.valueOf(at.(n)); x.set(at.(n), v.unnorm([0.3, 0.5][n - 1])) }; settle.value;
+		slide.(5, 0.2, 0.4); check.("each from where it is", [1, 2].collect { |n| (x.norm(at.(n)) * 10).round.asInteger }, [5, 7]); lift.(5);
+		x.table.slotTypes[\single].do { |raw|
+			var name = x.table.effectName(raw), has;
+			x.store(x.table.at(type), raw);
+			has = (1..3).collect { |n| u.insertStrip(n) }.reject(_.isNil);
+			if(name.beginsWith("No Effect") or: { name.beginsWith("Thru") }) { if(has.notEmpty) { check.(name, has.size, 0) } } {
+				if(has.size < 3 and: { #["LP-HP FILTER", "DAMPER RESONANCE"].any { |n| n == name }.not }) { check.("three controls for " ++ name, has.size, 3) } }
+		};
+		check.("all insert effects tried", true, true);
+		set.("SPX HALL")
+	}.value;
 
 	// Device, and the other page.
 	press.(121); settle.value; check.("sound", u.shown.collect { |s| s !? { s[0] } }, ["Attack", "Decay", "Cutoff", "Resonance", "LFO", "LFO speed", nil, nil]);
@@ -78,7 +91,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	check.("other page", [u.track, light.("track/1"), light.("track/4"), light.("track/5")], [8, [45, \full], [57, \dim10], [29, \dim10]]);
 	press.(102); settle.value; press.(121); settle.value;
 	check.("DX sound", u.shown[2][0], "Mod amount");
-	press.(125); settle.value; check.("DX has no mid", [u.shown[2], light.("strip/3")], [nil, [0, \bar]]);
+	press.(125); settle.value; check.("DX has the same page", u.shown.keep(4).collect(_[0]), ["Filter", "Resonance", "Reverb", "Delay"]);
 
 	// The APC64 is told whether the track plays drums or keys.
 	check.("keys", apc.get("drums"), [0]);

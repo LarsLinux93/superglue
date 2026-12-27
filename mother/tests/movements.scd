@@ -72,7 +72,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		sim.turn("/seqtrak/live/playing", 1); 0.05.wait; down.(0); by.(0, 0.05); ticks.(900); lift.(0); check.("8 bars at most", m.length(vol), 768);
 		down.(0); by.(0, 0.1); ticks.(10); x.started; ticks.(5); lift.(0); check.("start in the middle", [m.isRecording(vol), m.length(vol)], [false, 768]);
 		// An effect setting
-		press.(125); settle.value; down.(6); by.(6, 0.2); ticks.(20); lift.(6); check.("effect setting", m.has(x.table.at("/seqtrak/track/1/sound/insertion_b/parameter/1")), true);
+		press.(125); settle.value; down.(0); by.(0, 0.2); ticks.(20); lift.(0); check.("effect setting", m.has(x.table.at("/seqtrak/track/1/sound/insertion_b/parameter/1")), true);
 		settle.value; 0.4.wait; settle.value; check.("the SEQTRAK has it", sim.memory[vol.address], [now.value]);
 		// Movements belong to their moment.
 		{

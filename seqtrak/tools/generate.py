@@ -123,8 +123,8 @@ for t in load('tables/effect_types.json')['types']:
     pl = t['param_list']
     types.append([t['msb'] << 7 | t['lsb'], clean(t['name']), '|'.join(fits), pl.get('single_master', -1), pl.get('send', -1)])
 write('effect_types.tsv', 'raw name slots list(single, master) list(send)', types)
-write('effect_parameters.tsv', 'list number name min max kind scale offset unit table labels allowed',
-      [[i, p['no'], clean(p['name'])] + value(p.get('values'), p['raw_range'], p.get('allowed'))
+write('effect_parameters.tsv', 'list number name min max kind scale offset unit table labels allowed sliders(1-3)',
+      [[i, p['no'], clean(p['name'])] + value(p.get('values'), p['raw_range'], p.get('allowed')) + [';'.join(map(str, p.get('default_slider') or []))]
        for i, l in enumerate(lists) for p in l['params']])
 
 # Labels of the tables that are used above.

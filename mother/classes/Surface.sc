@@ -27,15 +27,11 @@ Surface {
 			["variation_send", [0.07, 0.13, 0.22, 0.35]],
 			["filter_cutoff_frequency", [-0.27, -0.34, -0.41, -0.48]]
 		];
-		// Per track kind and page: a title, then [name, path below sound] for each strip. nil: not used.
+		// Per page: a title, then [name, path below sound] for each strip. nil: not used.
 		strips = IdentityDictionary[
-			\eq -> ["EQ", ["Low gain", "3bandeq_low_gain"], ["Low freq", "3bandeq_low_frequency"],
-				["Mid gain", "3bandeq_mid_gain"], ["Mid freq", "3bandeq_mid_frequency"],
-				["High gain", "3bandeq_high_gain"], ["High freq", "3bandeq_high_frequency"],
-				["LP-HP filter", effectB], ["LP-HP reso", "insertion_b/parameter/2"]],
-			\eqDX -> ["EQ", ["Low gain", "2bandeq_low_gain"], ["Low freq", "2bandeq_low_frequency"], nil, nil,
-				["High gain", "2bandeq_high_gain"], ["High freq", "2bandeq_high_frequency"],
-				["LP-HP filter", effectB], ["LP-HP reso", "insertion_b/parameter/2"]],
+			// The three main controls of the insert effect come between these, see channelPage. Strip 8 is kept for Boost.
+			\channel -> ["Channel strip", ["Filter", effectB], ["Resonance", "insertion_b/parameter/2"],
+				["Reverb", "reverb_send"], ["Delay", "variation_send"]],
 			\sound -> ["Sound", ["Attack", "aeg_attack_time"], ["Decay", "aeg_decay_time"],
 				["Cutoff", "filter_cutoff_frequency"], ["Resonance", "filter_resonance_width"],
 				["LFO", "lfo/box1_depth"], ["LFO speed", "lfo/speed"], nil, nil],
@@ -127,18 +123,18 @@ Surface {
 		}
 	}
 
-	// The settings of the loaded insert effect, with dry/wet always on strip 8 of the first page.
-	insertPages {
-		var used = (1..24).collect { |n| this.param(track, "sound/insertion_a/parameter/" ++ n) }
-			.select { |p| p.notNil and: { seqtrak.name(p).notEmpty } }.collect { |p| [seqtrak.name(p), p] };
-		var mix = used.detect { |u| u[0].containsi("dry/wet") or: { u[0] == "Mix" } };
-		var type = seqtrak.text(this.param(track, "sound/insertion_a/type")) ? "Insert";
-		if(mix.notNil) {
-			used.remove(mix);
-			used = used.keep(7) ++ (nil ! (7 - used.size).max(0)) ++ [mix] ++ used.drop(7)
-		};
-		if(used.isEmpty) { ^[[type] ++ (nil ! 8)] };
-		^used.clump(8).collect { |u| [type] ++ u.extend(8, nil) }
+	// The filter, the sends and the insert effect of a track.
+	channelPage { ^this.soundPage(\channel) ++ (1..3).collect { |n| this.insertStrip(n) } ++ [nil] }
+
+	// What one of the SEQTRAK's three sliders moves in the loaded insert effect, moved directly: so it has its real name
+	// and range. Several delay times stay together. Of other settings that share a slider only the main one is used.
+	insertStrip { |n|
+		var all = (1..24).collect { |k| this.param(track, "sound/insertion_a/parameter/" ++ k) }
+			.select { |p| p.notNil and: { seqtrak.valueOf(p) !? { |v| v.sliders.includes(n) } ? false } };
+		var main = all.reject { |p| #["Attack", "Release", "Side Chain", "Dry/Wet"].any { |w| seqtrak.name(p).contains(w) } };
+		if(main.isEmpty) { main = all };
+		if(main.isEmpty or: { n > 1 and: { seqtrak.valueOf(main[0]).sliders.includes(n - 1) } }) { ^nil };    // no strip twice
+		^[seqtrak.name(main[0])] ++ if(seqtrak.name(main[0]).beginsWith("Delay Time")) { main } { main.keep(1) }
 	}
 
 	// Channels 12 to 15 show the same on Channel strip and Device.
@@ -158,7 +154,7 @@ Surface {
 			\volume, { [this.mixer("volume", "volume")] },
 			\pan, { [this.mixer("pan", "pan")] },
 			\sends, { [this.mixer("reverb", "sound/reverb_send"), this.mixer("delay", "sound/variation_send")] },
-			\channel, { [this.soundPage(if(track == 10) { \eqDX } { \eq })] ++ this.insertPages },
+			\channel, { [this.channelPage] },
 			\device, { [this.soundPage(\sound), this.soundPage(this.kind)] },
 			{ [["Strips off"] ++ (nil ! 8)] }
 		)
@@ -181,7 +177,7 @@ Surface {
 		if(track < 8) { extra = extra ++ this.padParams(track) };    // the drum pads need them at once
 		shownSet = IdentitySet.newFrom(
 			(1..11).collect { |t| [this.param(t, "pattern_select"), this.param(t, "mute")] }.flat
-			++ this.groupTracks.collect { |t| [this.filterType(t), this.filter(t)] }.flat ++ [this.solo, this.quantizeParam] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect(_[1])
+			++ this.groupTracks.collect { |t| [this.filterType(t), this.filter(t)] }.flat ++ [this.solo, this.quantizeParam] ++ this.transport ++ extra ++ shown.reject(_.isNil).collect { |s| s[1..] }.flat
 		);
 		seqtrak.read(shownSet.asArray);
 		8.do { |i| this.drawStrip(i) }
@@ -826,28 +822,32 @@ Surface {
 
 	// Moves the value from where it is, see Swipe. Shift makes it finer.
 	slide { |i, finger|
-		var s = shown[i], before = last[i], swipe;
+		var s = shown[i], before = last[i];
 		last[i] = finger;
 		if(s.isNil or: { touched[i].not }) { ^this };
 		if(swipes[i].isNil) { ^this.beginSwipe(i) };
 		if(before.isNil) { ^this };
-		swipe = swipes[i];
-		swipe.move(before, finger, if(apc.get('button/shift') == [127]) { 0.2 } { 1 }, movements.wants(s[1]));
-		this.move(i, s[1], swipe.place);
+		swipes[i].do { |w|
+			w[1].move(before, finger, if(apc.get('button/shift') == [127]) { 0.2 } { 1 }, movements.wants(w[0]));
+			this.move(i, w[0], w[1].place)
+		};
 		this.showValue(i)
 	}
 	beginSwipe { |i|
-		var p = shown[i] !? { |s| s[1] }, place = p !? { seqtrak.norm(p) };
-		swipes[i] = place !? { Swipe(place, this.middle(p)) }
+		var list = shown[i] !? { |s| s[1..] } ? [];
+		// Several settings on one strip move by the same distance, each from where it is.
+		swipes[i] = if(list.notEmpty and: { list.every { |p| seqtrak.norm(p).notNil } }) {
+			list.collect { |p| [p, Swipe(seqtrak.norm(p), this.middle(p))] }
+		}
 	}
 
 	// The normal value, unless the setting is being recorded or already has a movement: then the finger only holds it.
 	move { |i, p, norm|
 		var v = seqtrak.valueOf(p);
-		if(fingers[i] !== p) { this.letFinger(i) };
-		if(v.notNil and: { p.isEffectType.not } and: { p.momentary or: { movements.wants(p) } or: { movements.has(p) } or: { fingers[i] === p } }) {
+		if(fingers[i].notNil and: { (shown[i] ? []).includes(fingers[i][0]).not }) { this.letFinger(i) };
+		if(v.notNil and: { p.isEffectType.not } and: { p.momentary or: { movements.wants(p) } or: { movements.has(p) } or: { (fingers[i] ? []).includes(p) } }) {
 			var raw = v.unnorm(norm);
-			fingers[i] = p;
+			fingers[i] = (fingers[i] ? []).asSet.add(p).asArray;
 			layers.hold(p, \finger, raw);
 			^movements.record(p, raw)
 		};
@@ -856,11 +856,9 @@ Surface {
 		layers.drop(p)
 	}
 	letFinger { |i|
-		var p = fingers[i];
-		if(p.isNil) { ^this };
+		var list = fingers[i] ? [];
 		fingers[i] = nil;
-		movements.finish(p);
-		layers.release(p, \finger)
+		list.do { |p| movements.finish(p); layers.release(p, \finger) }
 	}
 
 	touch { |i, on|

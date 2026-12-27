@@ -40,7 +40,7 @@ Six buttons choose what the strips do. Press the same button again for its next 
 |---|---|
 | Volume, Pan | One strip for each column |
 | Sends | Reverb, then delay |
-| Channel Strip | EQ and filter of the selected track, then its insert effect |
+| Channel Strip | Of the selected track: filter, resonance, reverb, delay, then the three main controls of its insert effect |
 | Device | Sound of the selected track, then more sound |
 | Off | Nothing |
 
@@ -48,7 +48,7 @@ Select a track with the track buttons. MASTER, VJ and AUX/USB have their own str
 
 **A strip moves a value from where it is,** wherever you touch it: up is more, down is less. The lower two thirds are for fine changes, the top third for big ones. **Turn the encoder** to change how fine: a lower number is finer at the bottom and faster at the top, 100% is the same everywhere. It starts at 70% after a restart.
 
-**Settings with a middle stop there,** such as pan, EQ gains and the LP-HP filter. One swipe along the whole strip takes them back to neutral. To go past it, lift your finger and swipe again. While a movement is recorded, they don't stop.
+**Settings with a middle stop there,** such as pan and the filter on Channel Strip. One swipe along the whole strip takes them back to neutral. To go past it, lift your finger and swipe again. While a movement is recorded, they don't stop.
 
 ### Drum pads and keys
 

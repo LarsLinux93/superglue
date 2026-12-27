@@ -1,8 +1,9 @@
 // What a raw number means: its range, its text and its place between 0 and 1.
 SeqtrakValue {
 	var <min, <max, <kind, <scale, <offset, <unit, <labels, <allowed, <name;
+	var <sliders;    // for an effect setting: which of the SEQTRAK's three effect sliders move it, 1 to 3
 
-	// c: the columns "min max kind scale offset unit table labels allowed"
+	// c: the columns "min max kind scale offset unit table labels allowed", for effect settings also "sliders"
 	*new { |c, tables, name = ""| ^super.new.init(c, tables, name) }
 
 	init { |c, tables, argName|
@@ -17,6 +18,7 @@ SeqtrakValue {
 				labels[item.keep(at).asInteger] = item.drop(at + 1)
 			}
 		};
+		sliders = if((c[9] ? "").isEmpty) { [] } { c[9].split($;).collect(_.asInteger) };
 		if(c[8].notEmpty) { allowed = c[8].split($|).collect { |r| r.split($-).collect(_.asInteger) } };
 	}
 
@@ -161,7 +163,7 @@ SeqtrakTable {
 		rows.("effect_parameters.tsv").do { |c|
 			var list = c[0].asInteger;
 			effectLists[list] ?? { effectLists[list] = IdentityDictionary.new };
-			effectLists[list][c[1].asInteger] = SeqtrakValue(c.copyRange(3, 11), tables, c[2])
+			effectLists[list][c[1].asInteger] = SeqtrakValue(c.copyRange(3, 12), tables, c[2])
 		};
 		rows.("effect_types.tsv").do { |c|
 			effectTypes[c[0].asInteger] = (name: c[1], slots: c[2].split($|).collect(_.asSymbol),

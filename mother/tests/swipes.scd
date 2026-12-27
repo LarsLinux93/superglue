@@ -54,14 +54,15 @@ var swipe = { |i ... places| apc.noteOn(0, 82 + i, 127); bend.(i, places[0]);
 
 	// Others with a middle
 	press.(125); settle.value;
-	check.("which have a middle", [0, 1, 6, 7].collect { |i| u.middle(u.shown[i][1]).notNil }, [true, false, true, false]);
-	#[512, 300, 0, 200].do { |v| put.("sound/insertion_b/parameter/1", v); if(v > 256) { swipe.(6, 1, 0) } { swipe.(6, 0, 1) }; check.("filter off from %".format(v), get.("sound/insertion_b/parameter/1"), 256) };
-	swipe.(6, 0, 1); check.("high-pass", get.("sound/insertion_b/parameter/1"), 512);
-	put.("sound/3bandeq_low_gain", 90); swipe.(0, 1, 0); check.("EQ to 0 dB", [get.("sound/3bandeq_low_gain"), x.text(at.("sound/3bandeq_low_gain"))], [64, "0.0 dB"]);
+	sim.turn("/seqtrak/track/1/sound/insertion_a/type", x.table.slotTypes[\single].detect { |r| x.table.effectName(r) == "VCM EQ 501" }); settle.value;
+	check.("which have a middle", [0, 1, 2, 4].collect { |i| u.middle(u.shown[i][1]).notNil }, [true, false, false, true]);
+	#[512, 300, 0, 200].do { |v| put.("sound/insertion_b/parameter/1", v); if(v > 256) { swipe.(0, 1, 0) } { swipe.(0, 0, 1) }; check.("filter off from %".format(v), get.("sound/insertion_b/parameter/1"), 256) };
+	swipe.(0, 0, 1); check.("high-pass", get.("sound/insertion_b/parameter/1"), 512);
+	{ var gain = u.shown[4][1]; x.setNorm(gain, 0.9); swipe.(4, 1, 0); check.("gain to 0 dB", x.text(gain).asFloat, 0.0) }.value;
 
 	// Armed while it plays: through the middle, everything in one swipe
 	press.(123); settle.value; u.movements.toggle(1); sim.turn("/seqtrak/live/playing", 1); 0.05.wait;
-	put.("pan", 127); apc.noteOn(0, 82, 127); bend.(0, 1); 20.do { |k| bend.(0, 1 - (k + 1 / 20)) };
+	bend.(0, 0); put.("pan", 127); apc.noteOn(0, 82, 127); bend.(0, 1); 20.do { |k| bend.(0, 1 - (k + 1 / 20)) };
 	check.("recording goes through", [get.("pan"), u.movements.isRecording(at.("pan"))], [1, true]); apc.noteOff(0, 82);
 	u.movements.removeTrack(1); u.movements.toggle(1); put.("pan", 124); swipe.(0, 1, 0); check.("not armed any more", get.("pan"), 64);
 } { |e| e.reportError; failed = failed + 1 }; "swipes: % passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock);
