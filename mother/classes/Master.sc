@@ -24,7 +24,7 @@ OwnValue : SeqtrakValue {
 	var <>start, <>asText, <>centred = false;
 	// The visualizer counts 60 to 67 as the exact middle of a centred control.
 	place { |raw| ^if(raw < 0) { start.value ? 0 } { raw } }
-	norm { |raw| ^if(centred and: { raw.inclusivelyBetween(60, 67) }) { 0.5 } { this.place(raw) / 127 } }
+	norm { |raw| raw = this.place(raw); ^if(centred and: { raw.inclusivelyBetween(60, 67) }) { 0.5 } { raw / 127 } }
 	unnorm { |norm| ^(norm.clip(0.0, 1.0) * 127).round.asInteger }
 	text { |raw| if(asText.notNil) { ^asText.(this.norm(raw)) }; ^if(unit == "%") { (this.place(raw) / 1.27).round.asInteger.asString ++ "%" } { raw.asString } }
 }
@@ -43,6 +43,7 @@ Master {
 	var <>onControl;    // sends a control to the SEQTRAK: channel from 0, number, value
 	var <>onKnob;    // a master effect knob has moved: control number, value. Not for punch-ins
 	var <>onVJ;    // a VJ control has moved: 0 to 7, value
+	var <>onBlack;    // the Shutter was closed: that switches off all pads of the visuals
 	var <>onReady;    // the effects' settings are known
 	var <>extras;    // a function that returns other settings that have to be known
 	var <bypassed = false, <alone = false, muted, insertsMoved = false;
@@ -82,7 +83,7 @@ Master {
 		reverb = OwnParam("/master/reverb", 14, true, "%", { |raw| this.spaced(\reverb, raw, { |v| this.push("sound/reverb_send", v) }) });
 		delay = OwnParam("/master/delay", 14, true, "%", { |raw| this.spaced(\delay, raw, { |v| this.push("sound/variation_send", v) }) });
 		insert = OwnParam("/master/insert", 14, true, "%", { |raw| this.spaced(\insert, raw, { |v| this.moveInserts(v) }) });
-		vj = vjControls.collect { |c, i| OwnParam.lasting("/vj/" ++ (i + 1), 15, c[1], c[2], { |raw| movedVJ[i] = raw; onVJ.value(i, raw) }) };
+		vj = vjControls.collect { |c, i| OwnParam.lasting("/vj/" ++ (i + 1), 15, c[1], c[2], { |raw| movedVJ[i] = raw; onVJ.value(i, raw); if(i == 7 and: { raw > 125 }) { onBlack.value } }) };
 		(knobs ++ [reverb, delay, insert] ++ vj).do { |p| p.addTo(seqtrak) };
 		types = (1..3).collect { |n| seqtrak.table.at("/seqtrak/master_effect/" ++ n ++ "/type") }
 			++ (1..last).collect { |t| seqtrak.table.at("/seqtrak/track/" ++ t ++ "/sound/insertion_a/type") };

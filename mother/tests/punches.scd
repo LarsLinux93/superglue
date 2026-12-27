@@ -94,12 +94,12 @@ var ticks = { |n| n.do { x.tick } };
 
 		// Master mute and solo
 		u.selectPage(1); press.(109); settle.value; vals = on.value;
-		check.("effects are on", light.("track_control/7"), [3, \full]); press.(70); check.("bypass, not the compressor", [on.value, light.("track_control/7"), text.value], [[0, 0, 0, 0], [3, \dim10], ["MASTER", "effects off"]]);
-		press.(70); check.("only those that were on", [on.value, light.("track_control/7")], [vals, [3, \full]]);
-		hold.(6); 0.4.wait; hold.(0); let.(0); let.(6); check.("while held", on.value, vals); press.(64);
-		press.(110); press.(70); check.("kick and bass", [mutes.value, light.("track_control/7"), light.("button/solo"), text.value[1]], [[0] ++ (125 ! 6) ++ [0, 125, 125, 125], [3, \full], [1, \pulse4], "kick and bass"]);
+		check.("effects are on", light.("track_control/6"), [3, \full]); press.(69); check.("bypass, not the compressor", [on.value, light.("track_control/6"), text.value], [[0, 0, 0, 0], [3, \dim10], ["MASTER", "effects off"]]);
+		press.(69); check.("only those that were on", [on.value, light.("track_control/6")], [vals, [3, \full]]);
+		hold.(5); 0.4.wait; hold.(0); let.(0); let.(5); check.("while held", on.value, vals); press.(64);
+		press.(110); press.(69); check.("kick and bass", [mutes.value, light.("track_control/6"), light.("button/solo"), text.value[1]], [[0] ++ (125 ! 6) ++ [0, 125, 125, 125], [3, \full], [1, \pulse4], "kick and bass"]);
 		check.("the photo has the normal mutes", u.sections.take.copyRange(11, 21), 0 ! 11);
-		press.(109); press.(65); check.("one more", mutes.value[8], 0); press.(110); press.(70); check.("all tracks", [mutes.value, light.("button/solo")], [0 ! 11, [1, \full]]);
+		press.(109); press.(65); check.("one more", mutes.value[8], 0); press.(110); press.(69); check.("all tracks", [mutes.value, light.("button/solo")], [0 ! 11, [1, \full]]);
 		{
 			// group and category (0 is Bass) of SYNTH1, SYNTH2 and DX
 			var sounds = { |list| list.do { |a, i| ["category_group", "category"].do { |name, k| var p = at.("track/%/sound/%".format(i + 8, name)); sim.memory[p.address] = [a[k]]; x.forget([p]) } }; 1.1.wait; settle.value; u.master.basses };
@@ -109,7 +109,7 @@ var ticks = { |n| n.do { x.tick } };
 			check.("not a sound without one", sounds.([[0, 0], [1, 0], [2, 1]]), [9])
 		}.value;
 
-		press.(70); press.(64); 0.05.wait; check.("a track's solo ends it", [mutes.value, mem.("project/solo_track")], [0 ! 11, 8]); press.(70); 0.05.wait; check.("and the other way", [mem.("project/solo_track"), mutes.value[7..8]], [0, [125, 0]]); press.(70)
+		press.(69); press.(64); 0.05.wait; check.("a track's solo ends it", [mutes.value, mem.("project/solo_track")], [0 ! 11, 8]); press.(69); 0.05.wait; check.("and the other way", [mem.("project/solo_track"), mutes.value[7..8]], [0, [125, 0]]); press.(69)
 	}.value;
 	"% passed, % failed".format(passed, failed).postln
 } { |e| e.reportError }; 0.exit }.fork(AppClock)

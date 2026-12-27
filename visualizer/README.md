@@ -18,7 +18,7 @@ Passes on what visuals need to follow the music, on the MIDI port "Midi Through"
 
 - **Everything that is only for the visuals is on channel 15.**
 - **The punch-ins' movements of the master knobs aren't passed on,** only their notes.
-- **The level is shown** on column 7 of the synth page. Without a new value for a second, the meter disappears.
+- **The level is shown** on MASTER's column of the synth page. Without a new value for a second, the meter disappears.
 - **Nothing from the APC64 is passed on.** Its Custom mode reaches the visualizer through its own port, "APC64 Custom".
 
 ## Tests

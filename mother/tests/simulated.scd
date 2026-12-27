@@ -40,7 +40,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 
 	// Volume strips: moving, not jumping.
 	check.("volume bar", [light.("strip/1"), apc.get("strip/1/show")], [[9, \bar], [100 / 127]]);
-	check.("free strip is dark", light.("strip/8"), [0, \bar]);
+	check.("strip 8 is for all of them", light.("strip/8"), [3, \bar]);
 	apc.noteOn(0, 82, 127); apc.bend(0, 1000); check.("touching changes nothing", x.get("/seqtrak/track/1/volume"), 100);
 	check.("touching shows", text.value, ["KICK volume", "100"]); lift.(0);
 	slide.(0, 0.9, 0.4); check.("slides by the distance", absdif(x.get("/seqtrak/track/1/volume"), 100 - 63.5) < 2, true);
@@ -210,7 +210,7 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		up.(5); 0.05.wait; settle.value; check.("the other held one", solo.value, 5); up.(4); 0.05.wait; settle.value; check.("the solo from before", solo.value, 4);
 		press.(97); settle.value; tap.(0); check.("other page", [solo.value, light.("track_control/1")], [8, [45, \full]]);
 		tap.(0); check.("solo off", [solo.value, light.("button/solo")], [0, [1, \full]]);
-		tap.(5); check.("free columns do nothing", solo.value, 0); press.(109); 0.4.wait; settle.value
+		tap.(7); check.("the free column does nothing", [solo.value, u.master.alone], [0, false]); press.(109); 0.4.wait; settle.value
 	}.value;
 
 	// Sections. Launch buttons are notes 112 to 119, and the clock is run by hand.

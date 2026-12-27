@@ -14,7 +14,8 @@ Decides what the controls of the APC64 mean for the SEQTRAK. How to play it is i
 | `Patterns` | Clears, brings back, copies and doubles patterns |
 | `Master` | The strips of the master and VJ channel, its mute, solo and reset |
 | `MasterPunches`, `PagePunches` | The punch-ins on the right and left half of the row |
-| `Looks` | The six pads of the VJ column: pads and ranges for the visuals |
+| `Looks` | The six pads of the VJ column: pads and ranges for the visuals, solo, and which of their pads are on |
+| `Groups` | Strip 8 for all drums or all synths |
 | `NoteRepeat` | Repeats held drum pads in time |
 | `Meter` | The level of the mix as a column of pads |
 | `Layers`, `Mover` | Who decides a setting, and moving it over time |
@@ -44,4 +45,4 @@ When something held ends, the value below comes back.
     LIMIT=90 mother/tests/run loops.scd       # one of the other files, with a time limit in seconds
     mother/tests/run device.scd               # the real ones
 
-`loops` sections, saving and project changes, `movements`, `patterns`, `punches`, `master`, `meter`.
+`loops` sections, saving and project changes, `movements`, `patterns`, `punches`, `master`, `meter`, `groups`, `looks`.

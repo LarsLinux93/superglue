@@ -45,15 +45,16 @@ var ticks = { |n| n.do { x.tick } };
 
 	// The page
 	u.selectPage(1); settle.value;
-	check.("track buttons", (1..8).collect { |i| light.("track/" ++ i)[1] }, [\full] ++ (\dim10 ! 7));
-	check.("mute row: the tracks, the master and the VJ channel", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, true, true, false, false]);
-	check.("no patterns there", (5..7).collect { |i| light.("pad/" ++ (56 + i)) }, ({ [0, \full] } ! 3));
-	press.(108); check.("arm row", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, false, true, false, false]);
-	check.("volume strips", [u.shown[4][1], u.shown[5], u.shown[6], u.shown[7]], [at.("usb_in/volume"), nil, nil, nil]);
+	check.("track buttons", (1..8).collect { |i| light.("track/" ++ i)[1] }, [\full] ++ (\dim10 ! 6) ++ [\full]);
+	check.("column 8 is free", ["track/8", "track_control/8"].collect { |p| light.(p)[0] }, [0, 0]);
+	u.selectTrack(12); press.(107); check.("and selects nothing", u.track, 12); press.(105); check.("master", u.track, 14); press.(106); check.("VJ", u.track, 15); u.selectTrack(8);
+	check.("mute row: the tracks, the master and the VJ channel", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, true, false, false, true]);
+	check.("no patterns there", [5, 6, 8].collect { |i| light.("pad/" ++ (56 + i)) }, ({ [0, \full] } ! 3));
+	press.(108); check.("arm row", (1..8).collect { |i| light.("track_control/" ++ i)[0] == 0 }, [false, false, false, false, false, false, false, true]);
+	check.("volume strips", [u.shown[4][1], u.shown[5], u.shown[6], u.shown[7][0]], [at.("usb_in/volume"), nil, nil, "SYNTHS volume"]);
 	sim.log.clear; press.(60); press.(4); check.("their pads do nothing", sim.log.count { |b| b[2] == 16 }, 0);
 	u.selectTrack(12); u.selectMode(\device); settle.value; check.("input strips", [u.shown.collect(_[0]), x.get(u.shown[2][1]), x.get(u.shown[4][1])], [["USB volume", "USB pan", "USB reverb", "USB delay", "AUX volume", "AUX pan", "AUX reverb", "AUX delay"], 11, 70]);
 	down.(0); by.(0, -0.2); lift.(0); check.("USB volume stays", x.get(at.("usb_in/volume")) < 90, true);
-	u.selectTrack(13); check.("engine", [text.value, u.shown], [["ENGINE", "not built yet"], nil ! 8]);
 	u.playNote(60, 100); u.playNote(60, 0); check.("no notes there", played.size, 0);
 
 	// Master effect knobs
@@ -90,7 +91,7 @@ var ticks = { |n| n.do { x.tick } };
 	{
 		var knob = m.knobs[4], v = u.movements, seen;
 		sim.turn("/seqtrak/live/playing", 1); 0.05.wait; x.started; x.tick;
-		press.(70); check.("armed", v.armed.includes(14), true);
+		press.(69); check.("armed", v.armed.includes(14), true);
 		ticks.(12); down.(4); by.(4, 0.25); ticks.(24); lift.(4); check.("recorded", [v.length(knob), v.copyAll[knob].count { |r| r == 32 }, v.copyAll[knob].count { |r| r == -1 }], [96, 25, 71]);
 		ticks.(96 - (x.ticks % 96)); seen = 96.collect { x.tick; mem.("master_effect/3/parameter/1") }; check.("repeats with the snap back", seen.sum, 25);
 		down.(5); by.(5, 0.2); ticks.(5); lift.(5); check.("reverb too", v.has(m.reverb), true);
@@ -104,23 +105,23 @@ var ticks = { |n| n.do { x.tick } };
 			s.quantum = 6; s.selected[0] = 1; s.launch(0); while { s.waiting.notNil } { x.tick }; check.("launched", v.copyAll[knob], loop);
 			s.selected[0] = 0; s.launch(0); while { s.waiting.notNil } { x.tick }; check.("another without", [v.has(knob), x.get(knob)], [false, -1]);
 		}.value;
-		press.(70)
+		press.(69)
 	}.value;
 
 	// Shift + Mute: neutral for good, and the knobs still work.
 	{
-		var fx = { |path| mem.("master_effect/" ++ path) }, shifted = { apc.noteOn(0, 120, 127); press.(70); apc.noteOff(0, 120); settle.value }, one = x.table.at("/seqtrak/master_effect/1/type");
+		var fx = { |path| mem.("master_effect/" ++ path) }, shifted = { apc.noteOn(0, 120, 127); press.(69); apc.noteOff(0, 120); settle.value }, one = x.table.at("/seqtrak/master_effect/1/type");
 		press.(109);
 		[["1/parameter/10", 90], ["2/parameter/10", 100], ["3/parameter/1", 1], ["3/parameter/3", 1], ["3/parameter/2", 7]].do { |c| x.set("/seqtrak/master_effect/" ++ c[0], c[1]) };
 		u.movements.replace(IdentityDictionary[m.knobs[2] -> (60 ! 96)]); settle.value; 0.4.wait; settle.value;
-		apc.noteOn(0, 120, 127); press.(70); apc.noteOff(0, 120); check.("told", text.value, ["MASTER", "FX neutral"]); settle.value; 0.4.wait; settle.value;
+		apc.noteOn(0, 120, 127); press.(69); apc.noteOff(0, 120); check.("told", text.value, ["MASTER", "FX neutral"]); settle.value; 0.4.wait; settle.value;
 		check.("neutral", ["1/parameter/10", "2/parameter/10", "3/parameter/1", "3/parameter/3"].collect(fx), [1, 1, 0, 0]);
 		check.("the rest stays", [fx.("3/parameter/2"), fx.("1/parameter/1"), m.bypassed, u.movements.has(m.knobs[2])], [7, 30, false, false]);
 		// While a knob is held, it goes back to neutral.
 		x.set("/seqtrak/master_effect/1/parameter/10", 90); settle.value; 0.4.wait; settle.value;
 		u.layers.hold(m.knobs[0], \finger, 100); shifted.value; u.layers.release(m.knobs[0], \finger); settle.value; 0.4.wait; settle.value; check.("after letting go", fx.("1/parameter/10"), 1);
-		x.set(one, type.(\master1, "US COMBO")); settle.value; 0.5.wait; settle.value; apc.noteOn(0, 120, 127); press.(70); apc.noteOff(0, 120); check.("nothing neutral", text.value[1], "FX1 unchanged"); settle.value;
-		press.(70); check.("without Shift as before", m.bypassed, true); press.(70); check.("and back", m.bypassed, false);
+		x.set(one, type.(\master1, "US COMBO")); settle.value; 0.5.wait; settle.value; apc.noteOn(0, 120, 127); press.(69); apc.noteOff(0, 120); check.("nothing neutral", text.value[1], "FX1 unchanged"); settle.value;
+		press.(69); check.("without Shift as before", m.bypassed, true); press.(69); check.("and back", m.bypassed, false);
 		x.set(one, type.(\master1, "SPX ROOM")); settle.value; 0.5.wait; settle.value; x.set("/seqtrak/master_effect/1/parameter/10", 31); x.set("/seqtrak/master_effect/1/parameter/1", 30); settle.value; 0.4.wait; settle.value; press.(108)
 	}.value;
 
@@ -135,7 +136,7 @@ var ticks = { |n| n.do { x.tick } };
 	check.("lights", [light.("strip/1")[1], light.("strip/2")[1]], [\bipolar, \bar]);
 	down.(7); by.(7, 0.5); lift.(7); check.("stays where it is left", [visuals.last, x.get(m.vj[7]), text.value], [[7, 63], 63, ["Shutter", "50% closed"]]);
 	u.selectTrack(14); u.selectTrack(15); check.("also later", (x.norm(m.vj[7]) * 127).round.asInteger, 63);
-	press.(71); down.(0); by.(0, 0.2); ticks.(10); lift.(0); check.("vj movement", [u.movements.has(m.vj[0]), x.get(m.vj[0]) == 64], [true, false]);
+	press.(70); down.(0); by.(0, 0.2); ticks.(10); lift.(0); check.("vj movement", [u.movements.has(m.vj[0]), x.get(m.vj[0]) == 64], [true, false]);
 	u.movements.removeTrack(15); check.("removed: back to where it was", [x.get(m.vj[0]), visuals.last], [64, [0, 64]]);
 
 	// Master punch-ins

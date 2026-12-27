@@ -41,9 +41,9 @@ var ticks = { |n| n.do { x.tick } };
 
 
 	settle.value;
-	// The meter: column 7 of the synth page, from the bottom to the top
+	// The meter: the master's column, the sixth of the synth page, from the bottom to the top
 	{
-		var g = u.meter, pads = { 8.collect { |row| light.("pad/" ++ (row * 8 + 7)) } }, colors = { pads.value.collect(_[0]) }, off = 0 ! 8, dark = { |c, n| (c ! n) ++ (0 ! (8 - n)) }, bands = { |a| a.do { |v, i| g.band(i, v) } };
+		var g = u.meter, pads = { 8.collect { |row| light.("pad/" ++ (row * 8 + 6)) } }, colors = { pads.value.collect(_[0]) }, off = 0 ! 8, dark = { |c, n| (c ! n) ++ (0 ! (8 - n)) }, bands = { |a| a.do { |v, i| g.band(i, v) } };
 		u.selectPage(1); settle.value; check.("dark without the visualizer", colors.value, off);
 		visuals.clear; by.(0, 0); g.level = 0; check.("silence", [g.alive, colors.value], [true, off]);
 		g.level = 1; check.("one pad", colors.value, dark.(21, 1)); g.level = 63; check.("four", colors.value, dark.(21, 4)); g.level = 126; check.("all, without bands", colors.value, [21, 21, 21, 21, 21, 13, 13, 9]);

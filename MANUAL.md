@@ -22,9 +22,9 @@ You play the SEQTRAK, a groovebox, with the pads, strips and buttons of the APC6
 | Column | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | **Drum page** | KICK | SNARE | CLAP | HAT1 | HAT2 | PERC1 | PERC2 | |
-| **Synth page** | SYNTH1 | SYNTH2 | DX | SAMPLER | AUX/USB | ENGINE | MASTER | VJ |
+| **Synth page** | SYNTH1 | SYNTH2 | DX | SAMPLER | AUX/USB | MASTER | VJ | – |
 
-ENGINE does nothing yet. On the synth page, the pads of column 7 show the level of the mix while the visuals run.
+On the synth page, the pads of MASTER show the level of the mix while the visuals run. Column 8 is free on both pages: while you hold a Launch button, it shows the moments of that section.
 
 ## Playing
 
@@ -43,6 +43,8 @@ The upper six pads of the VJ column switch the visuals to a look. Each press tur
 
 **VJ in the Mute row** turns all pads off, also those from Custom mode. The strips stay where they are.
 
+**VJ in the Solo row** lets only the kick strike the wall. The look stays, and you can change it meanwhile. Tap again to bring the other tracks back, or hold the button for as long as you want it.
+
 ### Patterns
 
 The upper six rows of pads are the six patterns of each track, pattern 1 at the top. The two lowest rows show what you cleared or replaced, and Undo brings it back.
@@ -53,8 +55,8 @@ Six buttons choose what the strips do. Press the same button again for its next 
 
 | Button | Strips |
 |---|---|
-| Volume, Pan | One strip for each column |
-| Sends | Reverb, then delay |
+| Volume, Pan | One strip for each column. Strip 8: all drums or all synths |
+| Sends | Reverb, then delay. Strip 8: all drums or all synths |
 | Channel Strip | Of the selected track: filter, resonance, reverb, delay, then the three main controls of its insert effect, and Boost on the drums |
 | Device | Sound of the selected track, then more sound |
 | Off | Nothing |
@@ -62,6 +64,8 @@ Six buttons choose what the strips do. Press the same button again for its next 
 Select a track with the track buttons. MASTER, VJ and AUX/USB have their own strips on Channel Strip and Device. The master's only work while you touch them.
 
 **A strip moves a value from where it is,** wherever you touch it: up is more, down is less. The lower two thirds are for fine changes, the top third for big ones. **Turn the encoder** to change how fine: a lower number is finer at the bottom and faster at the top, 100% is the same everywhere. It starts at 70% after a restart.
+
+**Strip 8 of Volume, Pan and Sends** moves all tracks of the page together, but not AUX/USB. It only works while you touch it: let go, and every track is back where it was. Volume keeps the balance between the tracks. Sends go up on all tracks, also on dry ones. Pan pushes everything to one side. Rec Arm doesn't record it.
 
 **Settings with a middle stop there,** such as pan and the filter on Channel Strip. One swipe along the whole strip takes them back to neutral. To go past it, lift your finger and swipe again. While a movement is recorded, they don't stop.
 
@@ -84,7 +88,7 @@ Four buttons choose what it does. Then tap to switch, or hold to do it only for 
 | Button | The row |
 |---|---|
 | Mute | Mutes tracks. On MASTER: switches its effects off. On VJ: turns all pads of the visuals off |
-| Solo | Lets one track play alone. On MASTER: only kick and bass |
+| Solo | Lets one track play alone. On MASTER: only kick and bass. On VJ: only the kick strikes in the visuals |
 | Rec Arm | Arms tracks, so that strip movements are recorded |
 | Clip Stop | Punch-in effects, only while you hold them |
 
@@ -223,7 +227,7 @@ A **moment** is a snapshot of all tracks: which patterns play, which tracks are 
 | `launch waits` | Patterns can't be edited shortly before a launch. Try again after it |
 | `stop or mute` | The pattern has too many notes to edit while it plays. Stop, or mute the track |
 | A master strip or punch-in does little | It moves whatever effect is loaded on the SEQTRAK. Try another one |
-| A track is silent | Look for a pulsing Solo button, then at the Mute row |
+| A track is silent | Look for a pulsing Solo button, then at the Mute row. If only VJ is bright in the Solo row, it isn't about the sound |
 | Everything sounds wrong | Undo + Launch 5 |
 | A sound hangs | Shift + Launch 8 |
 

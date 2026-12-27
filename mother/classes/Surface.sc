@@ -6,7 +6,7 @@ Surface {
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
 	var <shown, shownSet, watchSet, last, swipes, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
-	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale, <boost, <looks;
+	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale, <boost, <looks, <groups;
 	var padsHeld, padsUsed = false, undoUsed = false, <states;    // in Overview: the moments whose pads are held, the first one first
 	var <>silence;    // a function that ends all sounds at once
 	var <>onPunch;    // called when a punch-in begins or ends: its number and true or false. 0 to 7 on the drum page, 8 to 15 on the other one
@@ -16,8 +16,8 @@ Surface {
 		tracks = [
 			[\KICK, \orange], [\SNARE, \yellow], [\CLAP, \lime], [\HAT1, \green], [\HAT2, \mint], [\PERC1, \teal],
 			[\PERC2, \cyan], [\SYNTH1, \blue], [\SYNTH2, \purple], [\DX, \magenta], [\SAMPLER, \pink],
-			// No tracks of the SEQTRAK, but they have strips too. The third one is for a sound engine that covers project changes.
-			['AUX/USB', \mint], [\ENGINE, \grey], [\MASTER, \white], [\VJ, \lime]
+			// No tracks of the SEQTRAK, but they have strips too. A sound engine will share AUX/USB, as it plays through the SEQTRAK's USB input. 13 isn't used.
+			['AUX/USB', \mint], nil, [\MASTER, \white], [\VJ, \lime]
 		];
 		// What the 16 drum pads change, one column each, from the bottom to the top. Above 0: that part of the way from
 		// the normal value to the maximum. Below 0: to the minimum.
@@ -64,13 +64,15 @@ Surface {
 		movements.onChange = { this.drawRow; 8.do { |i| this.drawStrip(i) } };
 		master = Master(seqtrak, layers); boost = Boost(seqtrak, layers);
 		punches = MasterPunches(master, layers); pagePunches = PagePunches(seqtrak, layers, mover, master);
-		// Column 7 of the synth page, the master, has no patterns.
+		// The master's column has no patterns, so the meter is there.
 		meter = Meter.new;
-		meter.onChange = { if(page == 1 and: { this.sessionView }) { this.drawColumn(6) } };
-		meter.onReturn = { master.repeatVJ; looks.current !? { |i| looks.pads(i) } };    // restarted visuals have all pads off
+		meter.onChange = { if(page == 1 and: { this.sessionView }) { this.drawColumn(this.columnOf(14)) } };
+		meter.onReturn = { master.repeatVJ; looks.restore };    // restarted visuals have all pads off
+		groups = Groups(seqtrak, layers, { |key, raw, f| master.spaced(key, raw, f) });
 		looks = Looks(master.vj);
 		looks.onSet = { |p, value| layers.set(p, value) };
 		looks.onGet = { |p| seqtrak.get(p) };
+		master.onBlack = { this.looksCleared };
 		master.extras = { pagePunches.needs ++ boost.params };
 		master.onReady = { if(track == 14) { this.rebuild } };
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 });
@@ -89,12 +91,12 @@ Surface {
 
 	free { seqtrak.onTick = nil; master.free; meter.free; sections.free; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
 
-	// The track in a column from 0, or nil.
-	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { column + 8 } }
+	// The track in a column from 0, or nil. Column 8 is free on both pages, for the moments.
+	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { #[8, 9, 10, 11, 12, 14, 15][column] } }
 	isTrack { |t| ^t.notNil and: { t < 12 } }    // the others have no patterns and notes
-	// Which buttons under the pads do something: Mute and Solo also on the master, Rec Arm everywhere but on the engine.
-	hasRow { |t| ^this.isTrack(t) or: { t.notNil and: { this.isDown("fixed").not } and: { if(row == \arm) { t != 13 } { t == 14 or: { t == 15 and: { row == \mute } } } } } }
-	columnOf { |t| var c = if(page == 0) { t - 1 } { t - 8 }; ^if(this.trackAt(c) == t and: { c >= 0 }) { c } }
+	// Which buttons under the pads do something: Mute and Solo also on the master, Solo also on the VJ channel, Rec Arm everywhere.
+	hasRow { |t| ^this.isTrack(t) or: { t.notNil and: { this.isDown("fixed").not } and: { row == \arm or: { t == 14 or: { t == 15 and: { #[mute, solo].includes(row) } } } } } }
+	columnOf { |t| ^(0..6).detect { |c| this.trackAt(c) == t } }
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
 	quantizeParam { ^seqtrak.table.at("/seqtrak/system/record_quantize_value") }
 	solo { ^seqtrak.table.at("/seqtrak/project/solo_track") }
@@ -112,8 +114,9 @@ Surface {
 
 	// --- which strip controls what ---
 
+	// Strip 8 moves all of them together while it is touched.
 	mixer { |title, path|
-		^[title] ++ 8.collect { |c| this.trackAt(c) !? { |t| this.param(t, path) !? { |p| [tracks[t - 1][0] ++ " " ++ title, p] } } }
+		^[title] ++ 7.collect { |c| this.trackAt(c) !? { |t| this.param(t, path) !? { |p| [tracks[t - 1][0] ++ " " ++ title, p] } } } ++ [[["DRUMS", "SYNTHS"][page] ++ " " ++ title, groups.at(page, path)]]
 	}
 
 	soundPage { |key|
@@ -140,13 +143,12 @@ Surface {
 		^[seqtrak.name(main[0])] ++ if(seqtrak.name(main[0]).beginsWith("Delay Time")) { main } { main.keep(1) }
 	}
 
-	// Channels 12 to 15 show the same on Channel strip and Device.
+	// AUX/USB, master and VJ show the same on Channel strip and Device.
 	ownPage {
 		^switch(track,
 			12, { ["inputs"] ++ [["USB", "usb_in"], ["AUX", "audio_in"]].collect { |s|
 				[["volume", "volume"], ["pan", "pan"], ["reverb", "reverb_send"], ["delay", "variation_send"]].collect { |f|
 					[s[0] ++ " " ++ f[0], seqtrak.table.at("/seqtrak/" ++ s[1] ++ "/" ++ f[1])] } }.flatten(1) },
-			13, { ["not built yet"] ++ (nil ! 8) },
 			14, { ["while touched"] ++ master.strips },
 			15, { ["visuals"] ++ master.vjStrips })
 	}
@@ -314,7 +316,7 @@ Surface {
 				bright = t !? { rowHeld.any { |h| h[\number] == (page * 8 + c) } }
 			};
 			if(row == \arm and: { fixed.not }) { bright = t !? { movements.armed.includes(t) or: { movements.isOn(t) } } };
-			if(fixed.not and: { #[mute, solo].includes(row) }) { bright = t !? { if(row == \mute) { if(t > 13) { if(t == 14) { master.bypassed.not } { looks.current.notNil } } { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } } { if(t == 14) { master.alone } { solo == t } } } };
+			if(fixed.not and: { #[mute, solo].includes(row) }) { bright = t !? { if(row == \mute) { if(t > 13) { if(t == 14) { master.bypassed.not } { looks.current.notNil } } { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 } } { if(t > 13) { if(t == 14) { master.alone } { looks.soloed } } { solo == t } } } };
 			apc.set("track_control/" ++ (c + 1) ++ "/light", if(t.isNil) { [\off] } { if(row == \arm and: { fixed.not } and: { movements.armed.includes(t) }) { [\red, \full] } { [this.color(t), if(bright) { \full } { \dim10 }] } })
 		};
 		// It moves while a track is armed, so that isn't forgotten either.
@@ -323,7 +325,7 @@ Surface {
 		apc.set("button/fixed/light", [1, if(sections.glides) { \full } { \dim10 }]);
 		apc.set("button/mute/light", [1, if(row == \mute) { \full } { \dim10 }]);
 		// It moves while a track is alone, so that isn't forgotten on the other page or row.
-		apc.set("button/solo/light", [1, case { solo > 0 or: { master.alone } } { \pulse4 } { row == \solo } { \full } { \dim10 }])
+		apc.set("button/solo/light", [1, case { solo > 0 or: { master.alone } or: { looks.soloed } } { \pulse4 } { row == \solo } { \full } { \dim10 }])
 	}
 
 	drawTransport {
@@ -358,7 +360,7 @@ Surface {
 		norm = s !? { seqtrak.norm(s[1]) };
 		if(norm.isNil) { apc.set(path ++ "/light", [\off]); ^this };
 		apc.set(path ++ "/show", [norm]);
-		apc.set(path ++ "/light", [this.color(if(#[channel, device].includes(mode)) { track } { this.trackAt(i) }),
+		apc.set(path ++ "/light", [this.color(if(#[channel, device].includes(mode)) { track } { this.trackAt(i) ? 14 }),
 			if(movements.isRecording(s[1])) { if(this.isCentred(s[1])) { \redbipolar } { \redbar } } { if(this.isCentred(s[1])) { \bipolar } { \bar } }])
 	}
 
@@ -463,6 +465,7 @@ Surface {
 		if(row == \punch) { ^this.punch(column) };
 		if(t.isNil) { ^this };
 		if(row == \arm) { ^this.armButton(t) };
+		if(t == 15 and: { row == \solo }) { rowHeld.add((column: column, look: looks.soloed.not, time: Main.elapsedTime)); ^this.lookSwitch };
 		if(t == 15) { looks.allOff; this.write("VJ", "all pads off"); this.titleLater; this.drawPads; ^this.drawRow };
 		if(t == 14 and: { row == \mute } and: { this.isDown("shift") }) { ^this.resetMaster };
 		if(t == 14) { rowHeld.add((column: column, switch: row, time: Main.elapsedTime)); ^this.masterSwitch(row) };
@@ -489,6 +492,13 @@ Surface {
 		this.write("MASTER", case { stay.isNil } { "not ready" } { stay.isEmpty } { "FX neutral" } { "FX" ++ stay.join("+") ++ " unchanged" });
 		this.titleLater
 	}
+	// Solo of the VJ channel: only the kick strikes in the visuals.
+	lookSwitch {
+		looks.solo(looks.soloed.not);
+		this.write("VJ", if(looks.soloed) { "only kick" } { "all as before" }); this.titleLater;
+		this.drawRow
+	}
+	looksCleared { looks.cleared; this.drawPads; this.drawRow }
 	masterSwitch { |which|
 		if(which == \mute) { master.bypass(master.bypassed.not); this.write("MASTER", if(master.bypassed) { "effects off" } { "effects on" }) } {
 			if(master.alone.not) { seqtrak.set(this.solo, 0, this); soloBefore = 0 };
@@ -504,6 +514,7 @@ Surface {
 		if(h.isNil) { ^this };
 		rowHeld.remove(h);
 		if(h[\punch].notNil) { this.endPunch(h); ^this.drawRow };
+		if(h[\look].notNil) { if(Main.elapsedTime - h[\time] >= NoteRepeat.tap and: { h[\look] == looks.soloed }) { this.lookSwitch }; ^this };
 		if(h[\switch].notNil) { if(Main.elapsedTime - h[\time] >= NoteRepeat.tap) { this.masterSwitch(h[\switch]) }; ^this };
 		if(h[\mute].notNil) {
 			if(Main.elapsedTime - h[\time] < NoteRepeat.tap) { layers.keep(h[\param], \row); layers.release(h[\param], \alone) } { layers.release(h[\param], \row) };
@@ -945,7 +956,7 @@ Surface {
 		if(what == \sound) { ^boost.newSound(a) };
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
-			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; rowHeld.select { |h| h[\switch].notNil }.do { |h| rowHeld.remove(h) }; this.drawRow };
+			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; groups.forget; rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; rowHeld.select { |h| h[\switch].notNil }.do { |h| rowHeld.remove(h) }; this.drawRow };
 			layers.changedElsewhere(a, b, c);
 			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
 			boost.arrived(a);
@@ -969,7 +980,9 @@ Surface {
 			^this
 		};
 		shown.do { |s, i| if(s.notNil and: { s[1] === p }) {
-			if(touched[i].not and: { p.isOwn or: { layers.top(p) == \master } }) { this.drawSoon(i) } { this.drawStrip(i) }
+			if(touched[i].not and: { p.isOwn or: { #[master, group].includes(layers.top(p)) } }) { this.drawSoon(i) } { this.drawStrip(i) };
+			// The strip for all of them rests where the highest one is.
+			if(i < 7 and: { shown[7].notNil } and: { groups.isOne(shown[7][1]) }) { this.drawSoon(7) }
 		} }
 	}
 
@@ -982,6 +995,14 @@ Surface {
 
 	input { |path, value, values|
 		var n = (path[1] ? "0").asInteger - 1, t;
+		// Channel 15 of Custom mode goes to the visuals. Follow which of their pads are on, and the fader that clears them.
+		if(path[0] == "custom") {
+			if(values[2] == 15) {
+				if(path.size == 1 and: { values[0].inclusivelyBetween(16, 47) } and: { values[1] > 0 }) { looks.pressed(values[0] - 16) };
+				if(path[1] == "control" and: { values[0] == 27 } and: { values[1] > 125 }) { this.looksCleared }
+			};
+			^this
+		};
 		if(#["light", "show"].any { |x| x == path.last }) { ^this };
 		if(path[0] == "strip") { if(path.size == 3) { this.touch(n, value > 0) } { this.slide(n, value) }; ^this };
 		if(path == ["connected"] and: { value == 0 }) { ^this.letGo };

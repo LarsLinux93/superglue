@@ -76,7 +76,7 @@ These keep it predictable, and every new function has to follow them.
 | Movements and punch-ins | works |
 | Following and controlling live visuals, which are a separate program | works |
 | Showing the volume of the whole mix on the pads | works while the visuals run |
-| A sound engine of its own, see below | not built yet, its place on the pads is reserved |
+| A sound engine of its own, see below | not built yet, it will share the AUX/USB channel |
 | Pages for TouchOSC, a touchscreen app | not built yet, but superglue already understands its messages |
 
 ## Next
