@@ -1,7 +1,7 @@
 // The APC64's surface with a simulated SEQTRAK and a simulated APC64.
 (
 var passed = 0, failed = 0, played = List.new;
-var x = Seqtrak.new, sim = SeqtrakSimulator(x), osc = SeqtrakOSC(x), apc = APC64.new, asim = APC64Simulator(apc), u;
+var x = Seqtrak.new, sim = SeqtrakSimulator(x), osc = SeqtrakOSC(x), apc = APC64.new, asim = APC64Simulator(apc), u, tapped = List.new;
 var check = { |what, value, expected|
 	if(value == expected) { passed = passed + 1 } { failed = failed + 1; "FAILED %: got %, expected %".format(what, value.asCompileString, expected.asCompileString).postln }
 };
@@ -330,7 +330,8 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	apc.noteOn(0, 72, 127); check.("shows tempo", text.value, ["Tempo", "140 BPM"]);
 	3.do { apc.control(0, 90, 1) }; apc.control(0, 90, 127); apc.noteOff(0, 72);
 	check.("hold and turn", [x.get("/seqtrak/project/tempo"), text.value[1]], [142, "142 BPM"]);
-	5.do { press.(72); 0.5.wait }; check.("tapped", absdif(x.get("/seqtrak/project/tempo"), 120) <= 3, true);
+	5.do { tapped.add(Main.elapsedTime); press.(72); 0.5.wait };    // Debian's sclang waits up to 5% too long here, so compare with the real taps
+	check.("tapped", absdif(x.get("/seqtrak/project/tempo"), 240 / (tapped[4] - tapped[0])) <= 1.5, true);
 	settle.value; 0.4.wait; settle.value; check.("device tempo", sim.memory[x.table.at("/seqtrak/project/tempo").address], x.table.at("/seqtrak/project/tempo").encode(x.get("/seqtrak/project/tempo")));
 
 	// A new sound on the device is read again, even without any OSC app.
