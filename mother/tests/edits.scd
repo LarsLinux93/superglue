@@ -94,6 +94,21 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		end.value; check.("over", u.states.restoring, false)
 	}.value;
 
+	// Another pattern of a synth, while all play: also with a new length, at a slow tempo, and not if there is no time for it.
+	{
+		var beating = true, list = { |slot| sim.patterns[8][slot] }, result, edit, note = { |i, n| [i * 120 >> 7, i * 120 & 127, 0, n, 50, 0, 0, 60] };
+		settle.value; [64, 67].do { |n, slot| list.(slot).clear; 16.do { |i| list.(slot).add(note.(i, n)) }; sim.turn("/seqtrak/track/9/pattern_%_step".format(slot + 1), 16) }; x.set("/seqtrak/track/9/pattern_select", 0);
+		sim.turn("/seqtrak/live/playing", 1); settle.value; 0.4.wait; settle.value; x.started;
+		SystemClock.sched(0, { x.tick; if(beating) { 2.5 / x.get("/seqtrak/project/tempo") } });
+		edit = { |what ... args| result = nil; p.perform(what, 9, *(args ++ [{ |r| result = r }])); wait.({ result.notNil }, 30); [result, list.(0).size, list.(1).size] };
+		[[120, 0.1], [200, 0.1], [5, 3]].do { |a|
+			x.set("/seqtrak/project/tempo", a[0]); settle.value; a[1].wait;
+			check.("double at %".format(a[0]), edit.(\double, 1), [\doubled, 16, 32]); check.("and back", edit.(\restore, 0, 1), [\restored, 16, 16])
+		};
+		x.set("/seqtrak/project/tempo", 230); settle.value; check.("too fast for a synth", edit.(\double, 1), [\playing, 16, 16]);
+		beating = false; sim.turn("/seqtrak/live/playing", 0); x.set("/seqtrak/project/tempo", 120); settle.value; 3.wait
+	}.value;
+
 	// The SEQTRAK doesn't answer. Some settings aren't there with every sound, so those say nothing.
 	{
 		var ask = { |path| var p = x.table.at("/seqtrak/track/1/" ++ path); asim.text[0] = ""; asim.text[1] = ""; x.forget([p]); sim.silent = true; x.read([p]); 1.4.wait; sim.silent = false; [asim.text[0], asim.text[1]] };

@@ -238,7 +238,7 @@ A **moment** is a snapshot of all tracks: which patterns play, which tracks are 
 | `Save / wait` | The project is still loading. Try again in a moment |
 | `SEQTRAK / no answer` | The SEQTRAK is connected but doesn't answer. Check that it's on and not busy with something else |
 | `launch waits` | Patterns can't be edited shortly before a launch or the next moment of a loop. Try again after it |
-| `stop or mute` | The pattern has too many notes to edit while it plays. Stop, or mute the track |
+| `stop or mute` | There is no time to edit another pattern while this one plays: too many notes, or faster than about 210 BPM (synths, DX and sampler) or 240 BPM (drums). Stop, or mute the track |
 | A master strip or punch-in does little | It moves whatever effect is loaded on the SEQTRAK. Try another one |
 | A track is silent | Look for a pulsing Solo button, then at the Mute row. If only VJ is bright in the Solo row, it isn't about the sound |
 | Everything sounds wrong | Undo + Launch 5 |

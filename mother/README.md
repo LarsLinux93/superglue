@@ -45,7 +45,7 @@ Instead of a value, a function can be held. It gets the value below and returns 
 - **Long tests with large text files can crash SuperCollider 3.13.** It happened while 500 sounds were compared in one go, also without the macros. Split them into runs of ten sounds.
 - **Use `try` and `protect` only around short code.** If an error happens deep in nested functions inside one, SuperCollider 3.13 takes all memory. In `Seqtrak`, only sending is in a `try`.
 - **SuperCollider runs no `ShutDown` functions when it is stopped by a signal.** Send `/superglue/stop` from the same computer first: superglue gives the SEQTRAK back what it holds, for example Boost, and then ends by itself.
-- **A project has 13,000 settings.** Whatever goes through all of them has to do it in small parts, see `Seqtrak.sift`.
+- **A project has 13,000 settings.** Whatever goes through all of them has to do it in small parts, see `Seqtrak.sift`. A part that takes longer than its pause has to count the pause from now, or the whole program gets later and later and the clock loses ticks.
 
 ## Tests
 
@@ -54,5 +54,7 @@ Instead of a value, a function can be held. It gets the value below and returns 
     mother/tests/run device.scd               # the real ones
 
 A run ends with 0 only if everything passed.
+
+`mother/stress/` measures limits on the real SEQTRAK, for example `BPM=300 mother/stress/run tempo.scd`. It writes to empty patterns: make a backup with `backup.scd` first, and put everything back with `restore.scd`.
 
 `loops` sections, saving and project changes, `movements`, `patterns`, `edits` what may not happen while a pattern is edited or a project changes, `stop`, `punches`, `master`, `meter`, `groups`, `looks`.

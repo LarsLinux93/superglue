@@ -60,7 +60,7 @@ Sections {
 	projectParam { ^seqtrak.table.at("/seqtrak/live/project") }
 	isEmpty { ^moments.flat.every(_.isNil) }
 	// What plays now is no moment any more. The next one is restored completely.
-	leave { this.unglide; sequence = nil; queued = nil; step = nil; current = nil; photo = nil; onChange.value }
+	leave { this.unglide; sequence = nil; queued = nil; step = nil; current = nil; since = nil; ends = nil; photo = nil; onChange.value }
 	isFilled { |section, moment| ^moments[section][moment].notNil }
 	isEmptySection { |section| ^moments[section].every(_.isNil) }
 

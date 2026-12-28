@@ -147,8 +147,8 @@ Patterns {
 	put { |t, slot, item|
 		if(own.notNil) { ^this.putThrough(t, slot, item) };
 		this.erase(t, slot);
-		this.setLength(t, slot, item[\length]);
 		this.write(t, item[\events]);
+		this.setLength(t, slot, item[\length]);
 		^this.isThere(t, slot, item)
 	}
 
@@ -180,11 +180,15 @@ Patterns {
 	// Waits for a step and runs the function if that many messages and questions fit in. Returns nil if they don't, or if
 	// another pattern was selected.
 	between { |t, count, action|
-		var step = 15 / (seqtrak.get("/seqtrak/project/tempo") ? 120), end = Main.elapsedTime + 1, before, result;
-		if(count * 0.00025 + 0.045 > step) { tooMany = true; ^nil };
+		var step = 15 / (seqtrak.get("/seqtrak/project/tempo") ? 120), end = Main.elapsedTime + (step * 2).max(1), before, result, last;
+		// Measured: past 210 BPM a synth, and past 240 a drum, would skip a note of the pattern that plays.
+		var needs = count * 0.00025 + if(t < 8) { 0.055 } { 0.056 };
+		if(needs > step) { tooMany = true; ^nil };
+		// At a slow tempo there is time for several of them in one step.
+		last = (6 - (needs + 0.07 / step * 6).roundUp).clip(0, 5);
 		before = seqtrak.ticks;
-		while { seqtrak.ticks == before or: { seqtrak.ticks % 6 != 0 } } {
-			if(Main.elapsedTime > end) { ^nil };    // it was stopped
+		while { seqtrak.ticks == before or: { seqtrak.ticks % 6 > last } } {
+			if(Main.elapsedTime > end or: { isPlaying.value.not }) { ^nil };    // it was stopped
 			0.001.wait
 		};
 		if(this.selected(t) != own[\slot]) { ^nil };
@@ -197,11 +201,12 @@ Patterns {
 		this.send(16r77, 1, 16r20, [t - 1, from]); this.pause(0.006);
 		this.send(16r77, 1, 16r21, [t - 1, to]); this.pause(0.006)
 	}
-	// All at once, and then until the SEQTRAK has worked through it
+	// All at once, and then until the SEQTRAK has worked through it. The length comes last: right after it has changed, a
+	// synth that plays refuses notes behind the old end.
 	burst { |t, slot, item|
 		this.erase(t, slot);
-		this.setLength(t, slot, item[\length]);
 		this.messages(t, item[\events]).do { |m| this.send(*m) };
+		this.setLength(t, slot, item[\length]);
 		this.askOnce([this.lengthAddress(t, slot)], 0.05)
 	}
 

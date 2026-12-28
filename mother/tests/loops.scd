@@ -157,6 +157,14 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 		apc.noteOn(0, 77, 127); check.("not yet", s.isFilled(0, 0), false); apc.noteOff(0, 77); check.("undone", s.isFilled(0, 0), true)
 	}.value;
 
+	// Restore while a loop plays: the moment is forgotten, together with the time when it would have ended.
+	{
+		var beats = 0;
+		sim.turn("/seqtrak/live/playing", 0); settle.value; start.value; x.tick; launch.(0); ticks.(200); check.("a loop plays", [s.current.notNil, s.runs, s.hasLoop(0)], [true, true, true]);
+		s.leave; 600.do { x.tick; beats = beats + 1 }; check.("the clock goes on after it", [beats, s.current, s.upcoming], [600, nil, nil]);
+		launch.(0); ticks.(200); check.("and the next launch plays again", [s.current.notNil, s.runs], [true, true]); s.cancel
+	}.value;
+
 	// Another project: all sections are gone. While it opens, the SEQTRAK doesn't answer. After that, what plays is read first.
 	{
 		var last = Main.elapsedTime, worst = 0, long = List.new, begun = Main.elapsedTime, beating = true, changed, answers, t0, questions = { sim.log.count { |b| b.size == 10 and: { b[2] == 0x30 } } }, all;

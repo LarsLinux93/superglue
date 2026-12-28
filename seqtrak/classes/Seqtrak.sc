@@ -360,7 +360,8 @@ Seqtrak {
 				i = i + 50
 			};
 			this.forget(gone);
-			if(i < list.size) { sifting = sifting + 1; 0.003 } { this.read(wanted); nil }
+			// The pause counts from now, not from when this part was due: otherwise it gets later and later, and everything else with it.
+			if(i < list.size) { sifting = sifting + 1; Main.elapsedTime - thisThread.seconds + 0.003 } { this.read(wanted); nil }
 		})
 	}
 }

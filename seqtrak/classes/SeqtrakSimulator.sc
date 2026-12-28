@@ -3,7 +3,7 @@
 SeqtrakSimulator {
 	var <seqtrak, <memory, <log, <>silent = false;
 	var <>scenes;    // 16 times 33 bytes, or empty
-	var <patterns, clipboard, cleared = 0;    // drums: step -> 7 bytes, others: a list of 8 bytes
+	var <patterns, clipboard, cleared = 0, shorter;    // shorter: track, end and time after a length has changed. drums: step -> 7 bytes, others: a list of 8 bytes
 
 	*new { |seqtrak| ^super.newCopyArgs(seqtrak).init }
 
@@ -49,7 +49,9 @@ SeqtrakSimulator {
 		}
 		{ a == 16r75 } { this.answer(address, this.selected((b >> 4) + 7)[(b & 15) << 7 | c] ? []) }
 		{ a == 16r72 } {
-			if(late) { var list = this.selected((b >> 4) + 7); list.add(data); list.sort { |x, y| (x[0] << 7 | x[1]) < (y[0] << 7 | y[1]) } }
+			// Right after its length has changed, a synth that plays refuses notes behind the old end.
+			var refused = shorter.notNil and: { shorter[0] == ((b >> 4) + 7) } and: { (data[0] << 7 | data[1]) >= (shorter[1] * 120) } and: { Main.elapsedTime - shorter[2] < 0.1 } and: { memory[this.live("playing")] == [1] };
+			if(late and: { refused.not }) { var list = this.selected((b >> 4) + 7); list.add(data); list.sort { |x, y| (x[0] << 7 | x[1]) < (y[0] << 7 | y[1]) } }
 		}
 		{ a == 1 and: { b >> 4 == 1 } and: { c == 16r37 } } { patterns[t][data[0]].clear; cleared = Main.elapsedTime }
 		{ a == 16r77 and: { c == 16r20 } } { clipboard = [patterns[data[0]][data[1]].deepCopy, memory[this.length(data)]] }
@@ -70,7 +72,10 @@ SeqtrakSimulator {
 	startOf { |address| while { memory[address].isNil } { address = address - 1 }; ^address }
 
 	write { |address, data|
-		var start = this.startOf(address);
+		var start = this.startOf(address), t = (address >> 8 & 127) - 16r50, end;
+		if(address >> 16 == 16r30 and: { t.inclusivelyBetween(7, 10) } and: { (address & 127).inclusivelyBetween(16r16, 16r20) }) {
+			end = memory[start]; if(end != data) { shorter = [t, (end[0] << 7 | end[1]).min(data[0] << 7 | data[1]), Main.elapsedTime] }
+		};
 		if(seqtrak.table.atAddress(start).isText) {
 			if(data.size == 1) { memory[start] = memory[start].copy.put(address - start, data[0]) }    // like the device
 		} { memory[start] = data }
