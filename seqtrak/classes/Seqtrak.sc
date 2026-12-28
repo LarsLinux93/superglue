@@ -96,8 +96,8 @@ Seqtrak {
 		raw = this.set(p, raw, source);
 		if(raw.notNil and: { p.isText.not } and: { writes.includes(p) }) {
 			writes.remove(p);
-			this.sendParam(16r10, p, p.encode(raw));
-			this.readBack(p)
+			this.readBack(p);
+			this.sendParam(16r10, p, p.encode(raw))
 		};
 		^raw
 	}
@@ -110,8 +110,8 @@ Seqtrak {
 		this.store(p, raw);
 		expected[p] = [raw, tries];
 		if(inLine) { writes.add(p); ^this.run };
-		this.sendParam(16r10, p, p.encode(raw));
-		this.readBack(p)
+		this.readBack(p);
+		this.sendParam(16r10, p, p.encode(raw))
 	}
 
 	// If the value that was just sent isn't there when it is read back, it is sent again, a few times.
@@ -159,7 +159,12 @@ Seqtrak {
 	run {
 		if(running.not) {
 			running = true;
-			SystemClock.sched(0, { if(this.step) { gap } { running = false; nil } })
+			SystemClock.sched(0, {
+				var more = true;
+				// One message that fails doesn't stop the others. Only here: inside a try, an error deep in nested functions takes all memory.
+				try { more = this.step } { |e| e.reportError };
+				if(more) { gap } { running = false; nil }
+			})
 		}
 	}
 
@@ -167,6 +172,7 @@ Seqtrak {
 		var now = Main.elapsedTime, item;
 		if(writes.notEmpty) {
 			item = writes.removeAt(0);
+			this.readBack(item);    // before it is sent: if that fails, the value of the device comes back
 			if(item.isText) {
 				// Names are only accepted one byte per message. All of it, so nothing of an older name remains.
 				item.encode(values[item]).do { |b, i|
@@ -178,7 +184,6 @@ Seqtrak {
 					this.sendParam(16r10, item, item.encode(values[item]))
 				}
 			};
-			this.readBack(item);
 			^true
 		};
 		// Keep a limited number of questions open, so a silent device isn't flooded.
@@ -193,7 +198,7 @@ Seqtrak {
 			var w = waiting[p];
 			if(now - w[0] > timeout) {
 				waiting.removeAt(p);
-				if(w[1] == 0) { reads.add([p, 1]) } { readSet.remove(p); onSilence.value(p) }
+				if(w[1] == 0) { reads.add([p, 1]) } { readSet.remove(p); SystemClock.sched(0, { onSilence.value(p); nil }) }
 			}
 		};
 		^(reads.notEmpty or: { waiting.notEmpty })
@@ -272,7 +277,8 @@ Seqtrak {
 		wanted = expected.removeAt(p);
 		if(wanted.notNil and: { wanted[1] > 0 } and: { p.decode(data) != wanted[0] }) { ^this.resend(p, wanted[0], true, wanted[1] - 1) };
 		own = readBacks.includes(p); readBacks.remove(p);
-		readingBack = own; this.store(p, p.decode(data), \device); readingBack = false;
+		if(own) { readingBack = true; SystemClock.sched(0, { readingBack = false; nil }) };    // also if a follower fails
+		this.store(p, p.decode(data), \device); readingBack = false;
 		// Recording ends with playing.
 		if(p.path == '/seqtrak/live/playing') { this.read([this.param("/seqtrak/live/recording")]) };
 		// Another project: everything else is out of date.
@@ -341,6 +347,7 @@ Seqtrak {
 		sifting = sifting + 1;
 		SystemClock.sched(0, {
 			var end = Main.elapsedTime + 0.004, gone = List.new;
+			sifting = sifting - 1;    // first, so that an error doesn't leave it counted
 			while { i < list.size and: { Main.elapsedTime < end } } {
 				list.copyRange(i, i + 49).do { |p|
 					case
@@ -353,7 +360,7 @@ Seqtrak {
 				i = i + 50
 			};
 			this.forget(gone);
-			if(i < list.size) { 0.003 } { sifting = sifting - 1; this.read(wanted); nil }
+			if(i < list.size) { sifting = sifting + 1; 0.003 } { this.read(wanted); nil }
 		})
 	}
 }

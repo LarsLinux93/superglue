@@ -5,6 +5,9 @@
 // while the SEQTRAK is stopped or the track is muted. Otherwise it is copied over the pattern that plays, just after a step,
 // and that one is written back before the next step. If there are too many notes for that, the answer is \playing.
 //
+// Notes go to whichever pattern is selected. So when something selects another one meanwhile, or opens another project,
+// nothing more is sent, and the answer is \unequal. The old pattern was put aside before.
+//
 // Nothing is changed before the old pattern has been read completely. done is called with what happened:
 // \cleared \restored \copied \doubled, or \empty \nothing \longest \same \busy \playing \unread \locks \unequal
 Patterns {
@@ -12,6 +15,7 @@ Patterns {
 	classvar <>portion = 48;    // questions between two steps
 	classvar <>open = 16;    // questions at a time. Too many answers at once push clock ticks and notes out of the MIDI input.
 	var <seqtrak, <isPlaying, lost, <busy, answers;
+	var place, project;    // the track, its selected pattern and the one that is selected for a moment, and the project, that an edit began with
 	var own;    // the pattern that plays, while another one is reached through its place
 	var wanted, tooMany = false, started, <>slowest = 0;    // the longest time between two steps that was used, in seconds
 	var <>onChange;    // called when a pattern was put aside or brought back
@@ -24,11 +28,14 @@ Patterns {
 
 	// What was put aside on a track: the newest first.
 	lost { |t|
-		var project = seqtrak.get("/seqtrak/live/project") ? -1;
-		if(lost[project].isNil) { lost[project] = { [] } ! 11 };
-		^lost[project][t - 1]
+		var n = this.project;
+		if(lost[n].isNil) { lost[n] = { [] } ! 11 };
+		^lost[n][t - 1]
 	}
-	setLost { |t, list| this.lost(t); lost[seqtrak.get("/seqtrak/live/project") ? -1][t - 1] = list.keep(2); onChange.value(t) }
+	setLost { |t, list| this.lost(t); lost[this.project][t - 1] = list.keep(2); onChange.value(t) }
+	project { ^project ?? { this.projectNow } }
+	projectNow { ^seqtrak.get("/seqtrak/live/project") ? -1 }
+	isSame { ^place.isNil or: { place.drop(1).includes(this.selected(place[0])) and: { project == this.projectNow } } }
 
 	param { |t, path| ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
 	selected { |t| ^seqtrak.get(this.param(t, "pattern_select")) }
@@ -107,7 +114,7 @@ Patterns {
 		if(busy.notNil) { ^done.value(\busy) };
 		if(now.isNil) { ^done.value(\unread) };
 		live = away and: { isPlaying.value } and: { (seqtrak.get(this.param(t, "mute")) ? 0) == 0 };
-		busy = t;
+		busy = t; place = [t, now, if(live) { now } { slot }]; project = this.projectNow;
 		{
 			var result;
 			try {
@@ -116,13 +123,13 @@ Patterns {
 				old = if(live.not or: { own.notNil and: { own[\locks].not } }) { this.read(t, slot) };
 				result = case
 				{ tooMany } { \playing }
-				{ old.isNil or: { this.selected(t) != now } } { \unread }
+				{ old.isNil or: { this.isSame.not } } { \unread }
 				{ old[\locks] } { \locks }    // these can't be written back yet
 				{ action.value(old) }
 			} { |e| e.reportError; result = \unread };
 			if(live) { if(this.isOwnBack(t).not) { result = \unequal } } { if(away) { this.select(t, now) } };
-			answers = nil; own = nil; tooMany = false; busy = nil;
-			seqtrak.read([this.param(t, "pattern_" ++ (slot + 1) ++ "_step")]);    // it may have another length now
+			answers = nil; own = nil; tooMany = false; busy = nil; place = nil; project = nil;
+			seqtrak.read([this.param(t, "pattern_" ++ (slot + 1) ++ "_step"), this.param(t, "pattern_select")]);    // it may have another length now, and the wrong one may have been read
 			done.value(result)
 		}.fork(SystemClock)
 	}
@@ -132,7 +139,7 @@ Patterns {
 		var end = Main.elapsedTime + seconds;
 		while { Main.elapsedTime < end } { 0.002.wait }
 	}
-	send { |a, b, c, data| seqtrak.sendRaw(16r10, a << 16 | (b << 8) | c, data) }
+	send { |a, b, c, data| if(this.isSame) { seqtrak.sendRaw(16r10, a << 16 | (b << 8) | c, data) } }
 	select { |t, slot| this.send(16r30, 16r50 + t - 1, 16r0F, [slot]); this.pause(0.03) }
 	erase { |t, slot| this.send(1, 16r10 + t - 1, 16r37, [slot]); this.pause(0.015) }    // notes written sooner get lost
 	setLength { |t, slot, steps| this.send(16r30, 16r50 + t - 1, 16r16 + (slot * 2), [steps >> 7, steps & 127]) }
@@ -154,7 +161,7 @@ Patterns {
 	sorted { |events| ^events.collect { |e| e.collect { |b| (b + 128).asAscii }.join }.sort }
 
 	// Drums: [step, note, velocity, ratchet, microtiming, gate (2 bytes), probability]. Others: the 8 bytes of the SEQTRAK.
-	write { |t, events| this.messages(t, events).do { |m| this.send(*m); gap.wait } }
+	write { |t, events| this.messages(t, events).do { |m| this.send(*m); this.pause(gap) } }
 	messages { |t, events|
 		var list = List.new;
 		events.do { |e|

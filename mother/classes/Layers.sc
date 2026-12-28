@@ -62,6 +62,16 @@ Layers {
 	// Someone else sets it from now on.
 	drop { |p| over.removeAt(p); base.removeAt(p); sent.removeAt(p) }
 
+	// Everything back to its normal value, one after the other, as there can be many. Our own controls first: they put things back too.
+	releaseAll {
+		[true, false].do { |own|
+			over.keys.select { |p| p.isOwn == own }.do { |p| var raw = base[p]; this.drop(p); seqtrak.set(p, raw, this); seqtrak.expect(p) }
+		}
+	}
+
+	// Another project: whatever is let go from now on does nothing.
+	dropAll { over.clear; base.clear; sent.clear }
+
 	// Only this key ends, and nothing is sent: what was there is gone anyway.
 	forget { |p, key|
 		over[p] !? { |list| list.removeAllSuchThat { |i| i[0] == key }; if(list.isEmpty) { this.drop(p) } }

@@ -102,6 +102,21 @@ client[\addr] = recorder.(got); other[\addr] = recorder.(otherGot);
 	sim.silent = true; n = 0; x.onSilence = { n = n + 1 }; x.read(t.under("/seqtrak/track/1").keep(20)); 
 	0.1.wait; while { x.pending > 0 } { 0.05.wait }; check.("gives up", n, 20); sim.silent = false;
 
+	// An error stops nothing for good.
+	{
+		var real = x.send, fail = { x.send = { |b| x.send = real; Error("a test: this message fails").throw } }, at = { |i, name = "volume"| t.at("/seqtrak/track/" ++ i ++ "/" ++ name) };
+		var failures = 0, broken = false, watcher = { |p| if(broken) { broken = false; Error("a test: this watcher fails").throw }; false }, follower;
+		sim.memory[at.(1).address] = [70]; x.forget([at.(1), at.(3)]); x.read([at.(1)]); settle.value;
+		fail.value; x.set(at.(1), 50); 0.1.wait; x.set(at.(2), 40); 0.1.wait; check.("later writes", sim.memory[at.(2).address], [40]);
+		x.read([at.(3)]); 0.7.wait; settle.value; check.("later reads", x.get(at.(3)).notNil, true);
+		check.("what failed is as on the device", x.get(at.(1)), 70); sim.turn("/seqtrak/track/1/volume", 77); 0.1.wait; check.("and is heard again", x.get(at.(1)), 77);
+		fail.value; try { x.setNow(at.(1), 33) }; 0.7.wait; settle.value; check.("the same without waiting in line", x.get(at.(1)), 77);
+		fail.value; x.forget([at.(4)]); x.read([at.(4)]); 1.3.wait; check.("a question is asked again", x.get(at.(4)).notNil, true);
+		x.watchers.add(watcher); broken = true; x.reload("/seqtrak/track/5", 0); 0.3.wait; settle.value; check.("looking through a project", x.pending, 0); x.watchers.remove(watcher);
+		follower = { |object, what, p, raw| if(p === at.(1) and: { x.readingBack }) { failures = failures + 1; Error("a test: this follower fails").throw } };
+		x.addDependant(follower); x.set(at.(1), 60); 0.1.wait; sim.memory[at.(1).address] = [61]; 0.7.wait; x.removeDependant(follower); check.("reading back", [failures, x.readingBack, x.get(at.(1))], [1, false, 61])
+	}.value;
+
 	// Real OSC through the network.
 	me.sendMsg("/seqtrak/track/7/volume", 42); 0.2.wait;
 	check.("over the network", x.get("/seqtrak/track/7/volume"), 42);

@@ -13,6 +13,7 @@ Sections {
 	var gliding, carried, taken;    // gliding: where the glide goes. carried: settings with a movement. taken: those someone took over
 	var scenes, importing, listener;
 	var now = 0, photo, loaded, watcher, watched, <undo;
+	var <>isBlocked;    // a function: true while no pattern may change. What lands then does so right afterwards, and the beat stays
 	var <>onLand, <>onChange;    // called when a launch lands, and when there is something new to show
 
 	*initClass {
@@ -167,7 +168,7 @@ Sections {
 	request { |section, whole, moment, range, atEnd = false|
 		queued = (section: section, moment: moment, whole: whole, sequence: range, end: atEnd, asked: atEnd);
 		step = nil;
-		if(isPlaying.value.not) { ^this.land(queued) };
+		if(isPlaying.value.not and: { isBlocked.value != true }) { ^this.land(queued) };
 		queued[\at] = if(atEnd and: { this.runs }) { this.passEnd } {
 			var q = quantum.max(6);    // the SEQTRAK changes patterns on a step at the earliest
 			queued[\end] = false;
@@ -221,11 +222,14 @@ Sections {
 	upcoming {
 		var next = if(this.runs) { this.follower }, at = if(next.notNil) { this.changeAt };
 		^case
+		{ step.notNil and: { step[\at] - now <= this.lead } and: { queued.isNil } } { [step[\section], step[\moment], step[\at], false, false] }    // late
 		{ next.notNil and: { queued.isNil or: { at < queued[\at] } } } { [next[0], next[1], at, false, false] }
 		{ queued.notNil } { [queued[\section], queued[\moment], queued[\at], queued[\whole], true] }
 	}
 	// Ticks to it, for what grows towards it.
 	untilNext { ^this.upcoming !? { |u| u[2] - now } }
+	// Too near to begin something that takes a while: two bars, but short moments of a loop leave half of their time.
+	isNear { var u = this.upcoming; ^u.notNil and: { u[2] - now <= if(u[4]) { 192 } { (this.stepsOf(*current).max(4) * 3).min(192) } } }
 
 	// --- lengths, in steps ---
 
@@ -245,7 +249,7 @@ Sections {
 		^(0.04 * tempo * 24 / 60).roundUp.asInteger.clip(1, 5)
 	}
 	tick { |count|
-		var restarted = count < now, playing = isPlaying.value, lead = this.lead, next;
+		var restarted = count < now, playing = isPlaying.value, lead = this.lead, blocked = isBlocked.value == true, next;
 		now = count;
 		if(restarted) { fresh = true };
 		// The one that plays starts again with the SEQTRAK. That it plays can be known a little later than its first tick.
@@ -255,11 +259,16 @@ Sections {
 			if(since.isNil and: { current.notNil }) { since = if(fresh) { 0 } { now } }
 		} { since = nil; ends = nil; if(restarted.not and: { now > 48 }) { fresh = false } };
 		case
-		{ queued.notNil and: { restarted or: { playing.not } or: { now + lead >= queued[\at] } } } { this.land(queued) }
-		{ step.notNil and: { now + lead >= step[\at] } } { this.land(step) }
+		{ queued.notNil and: { restarted or: { playing.not } or: { now + lead >= queued[\at] } } } {
+			if(blocked) { queued[\end] = false; if(restarted) { queued[\at] = 0 } } { this.land(queued) }
+		}
+		{ step.notNil and: { now + lead >= step[\at] } } { if(blocked.not) { this.land(step) } }
 		{ ends.notNil and: { now + lead >= ends } } {
 			next = this.follower;
-			if(next.notNil) { this.land((section: next[0], moment: next[1], whole: false, step: true, at: ends)) } { since = ends; pass = pass + 1 }
+			if(next.notNil) {
+				step = (section: next[0], moment: next[1], whole: false, step: true, at: ends);
+				if(blocked.not) { this.land(step) }
+			} { since = ends; pass = pass + 1 }
 		};
 		if(playing and: { this.runs }) {
 			ends = this.changeAt;

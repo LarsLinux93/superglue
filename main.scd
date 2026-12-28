@@ -24,5 +24,8 @@ APC64OSC(~apc64);
 ~surface.looks.onStrip = { |i, value| ~visualizer.vj(i, value) };
 ~surface.onPunch = { |number, on| ~visualizer.punch(number, on) };
 
+// The box asks for this before it stops SuperCollider, as a plain stop runs nothing any more. Only from the box itself.
+OSCdef(\superglueStop, { |message, time, from| if(from.ip == "127.0.0.1") { ~surface.stop { { 0.exit }.defer } } }, "/superglue/stop");
+
 "superglue: % SEQTRAK addresses".format(~seqtrak.table.params.size).postln;
 )

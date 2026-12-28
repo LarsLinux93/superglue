@@ -176,4 +176,4 @@ var scene = { |patterns, mutes, length = 0| [length >> 7, length & 127] ++ patte
 		sim.silent = true; sim.turn("/seqtrak/live/project", 5); 0.3.wait; sim.turn("/seqtrak/live/project", 6); 0.3.wait; sim.silent = false; 0.5.wait; settle.value; check.("the last one counts", [x.isLoading, is.("4/mute")], [false, 125])
 	}.value
 } { |e| failed = failed + 1; e.reportError };
-"% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock) )
+"% passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock) )

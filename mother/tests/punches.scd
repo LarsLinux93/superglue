@@ -111,6 +111,6 @@ var ticks = { |n| n.do { x.tick } };
 
 		press.(69); press.(64); 0.05.wait; check.("a track's solo ends it", [mutes.value, mem.("project/solo_track")], [0 ! 11, 8]); press.(69); 0.05.wait; check.("and the other way", [mem.("project/solo_track"), mutes.value[7..8]], [0, [125, 0]]); press.(69)
 	}.value;
-	"% passed, % failed".format(passed, failed).postln
-} { |e| e.reportError }; 0.exit }.fork(AppClock)
+} { |e| failed = failed + 1; e.reportError };
+"% passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock)
 )

@@ -32,4 +32,4 @@ var check = { |what, value, expected|
 	}.value;
 	v.free; MIDIIn.doNoteOnAction(1, 9, 60, 87); check.("freed", sent.size, 0)
 } { |e| failed = failed + 1; e.reportError };
-"% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock) )
+"% passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock) )

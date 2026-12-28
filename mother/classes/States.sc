@@ -2,7 +2,7 @@
 // Not the notes, and not which sounds are loaded. The last two of each project are kept until superglue ends.
 States {
 	classvar <>portion = 48;    // questions at a time, so that playing isn't disturbed
-	var <seqtrak, <mover, <movements, layers, saved, <busy = false, silent, names, types, rest;
+	var <seqtrak, <mover, <movements, layers, saved, <busy = false, <restoring = false, silent, names, types, rest;
 
 	*new { |seqtrak, mover, movements| ^super.newCopyArgs(seqtrak, mover, movements).init }
 	init {
@@ -65,6 +65,7 @@ States {
 		if(busy) { ^done.value(\wait) };
 		if(state.isNil) { ^done.value(\nothing) };
 		if(this.saves.size > 1 and: { this.changes(state, []).isEmpty }) { state = this.saves[1] };
+		restoring = true;
 		this.work(done) {
 			var project = this.project, others, wrong, count = 0, tries = 3, put = { |list|
 				list.do { |c| mover.cancel(c[0]); if(layers.isHeld(c[0])) { layers.set(c[0], c[1]) } { seqtrak.set(c[0], c[1], layers); seqtrak.expect(c[0]) } };
@@ -104,7 +105,7 @@ States {
 		{
 			var result;
 			try { result = f.value } { |e| e.reportError; result = \unread };
-			busy = false;
+			busy = false; restoring = false;
 			done.value(result)
 		}.fork(SystemClock)
 	}

@@ -104,5 +104,5 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 		sim.turn("/seqtrak/live/project", 2); 0.1.wait; check.("another project", [m.has(vol), u.layers.isHeld(vol)], [false, false])
 	}.value;
 } { |e| failed = failed + 1; e.reportError };
-"% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock);
+"% passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock);
 )

@@ -4,7 +4,7 @@ Surface {
 	classvar <tracks, <strips, <effectB = "insertion_b/parameter/1", <>shortest = 0.3, <>padColumns;
 	var <seqtrak, <apc, <>notes;
 	var <page = 0, <track = 1, <mode = \volume, <modePage = 0;
-	var <shown, shownSet, watchSet, last, swipes, touched, held, hits, labelTime = 0, watcher, turned = false, <taps, thrown, <repeat;
+	var <shown, shownSet, watchSet, last, swipes, touched, held, hits, labelTime = 0, silentTime = -5, watcher, turned = false, <taps, thrown, <repeat;
 	var <row = \mute, rowHeld, soloBefore = 0;
 	var <layers, <mover, <sections, launchHeld, launchUsed, launchEnd, fixedUsed, beats, <patterns, <movements, <master, <punches, <pagePunches, <meter, fingers, stale, <boost, <macros, <looks, <groups;
 	var padsHeld, padsUsed = false, undoUsed = false, <states;    // in Overview: the moments whose pads are held, the first one first
@@ -80,18 +80,34 @@ Surface {
 		sections = Sections(seqtrak, mover, { seqtrak.get(this.transport[0]) == 1 });
 		patterns = Patterns(seqtrak, { seqtrak.get(this.transport[0]) == 1 });
 		patterns.onChange = { this.drawEditing; this.drawPads };
-		sections.movements = movements;
+		sections.movements = movements; sections.isBlocked = { patterns.busy.notNil };
 		states = States(seqtrak, mover, movements);
 		sections.onLand = { this.endPunches };
 		sections.onChange = { |landed| this.drawLaunch; if(landed.notNil and: { this.mayCount(landed) } and: { sections.queued.isNil }) { this.showLanded(landed) } };
 		seqtrak.onTick = { |count| repeat.tick(count); sections.tick(count); punches.tick(count); pagePunches.tick; mover.tick; movements.tick(count); this.countdown };
+		seqtrak.onSilence = { |p| if(this.isAlwaysThere(p) and: { apc.ownView.not } and: { Main.elapsedTime - silentTime > 5 }) {
+			silentTime = Main.elapsedTime; this.write("SEQTRAK", "no answer"); this.titleLater
+		} };
 		watcher = { |p| watchSet.includes(p) };    // one set, as this is asked for every setting of a new project
 		seqtrak.watchers.add(watcher);
 		seqtrak.addDependant(this); apc.addDependant(this);
 		this.rebuild; this.drawAll
 	}
 
-	free { seqtrak.onTick = nil; master.free; meter.free; sections.free; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
+	free { seqtrak.onTick = nil; seqtrak.onSilence = nil; master.free; meter.free; sections.free; seqtrak.watchers.remove(watcher); seqtrak.removeDependant(this); apc.removeDependant(this) }
+
+	// Before the program ends: the SEQTRAK gets back whatever is held or on its way, as nobody would know the normal values afterwards.
+	// done is called once it has everything, or doesn't answer.
+	stop { |done|
+		var settle = { |limit| var end = Main.elapsedTime + limit; while { seqtrak.pending > 0 and: { Main.elapsedTime < end } } { 0.02.wait } };
+		this.letGo; this.free;
+		{
+			sections.params.do { |p| mover.home(p) !? { |raw| mover.cancel(p); layers.set(p, raw) } };
+			2.do { layers.releaseAll; 0.1.wait };    // again for what a control had still planned
+			settle.(1); 0.4.wait; settle.(1);    // by then all of it has been read back
+			done.value
+		}.fork(SystemClock)
+	}
 
 	// The track in a column from 0, or nil. Column 8 is free on both pages, for the moments.
 	trackAt { |column| ^if(page == 0) { if(column < 7) { column + 1 } } { #[8, 9, 10, 11, 12, 14, 15][column] } }
@@ -102,6 +118,8 @@ Surface {
 	transport { ^["live/playing", "live/recording", "project/tempo"].collect { |p| seqtrak.table.at("/seqtrak/" ++ p) } }
 	quantizeParam { ^seqtrak.table.at("/seqtrak/system/record_quantize_value") }
 	solo { ^seqtrak.table.at("/seqtrak/project/solo_track") }
+	// Other settings may be missing with some sounds, so they don't always answer.
+	isAlwaysThere { |p| ^p.path.asString.beginsWith("/seqtrak/live") or: { seqtrak.urgency(p) == 0 } }
 	// The USB input has settings of the same names as a track's.
 	param { |t, path| if(t == 12) { ^seqtrak.table.at("/seqtrak/usb_in/" ++ path.replace("sound/", "")) }; ^seqtrak.table.at("/seqtrak/track/" ++ t ++ "/" ++ path) }
 	padParams { |t| ^padColumns.collect { |c| this.param(t, "sound/" ++ c[0]) } }
@@ -783,7 +801,8 @@ Surface {
 			if(slot < 6 and: { patterns.busy != t }) { seqtrak.set(this.param(t, "pattern_select"), slot, this) };
 			^this
 		};
-		if(sections.waiting.notNil and: { sections.untilNext <= 192 }) { ^done.("").value(\waiting) };    // it could change the pattern in the middle
+		if(states.restoring) { ^done.("").value(\busy) };
+		if(sections.isNear) { ^done.("").value(\waiting) };    // it could change the pattern in the middle
 		case
 		{ this.isDown("undo") and: { shift } } {
 			if(slot > 5) { ^this };
@@ -965,7 +984,7 @@ Surface {
 		if(what == \sound) { macros.newSound(a); ^boost.newSound(a) };
 		if(what != \value) { ^this };
 		if(object === seqtrak) {
-			if(a.path == '/seqtrak/live/project') { fingers.fill(nil); movements.forget; master.forget; groups.forget; rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; rowHeld.select { |h| h[\switch].notNil }.do { |h| rowHeld.remove(h) }; this.drawRow };
+			if(a.path == '/seqtrak/live/project') { layers.dropAll; fingers.fill(nil); movements.forget; master.forget; groups.forget; rowHeld.select { |h| h[\punch].notNil }.do { |h| rowHeld.remove(h); this.endPunch(h) }; rowHeld.removeAllSuchThat { |h| h[\look].isNil }; this.drawRow };    // the visuals belong to no project
 			layers.changedElsewhere(a, b, c);
 			if(c !== layers) { mover.cancel(a) };    // a knob or another controller takes over
 			boost.arrived(a); macros.arrived(a);

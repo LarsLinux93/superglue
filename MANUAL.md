@@ -236,7 +236,8 @@ A **moment** is a snapshot of all tracks: which patterns play, which tracks are 
 | Launch buttons are dark | There are no moments yet. Press Shift + Quantize, or Duplicate + Launch |
 | `nothing saved` | Save first with Shift + Quantize |
 | `Save / wait` | The project is still loading. Try again in a moment |
-| `launch waits` | Patterns can't be edited shortly before a launch. Try again after it |
+| `SEQTRAK / no answer` | The SEQTRAK is connected but doesn't answer. Check that it's on and not busy with something else |
+| `launch waits` | Patterns can't be edited shortly before a launch or the next moment of a loop. Try again after it |
 | `stop or mute` | The pattern has too many notes to edit while it plays. Stop, or mute the track |
 | A master strip or punch-in does little | It moves whatever effect is loaded on the SEQTRAK. Try another one |
 | A track is silent | Look for a pulsing Solo button, then at the Mute row. If only VJ is bright in the Solo row, it isn't about the sound |

@@ -196,4 +196,4 @@ var ticks = { |n| n.do { x.tick } };
 	check.("forgotten", [x.get(m.knobs[4]), sim.log.count { |b| b[2] == 16 }], [-1, 0]); lift.(4);
 	settle.value; 4.do { 0.55.wait; settle.value }; check.("known again", m.keep(at.("master_effect/3/type")).notNil, true)
 } { |e| failed = failed + 1; e.reportError };
-"% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock) )
+"% passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock) )

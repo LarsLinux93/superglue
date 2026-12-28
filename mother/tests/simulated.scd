@@ -357,5 +357,5 @@ var lift = { |i| apc.noteOff(0, 82 + i) };
 	};
 	check.("all pages read", true, true);
 } { |e| failed = failed + 1; e.reportError };
-"% passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock);
+"% passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock);
 )

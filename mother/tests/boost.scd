@@ -83,5 +83,5 @@ var flat = [111, 64, 141, 64, 157, 64], swipe;
 	sim.turn("/seqtrak/live/project", 3); 2.wait; settle.value; 0.5.wait; settle.value;
 	check.("project untouched", [mem.(1), x.get(b.at(1)), u.layers.isHeld(at.(1, "low_gain"))], [[90, 70, 100, 60, 170, 64], 0, false]);
 	strip.(1, 127); check.("works in it", mem.(1)[1], 86); strip.(1, 0); check.("and goes back", mem.(1), [90, 70, 100, 60, 170, 64]);
-} { |e| e.reportError; failed = failed + 1 }; "boost: % passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock);
+} { |e| e.reportError; failed = failed + 1 }; "boost: % passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock);
 )

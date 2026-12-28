@@ -65,5 +65,5 @@ var swipe = { |i ... places| apc.noteOn(0, 82 + i, 127); bend.(i, places[0]);
 	bend.(0, 0); put.("pan", 127); apc.noteOn(0, 82, 127); bend.(0, 1); 20.do { |k| bend.(0, 1 - (k + 1 / 20)) };
 	check.("recording goes through", [get.("pan"), u.movements.isRecording(at.("pan"))], [1, true]); apc.noteOff(0, 82);
 	u.movements.removeTrack(1); u.movements.toggle(1); put.("pan", 124); swipe.(0, 1, 0); check.("not armed any more", get.("pan"), 64);
-} { |e| e.reportError; failed = failed + 1 }; "swipes: % passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock);
+} { |e| e.reportError; failed = failed + 1 }; "swipes: % passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock);
 )

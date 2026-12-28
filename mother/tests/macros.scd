@@ -126,5 +126,5 @@ var state = { horn.collect { |p| mem.(p[0]) } }, own = horn.flop[1], held = { m.
 	sim.turn("/seqtrak/live/project", 3); 2.wait; rest.value;
 	check.("project untouched", [state.value[3], state.value.drop(4), s.collect { |p| x.get(p) == p.rest }.every(_ == true), held.value], [70, own.drop(4), true, false]);
 	move.(0, 127); check.("works in it", mem.("sound/filter_cutoff_frequency") > 116, true); move.(0, 64); check.("and goes back", mem.("sound/filter_cutoff_frequency"), 70);
-} { |e| e.reportError; failed = failed + 1 }; "macros: % passed, % failed".format(passed, failed).postln; 0.exit }.fork(AppClock);
+} { |e| e.reportError; failed = failed + 1 }; "macros: % passed, % failed".format(passed, failed).postln; failed.min(1).exit }.fork(AppClock);
 )
