@@ -2,6 +2,7 @@
 # Runs a stress test on the box, with superglue's classes: mother/stress/run backup.scd. LIMIT is the longest time in seconds.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+[ "$(uname)" != Linux ] || export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"    # Debian's sclang expects a screen
 conf=$(mktemp); trap 'rm -f "$conf"' EXIT
 printf 'includePaths:\n    - %s\nexcludePaths: []\npostInlineWarnings: false\n' "$here/../.." > "$conf"
-timeout "${LIMIT:-60}" "${SCLANG:-/opt/jambox/supercollider/bin/sclang}" -D -u "${PORT:-57250}" -l "$conf" "$here/$1" 2>&1 | { grep -aE '^=|ERROR|FAIL|late' || true; }
+timeout "${LIMIT:-60}" "${SCLANG:-$(command -v sclang || echo /opt/jambox/supercollider/bin/sclang)}" -D -u "${PORT:-57250}" -l "$conf" "$here/$1" 2>&1 | { grep -aE '^=|ERROR|FAIL|late' || true; }

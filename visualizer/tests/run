@@ -3,6 +3,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 sclang=${SCLANG:-$(command -v sclang || echo /opt/jambox/supercollider/bin/sclang)}
+[ "$(uname)" != Linux ] || export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"    # Debian's sclang expects a screen
 conf=$(mktemp)
 trap 'rm -f "$conf"' EXIT
 printf 'includePaths:\n    - %s\nexcludePaths: []\npostInlineWarnings: false\n' "$here/../classes" > "$conf"

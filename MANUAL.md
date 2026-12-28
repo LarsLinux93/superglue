@@ -49,6 +49,8 @@ The upper six pads of the VJ column switch the visuals to a look. Each press tur
 
 The upper six rows of pads are the six patterns of each track, pattern 1 at the top. The two lowest rows show what you cleared or replaced, and Undo brings it back.
 
+**A new SEQTRAK project has only three patterns per track.** Switch it to six on the SEQTRAK first: hold a Track knob and press Drum keys 4 to 6, lit in blue. When they turn white, all six are there. Save the project to keep it that way.
+
 ### Strips
 
 Six buttons choose what the strips do. Press the same button again for its next page.
@@ -239,6 +241,10 @@ A **moment** is a snapshot of all tracks: which patterns play, which tracks are 
 | `SEQTRAK / no answer` | The SEQTRAK is connected but doesn't answer. Check that it's on and not busy with something else |
 | `launch waits` | Patterns can't be edited shortly before a launch or the next moment of a loop. Try again after it |
 | `stop or mute` | There is no time to edit another pattern while this one plays: too many notes, or faster than about 210 BPM (synths, DX and sampler) or 240 BPM (drums). Stop, or mute the track |
+| `check pattern` | The SEQTRAK didn't confirm the edit, for example because another pattern was chosen meanwhile. Listen to the edited pattern and to the one that plays. Undo + pad brings the edited one back |
+| `has locks` | The pattern holds knob values for single steps. superglue can't write those back yet, so it leaves the pattern alone |
+| `not changed` | The pattern couldn't be read completely, so it was left alone. Stop, or mute the track, and try again |
+| `no filter`, `no side chain` | The punch-in has nothing to work with: the tracks have another effect than the LP-HP filter, or the last master effect is no compressor with a side chain |
 | A master strip or punch-in does little | It moves whatever effect is loaded on the SEQTRAK. Try another one |
 | A track is silent | Look for a pulsing Solo button, then at the Mute row. If only VJ is bright in the Solo row, it isn't about the sound |
 | Everything sounds wrong | Undo + Launch 5 |

@@ -57,4 +57,4 @@ A run ends with 0 only if everything passed.
 
 `mother/stress/` measures limits on the real SEQTRAK, for example `BPM=300 mother/stress/run tempo.scd`. It writes to empty patterns: make a backup with `backup.scd` first, and put everything back with `restore.scd`.
 
-`loops` sections, saving and project changes, `movements`, `patterns`, `edits` what may not happen while a pattern is edited or a project changes, `stop`, `punches`, `master`, `meter`, `groups`, `looks`.
+`loops` sections, saving and project changes, `movements`, `patterns`, `edits` what may not happen while a pattern is edited or a project changes, `stop`, `punches`, `master`, `meter`, `groups`, `looks`, `macros`, `boost`, `swipes` how a strip responds. `values.scd` prints every strip page with the values of the real SEQTRAK.

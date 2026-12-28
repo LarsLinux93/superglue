@@ -20,7 +20,7 @@ The SEQTRAK is small, so many of its functions are hidden behind button combinat
 
 | Word | What it is |
 |---|---|
-| **Pattern** | A few bars of notes for one track, such as a drum beat. Every track has six, and one of them plays |
+| **Pattern** | A few bars of notes for one track, such as a drum beat. Every track has up to six, and one of them plays |
 | **Moment** | A snapshot of all tracks: which patterns play, which tracks are silent, how loud everything is. For example "only drums and bass" |
 | **Section** | A part of the song, such as the verse or the chorus. It has up to eight moments and its own button |
 | **Loop** | Several moments of a section that play one after the other and repeat |
@@ -70,11 +70,12 @@ These keep it predictable, and every new function has to follow them.
 |---|---|
 | Choosing and editing patterns, volumes, effects and sounds | works |
 | Playing drums and synths on the pads | works |
+| Macros for our own synth sounds, and Boost, which pushes what suits a sound | built, not judged by ear yet |
 | Moments, sections, loops, sequences and glides | works |
 | Turning the SEQTRAK's scenes into moments | works |
 | Saving the sound of a project and bringing it back | works, until the box restarts |
 | Movements and punch-ins | works |
-| Following and controlling live visuals, which are a separate program | works |
+| Following and controlling live visuals, which are a separate program, with six looks on the pads | works |
 | Showing the volume of the whole mix on the pads | works while the visuals run |
 | A sound engine of its own, see below | not built yet, it will share the AUX/USB channel |
 | Pages for TouchOSC, a touchscreen app | not built yet, but superglue already understands its messages |
@@ -83,7 +84,6 @@ These keep it predictable, and every new function has to follow them.
 
 - **A recorder** that writes down everything that was played, as a file for music software (`.dawproject`), to finish it later on a computer. It will also be the way to keep sections and moments.
 - **A sound engine on the box.** The SEQTRAK goes silent for a moment when it loads another project. The engine will fill that gap, so one song can lead into the next.
-- **Visuals that are played by hand** on the APC64, beside the ones that follow the music.
 - **TouchOSC pages** for editing sounds in depth.
 
 ## How it fits together
