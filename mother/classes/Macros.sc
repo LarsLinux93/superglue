@@ -28,8 +28,9 @@ Macros : SoundStrips {
 
 	// The SEQTRAK adds "_edit01" to the name when it stores a changed sound.
 	*find { |name|
-		var at = name.find("_edit");
-		if(sounds.isNil) { this.load };
+		var at;
+		name = name.stripWhiteSpace;    // some names are filled up with spaces
+		at = name.find("_edit");
 		^sounds[name] ?? { at !? { sounds[name.keep(at)] } }
 	}
 
@@ -54,7 +55,8 @@ Macros : SoundStrips {
 		^[first4 ++ five ++ [own], depths.keep(4) ++ first].flop
 	}
 
-	*new { |seqtrak, layers, spaced| ^super.newCopyArgs(seqtrak, layers).init.setup(spaced) }
+	// The tables are read at the start: it takes a sixth of a second, too long while something plays.
+	*new { |seqtrak, layers, spaced| if(sounds.isNil) { this.load }; ^super.newCopyArgs(seqtrak, layers).init.setup(spaced) }
 	tracks { ^#[8, 9] }
 
 	setup { |argSpaced|

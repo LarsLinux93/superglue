@@ -15,6 +15,9 @@ Decides what the controls of the APC64 mean for the SEQTRAK. How to play it is i
 | `Master` | The strips of the master and VJ channel, its mute, solo and reset |
 | `MasterPunches`, `PagePunches` | The punch-ins on the right and left half of the row |
 | `Looks` | The six pads of the VJ column: pads and ranges for the visuals, solo, and which of their pads are on |
+| `Macros` | Eight strips for the sounds in `data/sounds.tsv`, and their Boost. The rules are in `data/tags.tsv`, both made by `tools/sounds.py` |
+| `Boost` | Strip 8 of Channel Strip on the drums |
+| `SoundStrips` | What Macros and Boost share: rest at a new sound, and wait until its values are known |
 | `Groups` | Strip 8 for all drums or all synths |
 | `NoteRepeat` | Repeats held drum pads in time |
 | `Meter` | The level of the mix as a column of pads |
@@ -30,6 +33,8 @@ Decides what the controls of the APC64 mean for the SEQTRAK. How to play it is i
 
 When something held ends, the value below comes back.
 
+Instead of a value, a function can be held. It gets the value below and returns its own, so macros add to whatever is underneath.
+
 ## Good to know
 
 - **Time** is counted in ticks of the SEQTRAK's clock, 96 per bar. Lengths of moments are in steps, 16 per bar.
@@ -37,6 +42,7 @@ When something held ends, the value below comes back.
 - **At most eight settings move per tick,** so notes aren't held up.
 - **Lost messages:** a held setting is read back when it ends, and sent again up to four times.
 - **Don't remove entries from the front of a long `List`.** SuperCollider can lose others then. Use `SeqtrakQueue`, or build a new list.
+- **Long tests with large text files can crash SuperCollider 3.13.** It happened while 500 sounds were compared in one go, also without the macros. Split them into runs of ten sounds.
 - **A project has 13,000 settings.** Whatever goes through all of them has to do it in small parts, see `Seqtrak.sift`.
 
 ## Tests

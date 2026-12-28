@@ -57,8 +57,8 @@ Six buttons choose what the strips do. Press the same button again for its next 
 |---|---|
 | Volume, Pan | One strip for each column. Strip 8: all drums or all synths |
 | Sends | Reverb, then delay. Strip 8: all drums or all synths |
-| Channel Strip | Of the selected track: filter, resonance, reverb, delay, then the three main controls of its insert effect, and Boost on the drums |
-| Device | Sound of the selected track, then more sound |
+| Channel Strip | Of the selected track: filter, resonance, reverb, delay, then the three main controls of its insert effect, and Boost on the drums and on tagged synth sounds |
+| Device | Sound of the selected track, then more sound. On SYNTH1 and SYNTH2, tagged sounds have eight macros instead |
 | Off | Nothing |
 
 Select a track with the track buttons. MASTER, VJ and AUX/USB have their own strips on Channel Strip and Device. The master's only work while you touch them.
@@ -70,6 +70,18 @@ Select a track with the track buttons. MASTER, VJ and AUX/USB have their own str
 **Settings with a middle stop there,** such as pan and the filter on Channel Strip. One swipe along the whole strip takes them back to neutral. To go past it, lift your finger and swipe again. While a movement is recorded, they don't stop.
 
 **Boost** pushes the EQ of a drum to what suits it, for example more depth and click for the kick. At the bottom the sound is as in its patch. What the patch cuts stays cut, what it raises is raised further. It gets louder too. Another sound starts at 0 again. **Pull it down before you save the project on the SEQTRAK,** otherwise the boosted EQ is saved.
+
+On the synths, Boost lifts the bands where a sound stands out, lowers the others, and adapts the volume so the loudness stays about the same. Only sounds with macros have it.
+
+**Macros** are eight strips that fit the loaded sound. SYNTH1 and SYNTH2 get them if superglue knows the sound and one of its two tags. All other sounds keep the usual Device pages.
+
+- Tag 1, such as "303" or "Juno", chooses strips 5 to 7. Tag 2, such as "Rust" or "Tide", decides how far all strips go and what strip 8 does.
+- One strip moves several settings. Every strip starts where the sound is untouched: at the bottom, or in the middle if it works both ways.
+- They add to the sound. What you change on the SEQTRAK stays when you take a strip back.
+- Another sound starts at rest again. Its strips appear after about half a second.
+- **Take them back before you store the sound or the project on the SEQTRAK,** otherwise the moved sound is stored. Moments and Save in superglue always take the untouched one.
+
+A new sound needs one line in `mother/data/sounds.tsv`: its name, its category (Bass, Lead or Pad) and at least one tag, separated by tabs.
 
 ### Drum pads and keys
 

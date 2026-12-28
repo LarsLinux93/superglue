@@ -82,6 +82,17 @@ var state = { horn.collect { |p| mem.(p[0]) } }, own = horn.flop[1], held = { m.
 		new.(horn); check.("and back to ours", [u.shown[0][1] === s[0], state.value], [true, own])
 	}.value;
 
+	// The name is read letter by letter. A sound change in the middle must not mix two of them.
+	{
+		var seen = Set.new, watch = { |o, what, p, raw| if(what == \value and: { p === at.("sound/name") }) { seen.add(raw) } };
+		x.addDependant(watch);
+		[0.004, 0.012, 0.02, 0.03].do { |w|
+			give.(renamed.("Air Raid Practice")); x.forget([at.("sound/name")]); x.read([at.("sound/name")]); w.wait;
+			give.(horn); x.program(7); 0.9.wait; rest.value; check.("known after a change in the middle (%)".format(w), [x.get(at.("sound/name")), m.page(8).notNil], ["Alpine Horn", true])
+		};
+		x.removeDependant(watch); check.("no mixed names", seen.reject { |n| ["Alpine Horn", "Air Raid Practice"].includesEqual(n) }.asArray, [])
+	}.value;
+
 	// The other synth track is its own.
 	new.(horn, 9); move.(0, 127, 9); check.("track 9 alone", [absdif(mem.("sound/filter_cutoff_frequency", 9), 116) <= 1, state.value], [true, own]); x.program(7); 0.9.wait; rest.value; check.("and keeps it", x.get(m.stripsOf(9)[0]), 127); move.(0, 64, 9);
 

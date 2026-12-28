@@ -306,7 +306,21 @@ Seqtrak {
 	started { ticks = -1 }
 
 	// A new sound on one track.
-	program { |channel| if(channel < 11) { this.changed(\sound, channel + 1); this.reload("/seqtrak/track/" ++ (channel + 1)) } }
+	program { |channel|
+		var path = "/seqtrak/track/" ++ (channel + 1);
+		if(channel > 10) { ^this };
+		this.restartTexts(path ++ "/");
+		this.changed(\sound, channel + 1); this.reload(path)
+	}
+
+	// Names come letter by letter. One that is half read would go on with the letters of the new sound, so it starts again.
+	restartTexts { |path|
+		var list = texts.values.collect(_[0]).asArray.select { |p| p.path.asString.beginsWith(path) };
+		if(list.isEmpty) { ^this };
+		texts.keys.asArray.do { |address| if(list.includes(texts[address][0])) { texts.removeAt(address) } };
+		list.do { |p| waiting.removeAt(p); readSet.remove(p) };
+		SystemClock.sched(0.2, { this.read(list); nil })
+	}
 
 	// These values may be out of date: read what is shown somewhere, forget the rest.
 	// Many knob messages in a row lead to one reading, shortly after the last.
